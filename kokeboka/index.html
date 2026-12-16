@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#121212,#f1f1ef);--mut:light-dark(#6e6e6e,#9a9a96);--line:light-dark(#e7e7e5,#262626);--soft:light-dark(#f5f5f3,#181818);--acc:light-dark(#7d1f1c,#d9806f);--serif:"Cormorant Garamond",Georgia,serif}
 :root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
@@ -216,45 +216,6 @@ body{background:radial-gradient(60vmax 50vmax at 85% -10%,rgba(217,128,111,.16),
 .ids li,.bank li{border-color:rgba(255,255,255,.08)}
 @media(prefers-reduced-motion:no-preference){.mark button:active,.cat:active{transform:scale(.94);opacity:1}.btn:active,.add:active{filter:brightness(1.25)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.mark,.dlg>div,.toast,.add{background:rgba(30,30,30,.95)}}
-
-/* Moderne */
-:root{--serif:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif}
-body{font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.011em}
-button,input,select,textarea{font-family:inherit}
-h1,h2,h3,h4{font-family:var(--serif)!important;font-weight:600!important;letter-spacing:-.025em;font-style:normal!important}
-.mast{grid-template-columns:minmax(0,1fr);padding:28px 0 8px;border:0}
-.mast h1{font-size:clamp(32px,7vw,46px)}
-.mast p{margin-top:8px;font-size:16px}
-.ihd h1,.ft h1{font-size:clamp(32px,7vw,46px)}
-.desc,.feat p{font-family:inherit!important;font-style:normal!important;font-size:16px!important;color:var(--mut);line-height:1.5!important}
-.dt h2{font-size:clamp(28px,5vw,40px)}
-.feat h2{font-size:clamp(26px,5vw,38px)}
-.kick{font-size:13px;letter-spacing:0}
-.facts b{font-family:inherit;font-weight:600;font-size:19px;letter-spacing:-.02em}
-.body h3,.extra h3,.sec,.lhd h3{font-size:21px}
-.ing h4,.steps h4{font-size:15px!important;color:var(--acc);margin:24px 0 6px;letter-spacing:0}
-.ir.ih input{font-family:inherit;font-style:normal;font-weight:700;font-size:15px}
-.steps li{grid-template-columns:40px minmax(0,1fr);align-items:start;border:0;padding:10px 0}
-.steps li i{font-family:inherit;font-weight:700;font-size:15px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gl2);border:1px solid var(--glb);box-shadow:var(--glh);color:var(--ink)}
-.ing label{border-color:rgba(255,255,255,.07)}
-.grid{gap:28px 18px}
-.rc{border-radius:24px;overflow:hidden;background:var(--gl);border:1px solid var(--glb);box-shadow:var(--glh),var(--gls);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);padding-bottom:14px}
-.rc .ph,.rc .phx{border-radius:0;aspect-ratio:4/3}
-.rc h3{font-size:17px;margin:12px 16px 0;letter-spacing:-.02em}
-.rc .meta{margin:4px 16px 0;font-size:13px}
-.rc:hover h3{text-decoration:none}
-.ids{display:grid;gap:12px}
-.ids li,.ids li:first-child{border:1px solid var(--glb);border-radius:22px;padding:18px 20px;background:var(--gl);box-shadow:var(--glh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
-.ids p{font-family:inherit;font-weight:600;font-size:17px;letter-spacing:-.02em}
-.compose .ctitle{font-family:inherit;font-weight:600;font-size:19px;letter-spacing:-.02em}
-.bank{gap:12px;column-gap:16px}
-.bank li{border:1px solid var(--glb);border-radius:20px;padding:14px 16px;background:var(--gl);box-shadow:var(--glh)}
-.bank b{font-family:inherit;font-weight:600;font-size:16px;letter-spacing:-.02em}
-.bank b a{text-decoration:none}
-.bank small{font-size:12px}
-.greet h3{font-size:32px}.greet p{font-family:inherit;font-size:17px}
-.empty{font-family:inherit;font-size:16px}
-.lnk{text-decoration-color:rgba(255,255,255,.3)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -337,7 +298,7 @@ const mark=()=>`<nav class="mark" aria-label="Hovedmeny">${TABS.map(([v,t])=>`<b
 function list(){
   const q=V.q.toLowerCase();
   const rs=S.recipes.filter(r=>(V.cat==='Alle'||(V.cat==='Favoritter'?r.fav:r.cat===V.cat))&&(!q||(r.title+' '+r.ing.join(' ')+' '+(r.desc||'')).toLowerCase().includes(q))).sort((a,b)=>(b.fav-a.fav)||a.title.localeCompare(b.title,'nb'));
-  app.innerHTML=`<div class="wrap">${mark()}<header class="mast"><div><h1 id="t"></h1><p id="st"></p></div></header>
+  app.innerHTML=`<div class="wrap">${mark()}<header class="mast"><div><h1 id="t"></h1><p id="st"></p></div>${HERO}</header>
   <div class="tools"><input id="q" class="search" type="search" placeholder="Søk i retter og råvarer" aria-label="Søk"></div>
   <div class="cats">${['Alle','Favoritter',...CATS].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${V.cat===c}">${c}</button>`).join('')}</div>
   <main><div class="grid">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}">${pic(r)}<h3>${esc(r.title)}</h3><div class="meta">${r.fav?'<span class="star">Favoritt</span>':''}<span>${esc(r.cat)}</span>${r.time?`<span>${esc(r.time)} min</span>`:''}</div></button>`).join('')}</div>
