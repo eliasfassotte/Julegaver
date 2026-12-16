@@ -491,8 +491,8 @@ function list(){
 function num(s){s=s.replace(',','.');const u={'½':.5,'¼':.25,'¾':.75};if(u[s])return u[s];if(/^\d+\/\d+$/.test(s)){const[a,b]=s.split('/');return a/b}return parseFloat(s)}
 function fmt(n){if(Math.abs(n-Math.round(n))<.05)return String(Math.round(n));const f={.25:'¼',.5:'½',.75:'¾'};const w=Math.floor(n),r=Math.round((n-w)*4)/4;if(f[r]&&Math.abs(n-w-r)<.06)return (w?w+' ':'')+f[r];return (Math.round(n*10)/10).toString().replace('.',',')}
 const MEAS=new Set(['g','kg','dl','L','l','ml','ss','ts','cl','klype','cup','tbsp','tsp','oz','lb','fl','pint','quart','stick','liter','gram']);
-const rcount=v=>v<1?Math.max(.5,Math.round(v*2)/2):Math.round(v);
-function scale(l,k){if(k===1)return l;const rest=l.replace(/^(\d+(?:[.,]\d+)?(?:\/\d+)?|[½¼¾])(\s*-\s*(\d+(?:[.,]\d+)?))?\s*/,'');const w=(rest.split(/\s+/)[0]||'').toLowerCase();const cnt=!MEAS.has(w)&&!MEAS.has(w.replace(/[.,]$/,''));const f=v=>fmt(cnt?rcount(v):v);return l.replace(/^(\d+(?:[.,]\d+)?(?:\/\d+)?|[½¼¾])(\s*-\s*(\d+(?:[.,]\d+)?))?/,(m,a,_,b)=>f(num(a)*k)+(b?'–'+f(num(b)*k):''))}
+const rcount=v=>Math.max(1,Math.ceil(v-1e-9));
+function scale(l,k,shop){if(k===1&&!shop)return l;const rest=l.replace(/^(\d+(?:[.,]\d+)?(?:\/\d+)?|[½¼¾])(\s*-\s*(\d+(?:[.,]\d+)?))?\s*/,'');const w=(rest.split(/\s+/)[0]||'').toLowerCase();const cnt=shop&&!MEAS.has(w)&&!MEAS.has(w.replace(/[.,]$/,''));const f=v=>fmt(cnt?rcount(v):v);return l.replace(/^(\d+(?:[.,]\d+)?(?:\/\d+)?|[½¼¾])(\s*-\s*(\d+(?:[.,]\d+)?))?/,(m,a,_,b)=>f(num(a)*k)+(b?'–'+f(num(b)*k):''))}
 function scaleSteps(t,k){if(k===1)return t;return t.replace(/(\d+(?:[.,]\d+)?|[½¼¾])(\s?)(g|kg|dl|ml|cl|L|l|ss|ts|stk)(?![\wæøåÆØÅ])/g,(m,a,sp,u)=>fmt(num(a)*k)+sp+u)}
 const isH=l=>l.startsWith('#');const hd=l=>l.replace(/^#+\s*/,'');
 
@@ -514,7 +514,7 @@ function detail(){
   if(base){$('#m').onclick=()=>{if(sv>1){V.serv=sv-1;detail()}};$('#p').onclick=()=>{V.serv=sv+1;detail()}}
   app.querySelectorAll('.steps li[data-n]').forEach(li=>li.onclick=e=>{const t=e.target.closest('.tm');if(t){startTimer(+t.dataset.s,r.title+': '+t.textContent);return}const k=+li.dataset.n;li.classList.toggle('done');V.sd=li.classList.contains('done')?[...V.sd,k]:V.sd.filter(x=>x!==k);haptic()});
   const ck=V.ckId===r.id?V.ck||[]:[];V.ckId=r.id;V.ck=ck;app.querySelectorAll('.ing input[type=checkbox]').forEach((c,i)=>{c.checked=ck.includes(i);c.onchange=()=>{V.ck=c.checked?[...V.ck,i]:V.ck.filter(x=>x!==i)}});
-  $('#tb').onclick=()=>{const it=r.ing.filter(l=>!isH(l)).map(l=>scale(l,k));let a=0;it.forEach(t=>{if(shopAdd(t,r.title))a++});save();toast(a?`${a} varer lagt i handlelisten`:'Alt ligger allerede i handlelisten')};
+  $('#tb').onclick=()=>{const it=r.ing.filter(l=>!isH(l)).map(l=>scale(l,k,true));let a=0;it.forEach(t=>{if(shopAdd(t,r.title))a++});save();toast(a?`${a} varer lagt i handlelisten`:'Alt ligger allerede i handlelisten')};
   $('#sh').onclick=()=>shareText(r.title,recipeText(r,k,sv));
   wake(true);
 }
