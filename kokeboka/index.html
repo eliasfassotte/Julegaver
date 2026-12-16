@@ -618,7 +618,7 @@ function greet(force){if(!force&&S.cfg.greeted)return;if(document.getElementById
 function tutorial(){if(document.getElementById('coach'))return;const c=document.createElement('div');c.id='coach';c.innerHTML=`<div class="chole"></div><div class="mas" id="mas"><div class="mbob">${MOUSE}</div></div><div class="cbub"><div class="ctx"><small></small><h3></h3><p></p><div class="cact"><button class="lnk" id="cs">Hopp over</button><button class="btn p" id="cn">Skjønner</button></div></div></div>`;document.body.append(c);
   const hole=c.querySelector('.chole'),bub=c.querySelector('.cbub'),mas=c.querySelector('#mas'),MW=84,MH=158;let k=0,tgt=null;
   const place=()=>{if(!tgt)return;const r=tgt.getBoundingClientRect(),rnd=getComputedStyle(tgt).borderRadius.includes('%')||parseFloat(getComputedStyle(tgt).borderRadius)>=Math.min(r.width,r.height)/2-1,pd=rnd?6:8,hl=Math.max(4,r.left-pd),ht=Math.max(4,r.top-pd),hw=Math.min(innerWidth-4,r.right+pd)-hl,hh=Math.min(innerHeight-4,r.bottom+pd)-ht;hole.style.cssText=`left:${hl}px;top:${ht}px;width:${hw}px;height:${hh}px;border-radius:${rnd?Math.min(hw,hh)/2+'px':'22px'}`;
-    const bh=bub.offsetHeight,sb=innerHeight-r.bottom,sa=r.top,below=sb>=bh+20||(sa<bh+20&&sb>=sa);let bt=below?Math.min(r.bottom+14,innerHeight-bh-8):Math.max(8,r.top-bh-14);if(below&&!placeMouse(r,bt)&&r.bottom+MH+bh<innerHeight-8)bt=r.bottom-8+MH+4;bub.style.top=bt+'px';bub.classList.toggle('up',!below);const bl=bub.getBoundingClientRect().left;bub.style.setProperty('--ax',Math.max(26,Math.min(bub.offsetWidth-26,r.left+r.width/2-bl))+'px');
+    const bh=bub.offsetHeight,sb=innerHeight-r.bottom,sa=r.top,below=sb>=bh+20||(sa<bh+20&&sb>=sa);let bt=below?Math.min(r.bottom+14,innerHeight-bh-8):Math.max(8,r.top-bh-14);if(below&&!placeMouse(r,bt)&&r.bottom+MH+bh<innerHeight-8)bt=r.bottom-8+MH+4;if(!below&&!placeMouse(r,bt)&&r.bottom-MH-bh-10>=8)bt=r.bottom-MH-bh-10;bub.style.top=bt+'px';bub.classList.toggle('up',!below);const bl=bub.getBoundingClientRect().left;bub.style.setProperty('--ax',Math.max(26,Math.min(bub.offsetWidth-26,r.left+r.width/2-bl))+'px');
     placeMouse(r)};
   const placeMouse=(r,dry)=>{const top=dry!==undefined?dry:parseFloat(bub.style.top),bw=bub.offsetWidth,bh=bub.offsetHeight,bl=bub.getBoundingClientRect().left,B={l:bl,t:top,r:bl+bw,b:top+bh},cx=r.left+r.width/2,cy=r.top+r.height/2;
     const S2=[[r.right+6,Math.min(r.bottom,cy+MH*.35)-MH,'tr'],[r.left-MW-6,Math.min(r.bottom,cy+MH*.35)-MH,'tl'],[r.right-MW-10,r.top-MH+8,'top'],[r.left+10,r.top-MH+8,'top'],[cx+r.width*.15,r.top-MH+8,'top'],[r.right-MW-10,r.bottom-8,'bot'],[r.left+10,r.bottom-8,'bot']];
@@ -632,7 +632,7 @@ function tutorial(){if(document.getElementById('coach'))return;const c=document.
     const settle=()=>{mas.classList.remove('run');mas.classList.toggle('flip',flip);arm.style.setProperty('--a',a+'deg');
       if(mas.dataset.k!==String(k)){const [,f,an]=EMO[k%EMO.length];mClr();void mas.offsetWidth;mas.classList.add('f-'+(f||'n'),'a-'+an);mas.dataset.k=k}};
     mas._settle=settle;
-    const P=mas._p;if(!P||RM()){mas._p={x,y};mas.style.transform=`translate(${x}px,${y}px)`;settle();return}
+    const P=mas._p;if(P&&mas._lock&&!dry)return;if(!P||RM()){mas._p={x,y};mas.style.transform=`translate(${x}px,${y}px)`;settle();return}
     if(mas._raf){const g=mas._goal;if(!g||Math.hypot(x-g.x,y-g.y)>24)mas._goal={x,y};else mas._goal2={x,y};return}
     const d=Math.hypot(x-P.x,y-P.y);if(d<3){if(newStep||!mas.classList.contains('run'))settle();return}
     if(newStep||d>40){mRun(x<P.x)}mGo(x,y)};
@@ -644,13 +644,13 @@ function tutorial(){if(document.getElementById('coach'))return;const c=document.
       mas._p={x:px,y:py};mas._hy=hy;mas.style.transform=`translate(${px}px,${py-hy}px)`;if(t<1)mas._raf=requestAnimationFrame(tick);else{mas._raf=0;mas._hy=0;const g2=mas._goal2;mas._goal2=null;if(g2&&Math.hypot(g2.x-px,g2.y-py)>=3)mGo(g2.x,g2.y);else mas._settle()}};
     mas._raf=requestAnimationFrame(tick)};
   const end=()=>{c.classList.add('out');removeEventListener('resize',place);removeEventListener('scroll',place,true);setTimeout(()=>c.remove(),300);go('list');S.cfg.greeted=true;save()};
-  const step=()=>{if(k>=COACH.length)return end();const [v,sel,h,t]=COACH[k];c.classList.add('moving');
+  const step=()=>{if(k>=COACH.length)return end();const [v,sel,h,t]=COACH[k];c.classList.add('moving');mas._lock=true;
     const want=v==='detail:b'?['detail',BANK[0].id]:[v];const same=V.view===want[0]&&(!want[1]||V.id===want[1]);if(!same){go(...want);app.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})}
     setTimeout(()=>{tgt=app.querySelector(sel)||document.querySelector(sel);if(!tgt){k++;return step()}
       const r=tgt.getBoundingClientRect();if(getComputedStyle(tgt).position!=='fixed'&&!tgt.closest('.navrow')&&!tgt.classList.contains('stick')&&(r.top<90||r.bottom>innerHeight-230||(r.bottom+270>innerHeight&&r.top<290)))window.scrollBy(0,r.top-(r.height+290>innerHeight-80?80:Math.min(innerHeight*.28,190)));
       bub.querySelector('small').textContent=(k+1)+' av '+COACH.length;bub.querySelector('h3').textContent=h;bub.querySelector('p').textContent=t;c.querySelector('#cn').textContent=k===COACH.length-1?'Kom i gang':'Skjønner';
-      requestAnimationFrame(()=>{place();c.classList.remove('moving');setTimeout(place,300);setTimeout(place,700)})},same?80:260)};
-  c.querySelector('#cn').onclick=()=>{haptic();k++;if(k<COACH.length){const nv=COACH[k][0],cv=COACH[k-1][0];if(nv!==cv&&mas._p)mRun(false)}step()};c.querySelector('#cs').onclick=end;addEventListener('resize',place);addEventListener('scroll',place,true);step()}
+      requestAnimationFrame(()=>{place();c.classList.remove('moving');const kk=k,t0=performance.now();let last='',n=0;const calm=()=>{if(kk!==k)return;const q=tgt.getBoundingClientRect(),sig=Math.round(q.left)+','+Math.round(q.top)+','+bub.style.top;n=sig===last?n+1:0;last=sig;if(n>=4||performance.now()-t0>900){mas._lock=false;place();setTimeout(place,400)}else requestAnimationFrame(calm)};requestAnimationFrame(calm)})},same?80:260)};
+  c.querySelector('#cn').onclick=()=>{haptic();k++;step()};c.querySelector('#cs').onclick=end;addEventListener('resize',place);addEventListener('scroll',place,true);step()}
 
 function shop(){const L=S.shop;
   app.innerHTML=`<div class="wrap">${mark()}<header class="ihd"><h1>Handleliste</h1><p class="hint">Trykk «Legg i handlelisten» i en oppskrift, eller skriv inn varer selv.</p></header>
