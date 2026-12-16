@@ -805,11 +805,11 @@ start();
   const unpin=root=>root.querySelectorAll('[data-pg]').forEach(a=>{delete a.dataset.pg;['position','top','left','right','bottom'].forEach(k=>a.style[k]='')});
   function begin(){const y=scrollY;const H=document.createElement('div');H.className='pgH';const I=document.createElement('div');I.className='pgI';H.append(I);
     pin(app,y);while(app.firstChild)I.append(app.firstChild);app.after(H);H.scrollTop=y;
-    const on=I.querySelector('.navrow');let nav=null,F=null,mk=null,gl=null;if(on){const r=on.getBoundingClientRect();F=document.createElement('div');F.className='pgF';F.style.left=r.left+'px';F.style.top=r.top+'px';nav=on.cloneNode(true);nav.style.margin='0';nav.style.position='static';F.append(nav);document.body.append(F);on.style.visibility='hidden';mk=nav.querySelector('.mark');if(mk){mk.classList.add('pgM');gl=document.createElement('i');gl.className='pgG';mk.prepend(gl)}}
+    const on=I.querySelector('.navrow');let nav=null,F=null,mk=null,gl=null;if(on){const r=on.getBoundingClientRect();F=document.createElement('div');F.className='pgF';F.style.left=r.left+'px';F.style.top=r.top+'px';nav=on.cloneNode(true);nav.style.margin='0';nav.style.position='static';F.append(nav);document.body.append(F);on.style.visibility='hidden';}
     app.classList.add('pgA');app.scrollTop=0;
     return{H,I,y,nav,on,F,mk,gl,cur:V.view,ci:TABS.indexOf(V.view),sq,dir:0,J:null}}
   function render(dir){const v=TABS[g.ci+dir];unpin(app);go2(v);const J=document.createElement('div');J.className='pgI';while(app.firstChild)J.append(app.firstChild);app.append(J);app.scrollTop=0;pin(J,0);g.J=J;g.dir=dir}
-  function navAt(p){if(!g.mk)return;const b=[...g.mk.querySelectorAll('button')],sb=g.nav.querySelector('.shopbtn');const to=g.dir?g.ci+g.dir:g.ci;const R=i=>b[i]?[b[i].offsetLeft,b[i].offsetWidth]:null;
+  function navAt(p){return;const b=[...g.mk.querySelectorAll('button')],sb=g.nav.querySelector('.shopbtn');const to=g.dir?g.ci+g.dir:g.ci;const R=i=>b[i]?[b[i].offsetLeft,b[i].offsetWidth]:null;
     const a=R(g.ci),c=R(to);let op=1,l,w;if(a&&c){l=a[0]+(c[0]-a[0])*p;w=a[1]+(c[1]-a[1])*p}else if(a){l=a[0];w=a[1];op=1-p}else if(c){l=c[0];w=c[1];op=p}else op=0;
     Object.assign(g.gl.style,{left:(l||0)+'px',width:(w||0)+'px',opacity:op});
     b.forEach((x,i)=>{const k=i===g.ci?1-p:i===to&&to!==g.ci?p:0;x.style.color=mix(MUT,INK,k)});
