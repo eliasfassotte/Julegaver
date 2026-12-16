@@ -241,6 +241,18 @@ body{background:radial-gradient(60vmax 50vmax at 85% -10%,rgba(217,128,111,.16),
 .ids li,.bank li{border-color:rgba(255,255,255,.08)}
 @media(prefers-reduced-motion:no-preference){.mark button:active,.cat:active{transform:scale(.94);opacity:1}.btn:active,.add:active{filter:brightness(1.25)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.mark,.dlg>div,.toast,.add{background:rgba(30,30,30,.95)}}
+.stick{position:sticky;top:calc(env(safe-area-inset-top) + 60px);z-index:7;margin:0 -20px;padding:2px 20px 12px}
+.stick::before{content:"";position:absolute;left:0;right:0;bottom:0;top:calc(-60px - env(safe-area-inset-top));z-index:-1;background:rgba(14,12,12,.72);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);opacity:0;transition:opacity .25s}
+.stick.on::before{opacity:1}
+.stick .tools{padding-top:10px}
+.ir .sg{line-height:44px}
+.ir{grid-template-columns:24px 70px 78px minmax(0,1fr) 30px!important;gap:6px!important}.ir .ia{padding-inline:8px!important}
+.ir.ih{grid-template-columns:26px minmax(0,1fr) 34px!important}
+.sr{grid-template-columns:26px minmax(0,1fr) 34px!important}
+.dragging,.dragging *{user-select:none;-webkit-user-select:none}
+.sr.drag,.ir.drag{position:relative;z-index:5;transition:none!important}
+.ir.drag input,.ir.drag select,.sr.drag .st{box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.rvid{margin-top:32px}.rvid h3{margin-bottom:12px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -338,8 +350,8 @@ function list(){
   const q=V.q.toLowerCase();
   const rs=S.recipes.filter(r=>(V.cat==='Alle'||(V.cat==='Favoritter'?r.fav:r.cat===V.cat))&&(!q||(r.title+' '+r.ing.join(' ')+' '+(r.desc||'')).toLowerCase().includes(q))).sort((a,b)=>(b.fav-a.fav)||a.title.localeCompare(b.title,'nb'));
   app.innerHTML=`<div class="wrap">${mark()}<header class="mast"><div><h1 id="t"></h1><p id="st"></p></div>${HERO}</header>
-  <div class="tools"><input id="q" class="search" type="search" placeholder="Søk i retter og råvarer" aria-label="Søk"></div>
-  <div class="cats">${['Alle','Favoritter',...CATS].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${V.cat===c}">${c}</button>`).join('')}</div>
+  <div class="stick"><div class="tools"><input id="q" class="search" type="search" placeholder="Søk i retter og råvarer" aria-label="Søk"></div>
+  <div class="cats">${['Alle','Favoritter',...CATS].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${V.cat===c}">${c}</button>`).join('')}</div></div>
   <main><div class="grid">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}">${pic(r)}<h3>${esc(r.title)}</h3><div class="meta">${r.fav?'<span class="star">Favoritt</span>':''}<span>${esc(r.cat)}</span>${r.time?`<span>${esc(r.time)} min</span>`:''}</div></button>`).join('')}</div>
   ${rs.length?'':S.recipes.length?'<p class="empty">Ingen oppskrifter her ennå.</p>':'<div class="empty"><p style="margin:0 0 18px">Kokeboka er tom. Den første oppskriften er din.</p><button class="btn p" id="first" style="font-family:Manrope,sans-serif;font-size:16px">Legg inn din første oppskrift</button></div>'}
   <div style="height:100px"></div></main></div>
@@ -361,22 +373,22 @@ function detail(){
   const base=+r.serv||0,sv=V.serv??base,k=base?sv/base:1;let n=0;
   app.innerHTML=`<div class="wrap">${mark()}<button class="lnk back" id="bk">${B?'← Inspirasjon':'← Alle oppskrifter'}</button>
   <section class="dt flip">${pic(r)}<div><span class="kick">${esc(r.cat)}${r.src?' · Inspirert av '+esc(r.src):''}</span><h2 id="rt"></h2>${r.desc?'<p class="desc" id="ds"></p>':''}
-  <div class="facts${B?' one':''}"><div><small>Tid</small><b>${r.time?esc(r.time)+' min':'–'}</b></div>${B?'':`<div><small>Porsjoner</small><b>${base||'–'}</b></div>`}</div>
+  <div class="facts${B&&!r.lv?' one':''}"><div><small>Tid</small><b>${r.time?esc(r.time)+' min':'–'}</b></div>${B?(r.lv?`<div><small>Vanskelighetsgrad</small><b>${esc(r.lv)}</b></div>`:''):`<div><small>Porsjoner</small><b>${base||'–'}</b></div>`}</div>
   <div class="acts">${B?'<button class="btn p" id="sk">Lagre i kokeboka</button><button class="lnk" id="si">Lagre blant idéene</button>':`<button class="btn fav" id="fv" aria-pressed="${!!r.fav}">${r.fav?'Favoritt':'Legg til favoritt'}</button><button class="btn" id="ed">Rediger</button>`}</div>${B?'':'<button class="lnk" id="dl" style="margin-top:12px;color:var(--acc)">Slett oppskriften</button>'}</div></section>
   <section class="body"><div><h3>Ingredienser</h3>${base?`<div class="por"><button id="m" aria-label="Færre porsjoner">−</button><b>${sv}</b><span>porsjoner</span><button id="p" aria-label="Flere porsjoner">+</button></div>`:''}
   <ul class="ing">${r.ing.map(l=>isH(l)?`<li><h4>${esc(hd(l))}</h4></li>`:`<li><label><input type="checkbox"><span>${esc(scale(l,k))}</span></label></li>`).join('')}</ul></div>
   <div class="steps"><h3>Fremgangsmåte</h3><ol>${r.steps.map(s=>isH(s)?`<li style="display:block;border:0;padding:0"><h4>${esc(hd(s))}</h4></li>`:`<li><i>${++n}</i><span>${esc(s)}</span></li>`).join('')}</ol>
-  <div class="extra">${r.plate?'<div><h3>Anretning</h3><p id="pl"></p></div>':''}${r.tip?'<div><h3>Kokkens notat</h3><p id="tp"></p></div>':''}</div></div></section></div>`;
-  $('#rt').textContent=r.title;if(r.desc)$('#ds').textContent=r.desc;if(r.plate)$('#pl').textContent=r.plate;if(r.tip)$('#tp').textContent=r.tip;
+  <div class="extra">${r.plate?'<div><h3>Anretning</h3><p id="pl"></p></div>':''}${r.tip?'<div><h3>Kokkens notat</h3><p id="tp"></p></div>':''}</div>${r.media&&r.media.length?'<div class="rvid"><h3>Video</h3><div class="media" id="rv"></div></div>':''}</div></section></div>`;
+  if(r.media&&r.media.length)showMedia($('#rv'),r.media,null,true);$('#rt').textContent=r.title;if(r.desc)$('#ds').textContent=r.desc;if(r.plate)$('#pl').textContent=r.plate;if(r.tip)$('#tp').textContent=r.tip;
   $('#bk').onclick=()=>go(B?'insp':'list');tabs();
   if(B){$('#sk').onclick=()=>{const c=JSON.parse(JSON.stringify(r));delete c.bank;c.cat=CATS.includes(c.cat)?c.cat:'Teknikker';c.id='r'+Date.now().toString(36);c.fav=false;c.img='';c.created=Date.now();S.recipes.push(c);save();go('detail',c.id);toast('Lagret i kokeboka. Nå kan du endre den som du vil.')};$('#si').onclick=()=>addIdea(r.title,r.desc)}
-  else{$('#ed').onclick=()=>go('edit',r.id);$('#dl').onclick=()=>ask('Er du sikker på at du vil slette oppskriften?','«'+r.title+'» blir borte for godt, og kan ikke hentes tilbake.','Ja, slett',()=>{S.recipes=S.recipes.filter(x=>x.id!==r.id);save();go('list');toast('Oppskriften er slettet')});$('#fv').onclick=()=>{r.fav=!r.fav;save();detail()}}
+  else{$('#ed').onclick=()=>go('edit',r.id);$('#dl').onclick=()=>ask('Er du sikker på at du vil slette oppskriften?','«'+r.title+'» blir borte for godt, og kan ikke hentes tilbake.','Ja, slett',()=>{(r.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.recipes=S.recipes.filter(x=>x.id!==r.id);save();go('list');toast('Oppskriften er slettet')});$('#fv').onclick=()=>{r.fav=!r.fav;save();detail()}}
   if(base){$('#m').onclick=()=>{if(sv>1){V.serv=sv-1;detail()}};$('#p').onclick=()=>{V.serv=sv+1;detail()}}
 }
 
 function edit(){
   const r=S.recipes.find(x=>x.id===V.id)||{title:V.draft?.title||'',desc:V.draft?.desc||'',cat:'Hovedretter',time:'',serv:4,ing:[],steps:[],plate:'',tip:'',img:''};
-  let img=r.img||'';V.draft=null;
+  let img=r.img||'';let media=(r.media||[]).slice();const dm=V.draft?.media||[];V.draft=null;
   app.innerHTML=`<div class="wrap"><div class="ft"><h1>${V.id?'Rediger oppskrift':'Ny oppskrift'}</h1><button class="lnk" id="bk">Avbryt</button></div>
   <form class="form" id="f">
   <label>Navn på retten<input id="ti" required></label>
@@ -389,26 +401,26 @@ function edit(){
   <label>Anretning <span class="hint">Hvordan retten skal se ut på tallerkenen.</span><textarea id="pla" style="min-height:90px"></textarea></label>
   <label>Kokkens notat <span class="hint">Triks, feil å unngå, og hva du vil gjøre annerledes neste gang.</span><textarea id="tp" style="min-height:90px"></textarea></label>
   <div><b style="font-size:14px">Bilde</b><div class="acts" style="margin-top:8px"><button type="button" class="btn" id="pic">Legg til bilde</button></div></div>
-  <div id="pv"></div>
+  <div id="pv"></div><div id="vw" hidden><b style="font-size:14px">Video</b> <span class="hint">Vises nederst i oppskriften.</span><div class="media" id="vm" style="margin-top:8px"></div></div>
   <div class="acts"><button class="btn p" type="submit">Lagre oppskrift</button>${V.id?'<button class="lnk" type="button" id="del">Slett oppskriften</button>':''}</div>
   </form></div>`;
   $('#ti').value=r.title;$('#de').value=r.desc||'';$('#tm').value=r.time||'';$('#sv').value=r.serv||'';$('#pla').value=r.plate||'';$('#tp').value=r.tip||'';
   const pv=()=>{$('#pv').innerHTML=img?`<img src="${esc(img)}" alt="" style="max-width:220px;display:block"><button type="button" class="lnk" id="rm">Fjern bilde</button>`:'';if(img)$('#rm').onclick=()=>{img='';pv()}};pv();
+  const vw=()=>{$('#vw').hidden=!media.length;showMedia($('#vm'),media,m=>{if(m.t!=='l')mdel(m.k);media=media.filter(z=>z!==m);vw()})};vw();
+  if(dm.length)(async()=>{let cover=!img;for(const m of dm){if(m.t==='l'){media.push({...m});continue}const b=await mget(m.k);if(!b)continue;
+    if(m.t==='i'&&cover){cover=false;img=await new Promise(ok=>{const u=URL.createObjectURL(b);const i=new Image();i.onload=()=>{const M=1200,k=Math.min(1,M/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};i.onerror=()=>ok('');i.src=u});pv();continue}
+    const k='m:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(await mput(k,b))media.push({k,t:m.t})}vw()})();
   const onImg=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const i=new Image();i.onload=()=>{const m=1200,s=Math.min(1,m/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(u);pv()};i.src=u};
   $('#pic').onclick=()=>{const d=dlg(`<h3>Legg til bilde</h3><div class="acts" style="flex-direction:column;align-items:stretch"><label class="btn p" style="display:flex;align-items:center;justify-content:center">Ta bilde nå<input type="file" accept="image/*" capture="environment" hidden></label><label class="btn" style="display:flex;align-items:center;justify-content:center">Velg fra kamerarull<input type="file" accept="image/*" hidden></label><button class="lnk" id="no">Avbryt</button></div>`);d.querySelectorAll('input').forEach(x=>x.onchange=e=>{d.remove();onImg(e)});d.querySelector('#no').onclick=()=>d.remove()};
   const box=$('#ings');
-  const row=(a='',u='',n='')=>{const d=document.createElement('div');d.className='ir';d.innerHTML=`<input class="ia" inputmode="decimal" placeholder="Antall" aria-label="Antall"><select class="iu" aria-label="Mål"><optgroup label="Metrisk">${UNITS.map(x=>`<option value="${x}">${x||'–'}</option>`).join('')}</optgroup><optgroup label="Amerikansk">${US.map(x=>`<option value="${x}">${x}</option>`).join('')}</optgroup></select><input class="in" placeholder="Ingrediens" aria-label="Ingrediens"><button type="button" class="ix" aria-label="Fjern">×</button>`;d.querySelector('.ia').value=a;d.querySelector('.iu').value=ALLU.includes(u)?u:'';d.querySelector('.in').value=n;d.querySelector('.ix').onclick=()=>d.remove();box.append(d);return d};
-  const hrow=(t='')=>{const d=document.createElement('div');d.className='ir ih';d.innerHTML=`<input class="in" placeholder="Navn på delen, for eksempel Saus" aria-label="Del"><button type="button" class="ix" aria-label="Fjern">×</button>`;d.querySelector('.in').value=t;d.querySelector('.ix').onclick=()=>d.remove();box.append(d);return d};
+  const row=(a='',u='',n='')=>{const d=document.createElement('div');d.className='ir';d.innerHTML=`<span class="sg" aria-label="Flytt" role="button">⠿</span><input class="ia" inputmode="decimal" placeholder="Antall" aria-label="Antall"><select class="iu" aria-label="Mål"><optgroup label="Metrisk">${UNITS.map(x=>`<option value="${x}">${x||'–'}</option>`).join('')}</optgroup><optgroup label="Amerikansk">${US.map(x=>`<option value="${x}">${x}</option>`).join('')}</optgroup></select><input class="in" placeholder="Ingrediens" aria-label="Ingrediens"><button type="button" class="ix" aria-label="Fjern">×</button>`;d.querySelector('.ia').value=a;d.querySelector('.iu').value=ALLU.includes(u)?u:'';d.querySelector('.in').value=n;d.querySelector('.ix').onclick=()=>d.remove();dragRow(box,d,d.querySelector('.sg'));box.append(d);return d};
+  const hrow=(t='')=>{const d=document.createElement('div');d.className='ir ih';d.innerHTML=`<span class="sg" aria-label="Flytt" role="button">⠿</span><input class="in" placeholder="Navn på delen, for eksempel Saus" aria-label="Del"><button type="button" class="ix" aria-label="Fjern">×</button>`;d.querySelector('.in').value=t;d.querySelector('.ix').onclick=()=>d.remove();dragRow(box,d,d.querySelector('.sg'));box.append(d);return d};
   r.ing.forEach(l=>{if(isH(l))return hrow(hd(l));const m=l.match(/^(\d+(?:[.,]\d+)?(?:\/\d+)?|[½¼¾])\s*(.*)$/);if(!m)return row('','',l);const w=m[2].split(' ');if(w[0]==='fl'&&w[1]==='oz')return row(m[1],'fl oz',w.slice(2).join(' '));if(ALLU.includes(w[0])&&w[0])return row(m[1],w[0],w.slice(1).join(' '));row(m[1],'',m[2])});
   if(!r.ing.length){row();row();row()}
   $('#ai').onclick=()=>row().querySelector('.ia').focus();$('#ac').onclick=()=>{hrow().querySelector('.in').focus();row()};
   const sbox=$('#stps');const renum=()=>{let n=0;sbox.querySelectorAll('.sr').forEach(d=>{if(!d.classList.contains('sh'))d.querySelector('.st').placeholder='Steg '+(++n)})};
   const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
-  const drag=(d,g)=>{g.onpointerdown=e=>{e.preventDefault();d.classList.add('drag');haptic();let lastY=e.clientY,tm=null;
-    const place=y=>{const sib=[...sbox.children].filter(x=>x!==d);let bf=null;for(const x of sib){const b=x.getBoundingClientRect();if(y<b.top+b.height/2){bf=x;break}}if(bf!==d.nextElementSibling&&!(bf===null&&d===sbox.lastElementChild)){bf?sbox.insertBefore(d,bf):sbox.append(d);renum();haptic()}};
-    const edge=()=>{const v=lastY<90?-10:lastY>innerHeight-90?10:0;if(v){scrollBy(0,v);place(lastY)}tm=requestAnimationFrame(edge)};tm=requestAnimationFrame(edge);
-    const mv=ev=>{lastY=ev.clientY;place(lastY)},up=()=>{cancelAnimationFrame(tm);d.classList.remove('drag');removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}};
-  const srow=(t='',h=false,after=null)=>{const d=document.createElement('li');d.className='sr'+(h?' sh':'');d.innerHTML=`<span class="sg" aria-label="Flytt" role="button" title="Hold og dra for å flytte">⠿</span>`+(h?`<input class="st" placeholder="Navn på delen, for eksempel Saus" aria-label="Del">`:`<textarea class="st" rows="1" aria-label="Steg"></textarea>`)+`<button type="button" class="ix" aria-label="Fjern">×</button>`;const x=d.querySelector('.st');x.value=t;d.querySelector('.ix').onclick=()=>{d.remove();renum()};drag(d,d.querySelector('.sg'));
+  const srow=(t='',h=false,after=null)=>{const d=document.createElement('li');d.className='sr'+(h?' sh':'');d.innerHTML=`<span class="sg" aria-label="Flytt" role="button" title="Hold og dra for å flytte">⠿</span>`+(h?`<input class="st" placeholder="Navn på delen, for eksempel Saus" aria-label="Del">`:`<textarea class="st" rows="1" aria-label="Steg"></textarea>`)+`<button type="button" class="ix" aria-label="Fjern">×</button>`;const x=d.querySelector('.st');x.value=t;d.querySelector('.ix').onclick=()=>{d.remove();renum()};dragRow(sbox,d,d.querySelector('.sg'),renum);
     if(!h)x.oninput=()=>grow(x);x.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();srow('',false,d).querySelector('.st').focus()}};
     after?after.after(d):sbox.append(d);renum();if(!h)requestAnimationFrame(()=>grow(x));return d};
   r.steps.forEach(l=>isH(l)?srow(hd(l),true):srow(l));if(!r.steps.length){srow();srow();srow()}
@@ -416,9 +428,9 @@ function edit(){
   const readSteps=()=>[...sbox.children].map(d=>{const v=d.querySelector('.st').value.replace(/\s*\n\s*/g,' ').trim();return v?(d.classList.contains('sh')?'# '+v:v):''}).filter(Boolean);
   const readIng=()=>[...box.children].map(d=>{const n=d.querySelector('.in').value.trim();if(d.classList.contains('ih'))return n?'# '+n:'';const a=d.querySelector('.ia').value.trim(),u=d.querySelector('.iu').value;return n?[a,u,n].filter(Boolean).join(' '):''}).filter(Boolean);
   $('#bk').onclick=()=>V.id?go('detail',V.id):go('list');
-  if(V.id)$('#del').onclick=()=>ask('Slette oppskriften?','«'+r.title+'» blir borte for godt.','Slett',()=>{S.recipes=S.recipes.filter(x=>x.id!==V.id);save();go('list');toast('Oppskriften er slettet')});
+  if(V.id)$('#del').onclick=()=>ask('Slette oppskriften?','«'+r.title+'» blir borte for godt.','Slett',()=>{(r.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.recipes=S.recipes.filter(x=>x.id!==V.id);save();go('list');toast('Oppskriften er slettet')});
   $('#f').onsubmit=e=>{e.preventDefault();const L=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);
-    const n={...r,title:$('#ti').value.trim(),desc:$('#de').value.trim(),cat:$('#ca').value,time:+$('#tm').value||'',serv:+$('#sv').value||'',ing:readIng(),steps:readSteps(),plate:$('#pla').value.trim(),tip:$('#tp').value.trim(),img};
+    const n={...r,title:$('#ti').value.trim(),desc:$('#de').value.trim(),cat:$('#ca').value,time:+$('#tm').value||'',serv:+$('#sv').value||'',ing:readIng(),steps:readSteps(),plate:$('#pla').value.trim(),tip:$('#tp').value.trim(),img,media};
     if(V.id)S.recipes=S.recipes.map(x=>x.id===V.id?n:x);else{n.id='r'+Date.now().toString(36);n.fav=false;n.created=Date.now();S.recipes.push(n)}
     save();go('detail',n.id);toast('Lagret')};
 }
@@ -467,15 +479,15 @@ function idea(){const x=S.ideas.find(i=>i.id===V.id);if(!x)return go('ideas');co
   const sm=()=>showMedia($('#im'),x.media||[],m=>ask('Fjerne '+(m.t==='i'?'bildet':m.t==='v'?'videoen':'lenken')+'?','','Fjern',()=>{if(m.t!=='l')mdel(m.k);x.media=x.media.filter(z=>z!==m);save();sm()}),true);sm();
   $('#am').onclick=()=>pickMedia(m=>{x.media=(x.media||[]).concat(m);save();sm()});
   $('#dn').onclick=()=>{x.done=!x.done;save();idea()};
-  $('#rc').onclick=()=>{V.draft={title:it.value.trim().slice(0,80),desc:de.value.trim().replace(/\s*\n\s*/g,' ')};go('edit',null)};
+  $('#rc').onclick=()=>{V.draft={title:it.value.trim().slice(0,80),desc:de.value.trim().replace(/\s*\n\s*/g,' '),media:x.media||[]};go('edit',null)};
   $('#dl').onclick=()=>ask('Slette idéen?',x.text.split('\n')[0],'Slett',()=>{(x.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.ideas=S.ideas.filter(i=>i!==x);save();go('ideas');toast('Idéen er slettet')});
   $('#bk').onclick=()=>go('ideas');tabs()}
 function ideas(){
   const all=S.ideas,f=V.if||'Alle';const L=all.filter(x=>f==='Alle'||(f==='Laget'?x.done:!x.done));
   app.innerHTML=`<div class="wrap">${mark()}<header class="ihd"><h1>Idéer</h1><p class="hint">Retter du vil prøve, smakskombinasjoner, og ting du har spist ute og vil gjenskape.</p></header>
   <form class="compose" id="nf"><input id="nt" class="ctitle" placeholder="Ny idé" aria-label="Ny idé" autocomplete="off"><textarea id="nd" placeholder="Beskrivelse" rows="3"></textarea><div class="media" id="nm"></div><div class="acts"><button type="button" class="lnk" id="nmb">+ Bilde eller video</button><button class="btn p">Legg til</button></div></form>
-  ${all.length?`<div class="lhd"><h3>Mine idéer <span>${all.length}</span></h3><input id="sq" class="search" type="search" placeholder="Søk i idéene" aria-label="Søk i idéene"></div>
-  <div class="cats">${['Alle','Vil lage','Laget'].map(c=>`<button class="cat" data-f="${c}" aria-pressed="${f===c}">${c}</button>`).join('')}</div>`:''}
+  ${all.length?`<div class="lhd"><h3>Mine idéer <span>${all.length}</span></h3></div><div class="stick"><div class="tools"><input id="sq" class="search" type="search" placeholder="Søk i idéene" aria-label="Søk i idéene"></div>
+  <div class="cats">${['Alle','Vil lage','Laget'].map(c=>`<button class="cat" data-f="${c}" aria-pressed="${f===c}">${c}</button>`).join('')}</div></div>`:''}
   <ul class="ids">${L.map(x=>`<li class="${x.done?'done':''}" data-id="${esc(x.id)}"><p>${esc(x.text.split('\n')[0])}</p>${x.text.includes('\n')?`<div class="idd">${esc(x.text.split('\n').slice(1).join('\n'))}</div>`:''}${x.media&&x.media.length?'<div class="media"></div>':''}<small>${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}${x.done?' · laget':''}</small><div class="acts"><button class="lnk" data-a="done">${x.done?'Ikke laget ennå':'Marker som laget'}</button><button class="lnk" data-a="med">+ Bilde eller video</button><button class="lnk" data-a="rec">Lag oppskrift av den</button><button class="lnk" data-a="del">Slett</button></div></li>`).join('')}</ul>
   ${all.length?(L.length?'':'<p class="empty">Ingen idéer her.</p>'):'<p class="empty">Ingen idéer ennå. Skriv en over, eller hent noen fra Inspirasjon.</p>'}<p class="empty" id="nh" hidden>Ingen treff.</p><div style="height:100px"></div></div><button class="add" id="add">Ny oppskrift</button>`;
   if(all.length){filt('.ids li',li=>li.textContent);app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{V.if=b.dataset.f;ideas()})}else $('#add').onclick=()=>go('edit',null);
@@ -485,7 +497,7 @@ function ideas(){
     if(a==='done'){x.done=!x.done;save();ideas()}
     if(a==='del')ask('Slette idéen?',x.text.split('\n')[0],'Slett',()=>{(x.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.ideas=S.ideas.filter(i=>i!==x);save();ideas()});
     if(a==='med')pickMedia(m=>{x.media=(x.media||[]).concat(m);save();ideas()});
-    if(a==='rec'){const [t,...rest]=x.text.split('\n');V.draft={title:t.slice(0,80),desc:rest.join(' ').trim()};go('edit',null)}})});
+    if(a==='rec'){const [t,...rest]=x.text.split('\n');V.draft={title:t.slice(0,80),desc:rest.join(' ').trim(),media:x.media||[]};go('edit',null)}})});
   tabs();
 }
 let sq='';
@@ -496,9 +508,9 @@ function insp(){
   const NT='Nordisk toppkjøkken';const pool=BANK.filter(b=>icat==='Alle'||(icat===NT?b.src:b.cat===icat));
   if(!pick||!pool.includes(pick))pick=pool[Math.floor(Math.random()*pool.length)];
   app.innerHTML=`<div class="wrap">${mark()}<section class="feat" aria-live="polite"><div><span class="kick" id="pc"></span><h2 id="pt"></h2><p id="pd"></p><div class="acts"><button class="btn p" id="op">Se oppskriften</button><button class="btn" id="nx">Ny idé</button><button class="lnk" id="sv">Lagre blant idéene</button></div></div><div class="phx dr" id="fd"></div></section>
-  <div class="tools"><input id="sq" class="search" type="search" placeholder="Søk i inspirasjon" aria-label="Søk"></div><div class="cats" style="margin-top:8px">${['Alle',NT,'Forretter','Hovedretter','Desserter','Snacks','Bakst','Teknikker'].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${icat===c}">${c}</button>`).join('')}</div>
+  <div class="stick"><div class="tools"><input id="sq" class="search" type="search" placeholder="Søk i inspirasjon" aria-label="Søk"></div><div class="cats" style="margin-top:8px">${['Alle',NT,'Forretter','Hovedretter','Desserter','Snacks','Bakst','Teknikker'].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${icat===c}">${c}</button>`).join('')}</div></div>
   ${icat==='Teknikker'||icat===NT?`<h3 class="sec">${icat==='Teknikker'?'Teknikker å mestre':'Fra nordisk toppkjøkken'}</h3>`:''}${icat===NT?'<p style="margin:4px 0 8px;max-width:70ch">Retter og teknikker på et Michelin-kjøkken, inspirert av Maaemo i Oslo og RE-NAA og Hermetikken i Stavanger.</p>':''}
-  <ul class="bank">${pool.map(b=>`<li><small>${b.src?'Inspirert av '+esc(b.src)+' · ':''}${esc(b.cat)} · ${esc(b.time)} min</small><b><a href="#" class="op" data-id="${b.id}">${esc(b.title)}</a></b><span>${esc(b.desc)}</span><button class="pl" data-id="${b.id}" aria-label="Lagre ${esc(b.title)} blant idéene">+</button></li>`).join('')}</ul><p class="empty" id="nh" hidden>Ingen treff.</p></div><button class="add" id="add">Ny oppskrift</button>`;
+  <ul class="bank">${pool.map(b=>`<li><small>${b.src?'Inspirert av '+esc(b.src)+' · ':''}${esc(b.cat)} · ${esc(b.time)} min${b.lv?' · '+esc(b.lv):''}</small><b><a href="#" class="op" data-id="${b.id}">${esc(b.title)}</a></b><span>${esc(b.desc)}</span><button class="pl" data-id="${b.id}" aria-label="Lagre ${esc(b.title)} blant idéene">+</button></li>`).join('')}</ul><p class="empty" id="nh" hidden>Ingen treff.</p></div><button class="add" id="add">Ny oppskrift</button>`;
   filt('.bank li',li=>{const r=BANK.find(x=>x.id===li.querySelector('.op').dataset.id);return r.title+' '+r.desc+' '+r.ing.join(' ')+' '+(r.src||'')});
   const show=()=>{$('#pc').textContent=(pick.cat==='Teknikker'?'Teknikk å mestre':'Hva med å lage')+(pick.src?' · inspirert av '+pick.src:'');$('#pt').textContent=pick.title;$('#pd').textContent=pick.desc;$('#fd').innerHTML=DR(pick.title)||PLATE};show();$('#op').onclick=()=>go('detail',pick.id);
   
@@ -511,9 +523,19 @@ function insp(){
 }
 
 const ORD={list:0,ideas:1,insp:2};
+function dragRow(box,d,g,done){g.onpointerdown=e=>{if(e.button>0)return;e.preventDefault();document.activeElement?.blur?.();const r0=d.getBoundingClientRect();const off=e.clientY-r0.top;let y=e.clientY,raf=null;d.classList.add('drag');document.body.classList.add('dragging');haptic();
+  const follow=()=>{d.style.transform='';const nat=d.getBoundingClientRect().top;d.style.transform=`translateY(${y-off-nat}px) scale(1.02)`};
+  const place=()=>{const mid=y-off+r0.height/2;const sib=[...box.children].filter(x=>x!==d);let bf=null;for(const x of sib){const b=x.getBoundingClientRect();if(mid<b.top+b.height/2){bf=x;break}}
+    if(bf===d.nextElementSibling||(bf===null&&d===box.lastElementChild))return;const first=new Map(sib.map(x=>[x,x.getBoundingClientRect().top]));bf?box.insertBefore(d,bf):box.append(d);
+    sib.forEach(x=>{const dy=first.get(x)-x.getBoundingClientRect().top;if(!dy)return;x.style.transition='none';x.style.transform=`translateY(${dy}px)`;x.getBoundingClientRect();x.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';x.style.transform=''});haptic();done&&done()};
+  const tick=()=>{const v=y<100?-8:y>innerHeight-100?8:0;if(v)scrollBy(0,v);place();follow();raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+  const mv=ev=>{y=ev.clientY},up=()=>{cancelAnimationFrame(raf);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);document.body.classList.remove('dragging');
+    d.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';d.style.transform='';setTimeout(()=>{d.classList.remove('drag');d.style.transition=''},200);done&&done()};
+  addEventListener('pointermove',mv,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
+function stickOn(){const st=app.querySelector('.stick');window.onscroll=null;if(!st)return;const top=parseFloat(getComputedStyle(st).top)||60;const f=()=>st.classList.toggle('on',st.getBoundingClientRect().top<=top+1);f();window.onscroll=f}
 function go(v,id){const cur=V.view;const back=(v==='list'&&cur==='detail')||(cur==='edit')||(v==='insp'&&cur==='detail')||(v==='ideas'&&cur==='idea')||(ORD[v]!==undefined&&ORD[cur]!==undefined&&ORD[v]<ORD[cur]);
   if(document.startViewTransition&&cur!==undefined&&!RM()&&app.innerHTML){document.documentElement.classList.toggle('back',back);document.startViewTransition(()=>go2(v,id));return}go2(v,id)}
-function go2(v,id){if(v!==V.view&&v!=='detail'&&v!=='edit'&&v!=='idea'&&!(v==='ideas'&&V.view==='idea'))sq='';V.view=v;if(id!==undefined)V.id=id;V.serv=null;({list,detail,edit,ideas,insp,idea})[v]();window.scrollTo(0,0)}
+function go2(v,id){if(v!==V.view&&v!=='detail'&&v!=='edit'&&v!=='idea'&&!(v==='ideas'&&V.view==='idea'))sq='';V.view=v;if(id!==undefined)V.id=id;V.serv=null;({list,detail,edit,ideas,insp,idea})[v]();stickOn();window.scrollTo(0,0)}
 start();
 }
 </script>
