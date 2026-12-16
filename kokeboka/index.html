@@ -600,7 +600,7 @@ const COACH=[
  ['list','.mark','Tre sider','Her bytter du mellom Kokeboka, Idéer og Inspirasjon.'],
  ['list','#add','Ny oppskrift','Trykk her for å legge inn en ny rett med ingredienser, steg, bilder og video.'],
  ['list','.stick','Søk og kategorier','Søk etter retter og råvarer, eller velg en kategori. Dette følger med når du blar.'],
- ['insp','.feat','Inspirasjon','Her får du forslag til en rett. Trykk «Ny idé» for et nytt forslag.'],
+ ['insp','.feat','Inspirasjon','Her får du forslag til en rett. Trykk på forslaget for å se oppskriften, eller «Neste» for et nytt.'],
  ['insp','.bank li','Idébanken','Trykk på en rett for å se hele oppskriften. Plusstegnet lagrer den blant idéene dine.'],
  ['detail:b','.por','Porsjoner','Velg hvor mange du lager mat til, så regnes ingrediensene om.'],
  ['detail:b','.tm','Tidtaker','Trykk på en tid i stegene for å starte en nedtelling. Den piper når tiden er ute.'],
@@ -708,12 +708,12 @@ let pick=null,icat='Alle';
 function insp(){
   const NT='Nordisk toppkjøkken';const pool=BANK.filter(b=>icat==='Alle'||(icat===NT?b.src:b.cat===icat));
   if(!pick||!pool.includes(pick))pick=pool[Math.floor(Math.random()*pool.length)];
-  app.innerHTML=`<div class="wrap">${mark()}<section class="feat" aria-live="polite"><div><span class="kick" id="pc"></span><h2 id="pt"></h2><p id="pd"></p><div class="acts"><button class="btn p" id="op">Se oppskriften</button><button class="btn" id="nx">Ny idé</button><button class="lnk" id="sv">Lagre blant idéene</button></div></div><div class="phx dr" id="fd"></div></section>
+  app.innerHTML=`<div class="wrap">${mark()}<section class="feat" aria-live="polite"><div><span class="kick" id="pc"></span><h2 id="pt"></h2><p id="pd"></p><div class="acts"><button class="btn p" id="op">Se oppskriften</button><button class="btn" id="nx">Neste</button><button class="lnk" id="sv">Lagre blant idéene</button></div></div><div class="phx dr" id="fd"></div></section>
   <div class="stick"><div class="tools"><input id="sq" class="search" type="search" placeholder="Søk i inspirasjon" aria-label="Søk"></div><div class="cats" style="margin-top:8px">${['Alle',NT,'Forretter','Hovedretter','Desserter','Snacks','Bakst','Teknikker'].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${icat===c}">${c}</button>`).join('')}</div></div>
   ${icat==='Teknikker'||icat===NT?`<h3 class="sec">${icat==='Teknikker'?'Teknikker å mestre':'Fra nordisk toppkjøkken'}</h3>`:''}${icat===NT?'<p style="margin:4px 0 8px;max-width:70ch">Retter og teknikker på et Michelin-kjøkken, inspirert av Maaemo i Oslo og RE-NAA og Hermetikken i Stavanger.</p>':''}
   <ul class="bank">${pool.map(b=>`<li><small>${b.src?'Inspirert av '+esc(b.src)+' · ':''}${esc(b.cat)} · ${esc(b.time)} min${b.lv?' · '+esc(b.lv):''}</small><b><a href="#" class="op" data-id="${b.id}">${esc(b.title)}</a></b><span>${esc(b.desc)}</span><button class="pl" data-id="${b.id}" aria-label="Lagre ${esc(b.title)} blant idéene">+</button></li>`).join('')}</ul><p class="empty" id="nh" hidden>Ingen treff.</p></div><button class="add" id="add">Ny oppskrift</button>`;
   filt('.bank li',li=>{const r=BANK.find(x=>x.id===li.querySelector('.op').dataset.id);return r.title+' '+r.desc+' '+r.ing.join(' ')+' '+(r.src||'')});
-  const show=()=>{$('#pc').textContent=(pick.cat==='Teknikker'?'Teknikk å mestre':'Hva med å lage')+(pick.src?' · inspirert av '+pick.src:'');$('#pt').textContent=pick.title;$('#pd').textContent=pick.desc;$('#fd').innerHTML=DR(pick.title)||PLATE};show();$('#op').onclick=()=>go('detail',pick.id);
+  const show=()=>{$('#pc').textContent=(pick.cat==='Teknikker'?'Teknikk å mestre':'Hva med å lage')+(pick.src?' · inspirert av '+pick.src:'');$('#pt').textContent=pick.title;$('#pd').textContent=pick.desc;$('#fd').innerHTML=DR(pick.title)||PLATE};show();$('#op').onclick=()=>go('detail',pick.id);const fe=app.querySelector('.feat');fe.style.cursor='pointer';fe.onclick=e=>{if(e.target.closest('#nx,#sv,#op'))return;go('detail',pick.id)};
   
   $('#nx').onclick=()=>{const o=pool.filter(b=>b!==pick);pick=o[Math.floor(Math.random()*o.length)]||pick;show()};
   $('#sv').onclick=()=>addIdea(pick.title,pick.desc);
