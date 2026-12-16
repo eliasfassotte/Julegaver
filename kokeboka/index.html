@@ -161,7 +161,7 @@ button:active,label.btn:active{transform:scale(.95);transition-duration:.08s}
 .lnk:active,.cat:active,.mark button:active,.ix:active{transform:none;opacity:.45}
 .rc{transition:transform .4s cubic-bezier(.2,.9,.3,1.1)}
 .rc:active{transform:scale(.97);transition-duration:.1s}
-.bank li:active{background:var(--soft)}
+.bank li{cursor:pointer;-webkit-tap-highlight-color:transparent}.bank li:active{background:var(--soft)}
 .add:active{transform:scale(.92)}
 .dlg{animation:fade .25s ease}
 .dlg>div{animation:pop .35s cubic-bezier(.2,.9,.3,1)}
@@ -427,7 +427,7 @@ function insp(){
   if(!pick||!pool.includes(pick))pick=pool[Math.floor(Math.random()*pool.length)];
   app.innerHTML=`<div class="wrap">${mark()}<section class="feat" aria-live="polite"><div><span class="kick" id="pc"></span><h2 id="pt"></h2><p id="pd"></p><div class="acts"><button class="btn p" id="op">Se oppskriften</button><button class="btn" id="nx">Ny idé</button><button class="lnk" id="sv">Lagre blant idéene</button></div></div><div class="phx dr" id="fd"></div></section>
   <div class="tools"><input id="sq" class="search" type="search" placeholder="Søk i inspirasjon" aria-label="Søk"></div><div class="cats" style="margin-top:8px">${['Alle',NT,'Forretter','Hovedretter','Desserter','Snacks','Bakst','Teknikker'].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${icat===c}">${c}</button>`).join('')}</div>
-  <h3 class="sec">${icat==='Teknikker'?'Teknikker å mestre':icat===NT?'Fra nordisk toppkjøkken':'Idébanken'}</h3>${icat===NT?'<p style="margin:4px 0 8px;max-width:70ch">Retter og teknikker på et Michelin-kjøkken, inspirert av Maaemo i Oslo og RE-NAA og Hermetikken i Stavanger.</p>':''}
+  ${icat==='Teknikker'||icat===NT?`<h3 class="sec">${icat==='Teknikker'?'Teknikker å mestre':'Fra nordisk toppkjøkken'}</h3>`:''}${icat===NT?'<p style="margin:4px 0 8px;max-width:70ch">Retter og teknikker på et Michelin-kjøkken, inspirert av Maaemo i Oslo og RE-NAA og Hermetikken i Stavanger.</p>':''}
   <ul class="bank">${pool.map(b=>`<li><small>${b.src?'Inspirert av '+esc(b.src)+' · ':''}${esc(b.cat)} · ${esc(b.time)} min</small><b><a href="#" class="op" data-id="${b.id}">${esc(b.title)}</a></b><span>${esc(b.desc)}</span><button class="pl" data-id="${b.id}" aria-label="Lagre ${esc(b.title)} blant idéene">+</button></li>`).join('')}</ul><p class="empty" id="nh" hidden>Ingen treff.</p></div><button class="add" id="add">Ny oppskrift</button>`;
   filt('.bank li',li=>{const r=BANK.find(x=>x.id===li.querySelector('.op').dataset.id);return r.title+' '+r.desc+' '+r.ing.join(' ')+' '+(r.src||'')});
   const show=()=>{$('#pc').textContent=(pick.cat==='Teknikker'?'Teknikk å mestre':'Hva med å lage')+(pick.src?' · inspirert av '+pick.src:'');$('#pt').textContent=pick.title;$('#pd').textContent=pick.desc;$('#fd').innerHTML=DR(pick.title)||PLATE};show();$('#op').onclick=()=>go('detail',pick.id);
@@ -436,7 +436,7 @@ function insp(){
   $('#sv').onclick=()=>addIdea(pick.title,pick.desc);
   app.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{icat=b.dataset.c;insp()});
   app.querySelectorAll('.bank .pl').forEach(b=>b.onclick=()=>{const x=BANK.find(r=>r.id===b.dataset.id);addIdea(x.title,x.desc)});
-  app.querySelectorAll('.bank .op').forEach(a=>a.onclick=e=>{e.preventDefault();go('detail',a.dataset.id)});
+  app.querySelectorAll('.bank li').forEach(li=>li.onclick=e=>{if(e.target.closest('.pl'))return;e.preventDefault();go('detail',li.querySelector('.op').dataset.id)});
   tabs();
 }
 
