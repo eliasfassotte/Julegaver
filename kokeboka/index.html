@@ -274,6 +274,12 @@ body{background:radial-gradient(60vmax 50vmax at 85% -10%,rgba(217,128,111,.16),
 .tmc.ring{animation:ring 1s infinite}.tmc.ring .tmt{background:var(--acc);color:#111}@keyframes ring{50%{transform:scale(1.04)}}
 .shl label{align-items:center}
 body:has(#tms) .add{bottom:calc(78px + 56px * (var(--tn,1) - 1) + env(safe-area-inset-bottom))}
+.navrow{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:8;display:flex;align-items:center;gap:8px;width:fit-content;margin:12px 0 0}
+.navrow .mark{position:static;margin:0}
+.shopbtn{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--mut);background:var(--gl);border:1px solid var(--glb);box-shadow:var(--glh),var(--gls);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .35s cubic-bezier(.2,.9,.3,1.2),color .3s}
+.shopbtn[aria-current=page]{color:var(--bg);background:var(--ink)}
+.shopbtn:active{transform:scale(.9)}
+.shopbtn b{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--acc);color:#111;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -364,13 +370,13 @@ const DR=()=>null;
 
 const pic=r=>{if(r.img)return `<img class="ph" src="${esc(r.img)}" alt="">`;const v=DR(r.title);return v?`<div class="phx dr">${v}</div>`:`<div class="phx">${PLATE}</div>`};
 const TABS=[['list','Kokeboka'],['ideas','Idéer'],['insp','Inspirasjon']];
-function tabs(){app.querySelectorAll('.mark button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-const mark=()=>`<nav class="mark" aria-label="Hovedmeny">${TABS.map(([v,t])=>`<button data-v="${v}"${(V.view===v||(V.view==='detail'&&v===(String(V.id).startsWith('b')?'insp':'list'))||(V.view==='idea'&&v==='ideas')||(V.view==='shop'&&v==='list'))?' aria-current="page"':''}>${t}</button>`).join('')}</nav>`;
+function tabs(){app.querySelectorAll('.mark button,.shopbtn').forEach(b=>b.onclick=()=>go(b.dataset.v))}
+const mark=()=>`<div class="navrow"><nav class="mark" aria-label="Hovedmeny">${TABS.map(([v,t])=>`<button data-v="${v}"${(V.view===v||(V.view==='detail'&&v===(String(V.id).startsWith('b')?'insp':'list'))||(V.view==='idea'&&v==='ideas'))?' aria-current="page"':''}>${t}</button>`).join('')}</nav><button class="shopbtn" data-v="shop" aria-label="Handleliste"${V.view==='shop'?' aria-current="page"':''}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>${S.shop.filter(x=>!x.done).length?`<b>${S.shop.filter(x=>!x.done).length}</b>`:''}</button></div>`;
 
 function list(){
   const q=V.q.toLowerCase();
   const rs=S.recipes.filter(r=>(V.cat==='Alle'||(V.cat==='Favoritter'?r.fav:r.cat===V.cat))&&(!q||(r.title+' '+r.ing.join(' ')+' '+(r.desc||'')).toLowerCase().includes(q))).sort((a,b)=>(b.fav-a.fav)||a.title.localeCompare(b.title,'nb'));
-  app.innerHTML=`<div class="wrap">${mark()}<header class="mast"><div><h1 id="t"></h1><p id="st"></p><button class="btn" id="go-shop" style="margin-top:16px">Handleliste${S.shop.filter(x=>!x.done).length?' · '+S.shop.filter(x=>!x.done).length:''}</button></div>${HERO}</header>
+  app.innerHTML=`<div class="wrap">${mark()}<header class="mast"><div><h1 id="t"></h1><p id="st"></p></div>${HERO}</header>
   <div class="stick"><div class="tools"><input id="q" class="search" type="search" placeholder="Søk i retter og råvarer" aria-label="Søk"></div>
   <div class="cats">${['Alle','Favoritter',...CATS].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${V.cat===c}">${c}</button>`).join('')}</div></div>
   <main><div class="grid rows">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}"><span class="th">${r.img?`<img src="${esc(r.img)}" alt="">`:PLATE}</span><span class="tx"><h3>${esc(r.title)}</h3><span class="meta">${r.fav?'<span class="star">Favoritt</span>':''}<span>${esc(r.cat)}</span>${r.time?`<span>${esc(r.time)} min</span>`:''}</span></span><span class="chev">›</span></button>`).join('')}</div>
@@ -382,7 +388,7 @@ function list(){
   const qi=$('#q');qi.value=V.q;qi.oninput=()=>{V.q=qi.value;const p=qi.selectionStart;list();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   app.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{V.cat=b.dataset.c;list()});
   app.querySelectorAll('.rc').forEach(b=>b.onclick=()=>go('detail',b.dataset.id));
-  $('#add').onclick=()=>go('edit',null);if($('#first'))$('#first').onclick=()=>go('edit',null);$('#go-shop').onclick=()=>go('shop');$('#bx').onclick=backup;$('#bi').onchange=e=>restore(e.target.files[0]);tabs();
+  $('#add').onclick=()=>go('edit',null);if($('#first'))$('#first').onclick=()=>go('edit',null);$('#bx').onclick=backup;$('#bi').onchange=e=>restore(e.target.files[0]);tabs();
 }
 
 function num(s){s=s.replace(',','.');const u={'½':.5,'¼':.25,'¾':.75};if(u[s])return u[s];if(/^\d+\/\d+$/.test(s)){const[a,b]=s.split('/');return a/b}return parseFloat(s)}
@@ -509,7 +515,7 @@ function settings(){
 function greet(force){if(!force&&S.cfg.greeted)return;const L=S.cfg.greet.split('\n');const d=dlg(`<h3></h3><p></p><button class="btn p" id="ok">Åpne kokeboka</button>`,'greet');d.querySelector('h3').textContent=L[0];d.querySelector('p').textContent=L.slice(1).join('\n').trim();d.querySelector('#ok').onclick=()=>{d.remove();S.cfg.greeted=true;save()}}
 
 function shop(){const L=S.shop;
-  app.innerHTML=`<div class="wrap">${mark()}<button class="lnk back" id="bk">← Kokeboka</button><header class="ihd"><h1>Handleliste</h1></header>
+  app.innerHTML=`<div class="wrap">${mark()}<header class="ihd"><h1>Handleliste</h1><p class="hint">Trykk «Legg i handlelisten» i en oppskrift, eller skriv inn varer selv.</p></header>
   <form class="compose" id="sf" style="margin-top:18px"><input id="si" class="ctitle" placeholder="Legg til vare" aria-label="Legg til vare" autocomplete="off" style="font-size:22px"></form>
   <ul class="ing shl">${L.map((x,i)=>`<li><label><input type="checkbox" data-i="${i}"${x.done?' checked':''}><span></span></label></li>`).join('')}</ul>
   ${L.length?'':'<p class="empty">Handlelisten er tom. Åpne en oppskrift og trykk «Legg i handlelisten».</p>'}
@@ -520,7 +526,7 @@ function shop(){const L=S.shop;
   if($('#shs'))$('#shs').onclick=()=>shareText('Handleliste',L.filter(x=>!x.done).map(x=>'- '+x.t).join('\n'));
   if($('#shd'))$('#shd').onclick=()=>{S.shop=L.filter(x=>!x.done);save();shop()};
   if($('#shx'))$('#shx').onclick=()=>ask('Tømme handlelisten?','Alle varene blir fjernet.','Tøm',()=>{S.shop=[];save();shop()});
-  $('#bk').onclick=()=>go('list');tabs()}
+  tabs()}
 let pend=[];
 function idea(){const x=S.ideas.find(i=>i.id===V.id);if(!x)return go('ideas');const [t,...rest]=x.text.split('\n');
   app.innerHTML=`<div class="wrap iv">${mark()}<button class="lnk back" id="bk">← Idéer</button>
@@ -578,7 +584,7 @@ function insp(){
   tabs();
 }
 
-const ORD={list:0,ideas:1,insp:2};
+const ORD={list:0,ideas:1,insp:2,shop:3};
 function dragRow(box,d,g,done){g.onpointerdown=e=>{if(e.button>0)return;e.preventDefault();document.activeElement?.blur?.();const r0=d.getBoundingClientRect();const off=e.clientY-r0.top;let y=e.clientY,raf=null;d.classList.add('drag');document.body.classList.add('dragging');haptic();
   const follow=()=>{d.style.transform='';const nat=d.getBoundingClientRect().top;d.style.transform=`translateY(${y-off-nat}px) scale(1.02)`};
   const place=()=>{const mid=y-off+r0.height/2;const sib=[...box.children].filter(x=>x!==d);let bf=null;for(const x of sib){const b=x.getBoundingClientRect();if(mid<b.top+b.height/2){bf=x;break}}
