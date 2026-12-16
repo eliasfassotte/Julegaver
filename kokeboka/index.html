@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#121212,#f1f1ef);--mut:light-dark(#6e6e6e,#9a9a96);--line:light-dark(#e7e7e5,#262626);--soft:light-dark(#f5f5f3,#181818);--acc:light-dark(#7d1f1c,#d9806f);--serif:"Cormorant Garamond",Georgia,serif}
 :root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
@@ -216,6 +216,45 @@ body{background:radial-gradient(60vmax 50vmax at 85% -10%,rgba(217,128,111,.16),
 .ids li,.bank li{border-color:rgba(255,255,255,.08)}
 @media(prefers-reduced-motion:no-preference){.mark button:active,.cat:active{transform:scale(.94);opacity:1}.btn:active,.add:active{filter:brightness(1.25)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.mark,.dlg>div,.toast,.add{background:rgba(30,30,30,.95)}}
+
+/* Moderne */
+:root{--serif:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif}
+body{font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;letter-spacing:-.011em}
+button,input,select,textarea{font-family:inherit}
+h1,h2,h3,h4{font-family:var(--serif)!important;font-weight:700!important;letter-spacing:-.03em;font-style:normal!important}
+.mast{grid-template-columns:minmax(0,1fr);padding:28px 0 8px;border:0}
+.mast h1{font-size:clamp(40px,9vw,64px)}
+.mast p{margin-top:8px;font-size:16px}
+.ihd h1,.ft h1{font-size:clamp(40px,9vw,64px)}
+.desc,.feat p{font-family:inherit!important;font-style:normal!important;font-size:18px!important;color:var(--mut);line-height:1.5!important}
+.dt h2{font-size:clamp(34px,6vw,56px)}
+.feat h2{font-size:clamp(32px,6vw,52px)}
+.kick{font-size:13px;letter-spacing:0}
+.facts b{font-family:inherit;font-weight:700;font-size:22px;letter-spacing:-.02em}
+.body h3,.extra h3,.sec,.lhd h3{font-size:26px}
+.ing h4,.steps h4{font-size:15px!important;color:var(--acc);margin:24px 0 6px;letter-spacing:0}
+.ir.ih input{font-family:inherit;font-style:normal;font-weight:700;font-size:15px}
+.steps li{grid-template-columns:40px minmax(0,1fr);align-items:start;border:0;padding:10px 0}
+.steps li i{font-family:inherit;font-weight:700;font-size:15px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gl2);border:1px solid var(--glb);box-shadow:var(--glh);color:var(--ink)}
+.ing label{border-color:rgba(255,255,255,.07)}
+.grid{gap:28px 18px}
+.rc{border-radius:24px;overflow:hidden;background:var(--gl);border:1px solid var(--glb);box-shadow:var(--glh),var(--gls);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);padding-bottom:14px}
+.rc .ph,.rc .phx{border-radius:0;aspect-ratio:4/3}
+.rc h3{font-size:19px;margin:12px 16px 0;letter-spacing:-.02em}
+.rc .meta{margin:4px 16px 0;font-size:13px}
+.rc:hover h3{text-decoration:none}
+.ids{display:grid;gap:12px}
+.ids li,.ids li:first-child{border:1px solid var(--glb);border-radius:22px;padding:18px 20px;background:var(--gl);box-shadow:var(--glh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.ids p{font-family:inherit;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.compose .ctitle{font-family:inherit;font-weight:700;font-size:22px;letter-spacing:-.02em}
+.bank{gap:12px;column-gap:16px}
+.bank li{border:1px solid var(--glb);border-radius:20px;padding:14px 16px;background:var(--gl);box-shadow:var(--glh)}
+.bank b{font-family:inherit;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.bank b a{text-decoration:none}
+.bank small{font-size:12px}
+.greet h3{font-size:40px}.greet p{font-family:inherit;font-size:17px}
+.empty{font-family:inherit;font-size:18px}
+.lnk{text-decoration-color:rgba(255,255,255,.3)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -224,7 +263,7 @@ body{background:radial-gradient(60vmax 50vmax at 85% -10%,rgba(217,128,111,.16),
 <script>
 {
 const KEY='kokebok.v3';
-const CATS=['Forretter','Hovedretter','Desserter','Snacks','Bakst','Grunnlag','Hverdag'];
+const CATS=['Forretter','Hovedretter','Desserter','Snacks','Bakst','Teknikker'];
 const UNITS=['','stk','g','kg','dl','l','ml','ss','ts','klype','fedd','neve','bunt','skive','boks','pakke'];const US=['cup','tbsp','tsp','oz','lb','fl oz','pint','quart','stick'];const ALLU=[...UNITS,...US];
 const SEED=[
 {id:'s1',title:'Kamskjell, blomkål og brunet smør',cat:'Forretter',time:40,serv:4,lv:'Middels',desc:'Søtt, karamellisert kamskjell på silkemyk blomkålpuré, med nøttete brunet smør og sprø kapers.',
@@ -270,7 +309,7 @@ let S,db=null,store=null;
 try{localStorage.setItem('_t','1');localStorage.removeItem('_t');store=localStorage}catch(e){}
 function idb(){return new Promise(ok=>{try{const r=indexedDB.open('kokebok',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}})}
 function idbGet(){return new Promise(ok=>{try{const q=db.transaction('kv').objectStore('kv').get(KEY);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch(e){ok(null)}})}
-function load(d){S=d&&d.recipes?d:{recipes:[],cfg:{...DEF},ideas:[]};S.cfg={...DEF,...S.cfg};S.ideas=S.ideas||[]}
+function load(d){S=d&&d.recipes?d:{recipes:[],cfg:{...DEF},ideas:[]};S.cfg={...DEF,...S.cfg};S.ideas=S.ideas||[];S.recipes.forEach(r=>{if(r.cat==='Grunnlag')r.cat='Teknikker';if(r.cat==='Hverdag')r.cat='Hovedretter'})}
 function save(){if(db){try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(JSON.parse(JSON.stringify(S)),KEY);t.onerror=()=>toast('Fikk ikke lagret');return}catch(e){}}
   if(store){try{store.setItem(KEY,JSON.stringify(S))}catch(e){toast('Fikk ikke lagret. Prøv et mindre bilde.')}}}
 async function start(){db=await idb();let d=db?await idbGet():null;if(!d){try{d=store&&JSON.parse(store.getItem(KEY))}catch(e){}}load(d);if(db||store)save();go('list');greet()}
@@ -298,7 +337,7 @@ const mark=()=>`<nav class="mark" aria-label="Hovedmeny">${TABS.map(([v,t])=>`<b
 function list(){
   const q=V.q.toLowerCase();
   const rs=S.recipes.filter(r=>(V.cat==='Alle'||(V.cat==='Favoritter'?r.fav:r.cat===V.cat))&&(!q||(r.title+' '+r.ing.join(' ')+' '+(r.desc||'')).toLowerCase().includes(q))).sort((a,b)=>(b.fav-a.fav)||a.title.localeCompare(b.title,'nb'));
-  app.innerHTML=`<div class="wrap">${mark()}<header class="mast"><div><h1 id="t"></h1><p id="st"></p></div>${HERO}</header>
+  app.innerHTML=`<div class="wrap">${mark()}<header class="mast"><div><h1 id="t"></h1><p id="st"></p></div></header>
   <div class="tools"><input id="q" class="search" type="search" placeholder="Søk i retter og råvarer" aria-label="Søk"></div>
   <div class="cats">${['Alle','Favoritter',...CATS].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${V.cat===c}">${c}</button>`).join('')}</div>
   <main><div class="grid">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}">${pic(r)}<h3>${esc(r.title)}</h3><div class="meta">${r.fav?'<span class="star">Favoritt</span>':''}<span>${esc(r.cat)}</span>${r.time?`<span>${esc(r.time)} min</span>`:''}</div></button>`).join('')}</div>
@@ -330,7 +369,7 @@ function detail(){
   <div class="extra">${r.plate?'<div><h3>Anretning</h3><p id="pl"></p></div>':''}${r.tip?'<div><h3>Kokkens notat</h3><p id="tp"></p></div>':''}</div></div></section></div>`;
   $('#rt').textContent=r.title;if(r.desc)$('#ds').textContent=r.desc;if(r.plate)$('#pl').textContent=r.plate;if(r.tip)$('#tp').textContent=r.tip;
   $('#bk').onclick=()=>go(B?'insp':'list');tabs();
-  if(B){$('#sk').onclick=()=>{const c=JSON.parse(JSON.stringify(r));delete c.bank;c.cat=CATS.includes(c.cat)?c.cat:'Grunnlag';c.id='r'+Date.now().toString(36);c.fav=false;c.img='';c.created=Date.now();S.recipes.push(c);save();go('detail',c.id);toast('Lagret i kokeboka. Nå kan du endre den som du vil.')};$('#si').onclick=()=>addIdea(r.title,r.desc)}
+  if(B){$('#sk').onclick=()=>{const c=JSON.parse(JSON.stringify(r));delete c.bank;c.cat=CATS.includes(c.cat)?c.cat:'Teknikker';c.id='r'+Date.now().toString(36);c.fav=false;c.img='';c.created=Date.now();S.recipes.push(c);save();go('detail',c.id);toast('Lagret i kokeboka. Nå kan du endre den som du vil.')};$('#si').onclick=()=>addIdea(r.title,r.desc)}
   else{$('#ed').onclick=()=>go('edit',r.id);$('#dl').onclick=()=>ask('Er du sikker på at du vil slette oppskriften?','«'+r.title+'» blir borte for godt, og kan ikke hentes tilbake.','Ja, slett',()=>{S.recipes=S.recipes.filter(x=>x.id!==r.id);save();go('list');toast('Oppskriften er slettet')});$('#fv').onclick=()=>{r.fav=!r.fav;save();detail()}}
   if(base){$('#m').onclick=()=>{if(sv>1){V.serv=sv-1;detail()}};$('#p').onclick=()=>{V.serv=sv+1;detail()}}
 }
