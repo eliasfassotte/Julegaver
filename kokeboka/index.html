@@ -98,6 +98,19 @@ button{cursor:pointer}
 .ir.ih{grid-template-columns:minmax(0,1fr) 44px;margin-top:12px}
 .form .ir input,.form .ir select{border:0;border-radius:0;background:var(--soft);padding:10px;min-height:44px}
 .ir.ih input{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--acc);background:none;padding-inline:0}
+#stps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
+.sr{display:grid;grid-template-columns:36px minmax(0,1fr) 44px;gap:8px;align-items:start}
+.sr.sh{grid-template-columns:minmax(0,1fr) 44px;margin-top:12px}
+.sn{font-family:var(--serif);font-size:22px;color:var(--acc);text-align:center;padding-top:8px}
+.form .sr textarea{min-height:44px;resize:none;overflow:hidden;line-height:1.5;padding:10px 12px}
+.form .sr.sh input{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--acc);background:none;border:0;padding-inline:0}
+.media{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.media:empty{display:none}
+.mi{position:relative;flex:none}
+.mi img,.mi video{display:block;height:150px;max-width:260px;border-radius:16px;object-fit:cover;background:#000;border:1px solid rgba(255,255,255,.12)}
+.mi img{cursor:zoom-in}
+.mx{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.compose .acts{justify-content:space-between;align-items:center}
+.dlg>.big{background:none;padding:0;max-width:min(96vw,1000px);box-shadow:none;border:0}.dlg>.big img{width:100%;max-height:88vh;object-fit:contain;border-radius:14px;display:block}
 .ix{border:0;background:none;color:var(--mut);font-size:22px;min-height:44px}
 .ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid var(--line)}
 .ft h1{font-size:clamp(34px,5vw,52px)}
@@ -128,7 +141,7 @@ button{cursor:pointer}
 .compose textarea{font-family:Manrope,sans-serif;font-size:16px;line-height:1.6;border:0;padding:2px 0;outline:0;min-height:0}
 .compose:focus-within{border-bottom-color:var(--ink)}
 .idd{white-space:pre-line;color:var(--ink);max-width:70ch}.ids li.done .idd{color:var(--mut)}
-.compose .acts{justify-content:flex-end}
+.compose .acts{justify-content:space-between;align-items:center}
 .lhd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding:36px 0 4px}
 .lhd h3{font-size:34px}.lhd h3 span{font-family:Manrope,sans-serif;font-size:15px;color:var(--mut);margin-inline-start:6px;vertical-align:middle}
 .lhd .search{flex:0 1 280px;min-height:44px}
@@ -284,6 +297,14 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let V={view:'list',q:'',cat:'Alle',id:null,serv:null,draft:null};
 const app=$('#app');
+function mput(k,b){return new Promise(ok=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(b,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)}catch(e){ok(false)}})}
+function mget(k){return new Promise(ok=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch(e){ok(null)}})}
+function mdel(k){try{db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}}
+function shrink(f){return new Promise(ok=>{const u=URL.createObjectURL(f);const i=new Image();i.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>ok(b||f),'image/jpeg',.85)};i.onerror=()=>{URL.revokeObjectURL(u);ok(f)};i.src=u})}
+async function storeMedia(files){if(!db){toast('Bilder og video kan ikke lagres i denne nettleseren');return[]}const out=[];for(const f of files){const v=(f.type||'').startsWith('video');if(!v&&!(f.type||'').startsWith('image'))continue;const b=v?f:await shrink(f);const k='m:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(await mput(k,b))out.push({k,t:v?'v':'i'});else toast('Fikk ikke lagret filen')}return out}
+function pickMedia(cb){const d=dlg(`<h3>Legg til bilde eller video</h3><div class="acts" style="flex-direction:column;align-items:stretch"><label class="btn p" style="display:flex;align-items:center;justify-content:center">Ta bilde nå<input type="file" accept="image/*" capture="environment" hidden></label><label class="btn" style="display:flex;align-items:center;justify-content:center">Ta opp video nå<input type="file" accept="video/*" capture="environment" hidden></label><label class="btn" style="display:flex;align-items:center;justify-content:center">Velg fra kamerarull<input type="file" accept="image/*,video/*" multiple hidden></label><button class="lnk" id="no">Avbryt</button></div>`);d.querySelectorAll('input').forEach(x=>x.onchange=async e=>{const fs=[...e.target.files];d.remove();if(fs.length){const m=await storeMedia(fs);if(m.length)cb(m)}});d.querySelector('#no').onclick=()=>d.remove()}
+const MU={};async function murl(k){if(MU[k])return MU[k];const b=await mget(k);return b?(MU[k]=URL.createObjectURL(b)):''}
+function showMedia(el,list,onrm){el.innerHTML='';list.forEach(m=>{const w=document.createElement('div');w.className='mi';const x=document.createElement(m.t==='v'?'video':'img');if(m.t==='v'){x.controls=true;x.playsInline=true;x.preload='metadata'}else{x.alt='';x.onclick=()=>{const d=dlg(`<img src="${x.src}" alt="">`,'big')}}w.append(x);murl(m.k).then(u=>{if(u)x.src=u+(m.t==='v'?'#t=0.1':'')});if(onrm){const b=document.createElement('button');b.type='button';b.className='mx';b.setAttribute('aria-label','Fjern');b.textContent='×';b.onclick=e=>{e.stopPropagation();onrm(m)};w.append(b)}el.append(w)})}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2400)}
 
 const PLATE=`<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="100" cy="100" r="92" stroke-width="1"/><circle cx="100" cy="100" r="64" stroke-width=".7" opacity=".6"/><path d="M78 104c8-16 30-20 44-8" stroke-width="1.4" stroke-linecap="round"/><circle cx="92" cy="96" r="7" stroke-width="1.2"/><circle cx="112" cy="104" r="5" stroke-width="1.2"/><path d="M70 116c14 8 42 10 60-2" stroke-width="1" stroke-linecap="round" opacity=".7"/><circle cx="84" cy="114" r="1.6" fill="currentColor"/><circle cx="104" cy="120" r="1.6" fill="currentColor"/><circle cx="122" cy="114" r="1.6" fill="currentColor"/></svg>`;
@@ -346,14 +367,14 @@ function edit(){
   <label>Tid (min)<input id="tm" type="number" min="0" inputmode="numeric"></label>
   <label>Porsjoner<input id="sv" type="number" min="1" inputmode="numeric"></label></div>
   <div><b style="font-size:14px">Ingredienser</b><div id="ings"></div><div class="acts" style="margin-top:8px"><button type="button" class="lnk" id="ai">+ Legg til ingrediens</button><button type="button" class="lnk" id="ac">+ Legg til del, for eksempel «Saus»</button></div></div>
-  <label>Fremgangsmåte <span class="hint">Skriv ett steg per linje i den rekkefølgen du gjør dem.</span><textarea id="stp"></textarea></label>
+  <div><b style="font-size:14px">Fremgangsmåte</b> <span class="hint">Skriv ett steg per linje i den rekkefølgen du gjør dem.</span><ol id="stps"></ol><div class="acts" style="margin-top:8px"><button type="button" class="lnk" id="as">+ Legg til steg</button><button type="button" class="lnk" id="asc">+ Legg til del, for eksempel «Saus»</button></div></div>
   <label>Anretning <span class="hint">Hvordan retten skal se ut på tallerkenen.</span><textarea id="pla" style="min-height:90px"></textarea></label>
   <label>Kokkens notat <span class="hint">Triks, feil å unngå, og hva du vil gjøre annerledes neste gang.</span><textarea id="tp" style="min-height:90px"></textarea></label>
   <div><b style="font-size:14px">Bilde</b><div class="acts" style="margin-top:8px"><button type="button" class="btn" id="pic">Legg til bilde</button></div></div>
   <div id="pv"></div>
   <div class="acts"><button class="btn p" type="submit">Lagre oppskrift</button>${V.id?'<button class="lnk" type="button" id="del">Slett oppskriften</button>':''}</div>
   </form></div>`;
-  $('#ti').value=r.title;$('#de').value=r.desc||'';$('#tm').value=r.time||'';$('#sv').value=r.serv||'';$('#stp').value=r.steps.join('\n');$('#pla').value=r.plate||'';$('#tp').value=r.tip||'';
+  $('#ti').value=r.title;$('#de').value=r.desc||'';$('#tm').value=r.time||'';$('#sv').value=r.serv||'';$('#pla').value=r.plate||'';$('#tp').value=r.tip||'';
   const pv=()=>{$('#pv').innerHTML=img?`<img src="${esc(img)}" alt="" style="max-width:220px;display:block"><button type="button" class="lnk" id="rm">Fjern bilde</button>`:'';if(img)$('#rm').onclick=()=>{img='';pv()}};pv();
   const onImg=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const i=new Image();i.onload=()=>{const m=1200,s=Math.min(1,m/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(u);pv()};i.src=u};
   $('#pic').onclick=()=>{const d=dlg(`<h3>Legg til bilde</h3><div class="acts" style="flex-direction:column;align-items:stretch"><label class="btn p" style="display:flex;align-items:center;justify-content:center">Ta bilde nå<input type="file" accept="image/*" capture="environment" hidden></label><label class="btn" style="display:flex;align-items:center;justify-content:center">Velg fra kamerarull<input type="file" accept="image/*" hidden></label><button class="lnk" id="no">Avbryt</button></div>`);d.querySelectorAll('input').forEach(x=>x.onchange=e=>{d.remove();onImg(e)});d.querySelector('#no').onclick=()=>d.remove()};
@@ -363,11 +384,19 @@ function edit(){
   r.ing.forEach(l=>{if(isH(l))return hrow(hd(l));const m=l.match(/^(\d+(?:[.,]\d+)?(?:\/\d+)?|[½¼¾])\s*(.*)$/);if(!m)return row('','',l);const w=m[2].split(' ');if(w[0]==='fl'&&w[1]==='oz')return row(m[1],'fl oz',w.slice(2).join(' '));if(ALLU.includes(w[0])&&w[0])return row(m[1],w[0],w.slice(1).join(' '));row(m[1],'',m[2])});
   if(!r.ing.length){row();row();row()}
   $('#ai').onclick=()=>row().querySelector('.ia').focus();$('#ac').onclick=()=>{hrow().querySelector('.in').focus();row()};
+  const sbox=$('#stps');const renum=()=>{let n=0;sbox.querySelectorAll('.sr').forEach(d=>{if(!d.classList.contains('sh'))d.querySelector('.sn').textContent=++n})};
+  const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+  const srow=(t='',h=false,after=null)=>{const d=document.createElement('li');d.className='sr'+(h?' sh':'');d.innerHTML=h?`<input class="st" placeholder="Navn på delen, for eksempel Saus" aria-label="Del"><button type="button" class="ix" aria-label="Fjern">×</button>`:`<span class="sn"></span><textarea class="st" rows="1" placeholder="Beskriv steget" aria-label="Steg"></textarea><button type="button" class="ix" aria-label="Fjern">×</button>`;const x=d.querySelector('.st');x.value=t;d.querySelector('.ix').onclick=()=>{d.remove();renum()};
+    if(!h)x.oninput=()=>grow(x);x.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();srow('',false,d).querySelector('.st').focus()}};
+    after?after.after(d):sbox.append(d);renum();if(!h)requestAnimationFrame(()=>grow(x));return d};
+  r.steps.forEach(l=>isH(l)?srow(hd(l),true):srow(l));if(!r.steps.length){srow();srow();srow()}
+  $('#as').onclick=()=>srow().querySelector('.st').focus();$('#asc').onclick=()=>{srow('',true).querySelector('.st').focus();srow()};
+  const readSteps=()=>[...sbox.children].map(d=>{const v=d.querySelector('.st').value.replace(/\s*\n\s*/g,' ').trim();return v?(d.classList.contains('sh')?'# '+v:v):''}).filter(Boolean);
   const readIng=()=>[...box.children].map(d=>{const n=d.querySelector('.in').value.trim();if(d.classList.contains('ih'))return n?'# '+n:'';const a=d.querySelector('.ia').value.trim(),u=d.querySelector('.iu').value;return n?[a,u,n].filter(Boolean).join(' '):''}).filter(Boolean);
   $('#bk').onclick=()=>V.id?go('detail',V.id):go('list');
   if(V.id)$('#del').onclick=()=>ask('Slette oppskriften?','«'+r.title+'» blir borte for godt.','Slett',()=>{S.recipes=S.recipes.filter(x=>x.id!==V.id);save();go('list');toast('Oppskriften er slettet')});
   $('#f').onsubmit=e=>{e.preventDefault();const L=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);
-    const n={...r,title:$('#ti').value.trim(),desc:$('#de').value.trim(),cat:$('#ca').value,time:+$('#tm').value||'',serv:+$('#sv').value||'',ing:readIng(),steps:L('#stp'),plate:$('#pla').value.trim(),tip:$('#tp').value.trim(),img};
+    const n={...r,title:$('#ti').value.trim(),desc:$('#de').value.trim(),cat:$('#ca').value,time:+$('#tm').value||'',serv:+$('#sv').value||'',ing:readIng(),steps:readSteps(),plate:$('#pla').value.trim(),tip:$('#tp').value.trim(),img};
     if(V.id)S.recipes=S.recipes.map(x=>x.id===V.id?n:x);else{n.id='r'+Date.now().toString(36);n.fav=false;n.created=Date.now();S.recipes.push(n)}
     save();go('detail',n.id);toast('Lagret')};
 }
@@ -402,19 +431,22 @@ function settings(){
 }
 function greet(force){if(!force&&S.cfg.greeted)return;const L=S.cfg.greet.split('\n');const d=dlg(`<h3></h3><p></p><button class="btn p" id="ok">Åpne kokeboka</button>`,'greet');d.querySelector('h3').textContent=L[0];d.querySelector('p').textContent=L.slice(1).join('\n').trim();d.querySelector('#ok').onclick=()=>{d.remove();S.cfg.greeted=true;save()}}
 
+let pend=[];
 function ideas(){
   const all=S.ideas,f=V.if||'Alle';const L=all.filter(x=>f==='Alle'||(f==='Laget'?x.done:!x.done));
   app.innerHTML=`<div class="wrap">${mark()}<header class="ihd"><h1>Idéer</h1><p class="hint">Retter du vil prøve, smakskombinasjoner, og ting du har spist ute og vil gjenskape.</p></header>
-  <form class="compose" id="nf"><input id="nt" class="ctitle" placeholder="Ny idé" aria-label="Ny idé" autocomplete="off"><textarea id="nd" placeholder="Beskrivelse" rows="3"></textarea><div class="acts"><button class="btn p">Legg til</button></div></form>
+  <form class="compose" id="nf"><input id="nt" class="ctitle" placeholder="Ny idé" aria-label="Ny idé" autocomplete="off"><textarea id="nd" placeholder="Beskrivelse" rows="3"></textarea><div class="media" id="nm"></div><div class="acts"><button type="button" class="lnk" id="nmb">+ Bilde eller video</button><button class="btn p">Legg til</button></div></form>
   ${all.length?`<div class="lhd"><h3>Mine idéer <span>${all.length}</span></h3><input id="sq" class="search" type="search" placeholder="Søk i idéene" aria-label="Søk i idéene"></div>
   <div class="cats">${['Alle','Vil lage','Laget'].map(c=>`<button class="cat" data-f="${c}" aria-pressed="${f===c}">${c}</button>`).join('')}</div>`:''}
-  <ul class="ids">${L.map(x=>`<li class="${x.done?'done':''}" data-id="${esc(x.id)}"><p>${esc(x.text.split('\n')[0])}</p>${x.text.includes('\n')?`<div class="idd">${esc(x.text.split('\n').slice(1).join('\n'))}</div>`:''}<small>${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}${x.done?' · laget':''}</small><div class="acts"><button class="lnk" data-a="done">${x.done?'Ikke laget ennå':'Marker som laget'}</button><button class="lnk" data-a="rec">Lag oppskrift av den</button><button class="lnk" data-a="del">Slett</button></div></li>`).join('')}</ul>
+  <ul class="ids">${L.map(x=>`<li class="${x.done?'done':''}" data-id="${esc(x.id)}"><p>${esc(x.text.split('\n')[0])}</p>${x.text.includes('\n')?`<div class="idd">${esc(x.text.split('\n').slice(1).join('\n'))}</div>`:''}${x.media&&x.media.length?'<div class="media"></div>':''}<small>${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}${x.done?' · laget':''}</small><div class="acts"><button class="lnk" data-a="done">${x.done?'Ikke laget ennå':'Marker som laget'}</button><button class="lnk" data-a="med">+ Bilde eller video</button><button class="lnk" data-a="rec">Lag oppskrift av den</button><button class="lnk" data-a="del">Slett</button></div></li>`).join('')}</ul>
   ${all.length?(L.length?'':'<p class="empty">Ingen idéer her.</p>'):'<p class="empty">Ingen idéer ennå. Skriv en over, eller hent noen fra Inspirasjon.</p>'}<p class="empty" id="nh" hidden>Ingen treff.</p><div style="height:100px"></div></div><button class="add" id="add">Ny oppskrift</button>`;
   if(all.length){filt('.ids li',li=>li.textContent);app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{V.if=b.dataset.f;ideas()})}else $('#add').onclick=()=>go('edit',null);
-  $('#nf').onsubmit=e=>{e.preventDefault();const t=$('#nt').value.trim().replace(/\n/g,' '),ds=$('#nd').value.trim();if(!t&&!ds)return;S.ideas.unshift({id:'i'+Date.now().toString(36),text:(t||'Uten overskrift')+(ds?'\n'+ds:''),done:false,created:Date.now()});save();ideas()};
-  app.querySelectorAll('.ids li').forEach(li=>{const x=S.ideas.find(i=>i.id===li.dataset.id);li.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+  $('#nf').onsubmit=e=>{e.preventDefault();const t=$('#nt').value.trim().replace(/\n/g,' '),ds=$('#nd').value.trim();if(!t&&!ds&&!pend.length)return;S.ideas.unshift({id:'i'+Date.now().toString(36),text:(t||'Uten overskrift')+(ds?'\n'+ds:''),media:pend,done:false,created:Date.now()});pend=[];save();ideas()};
+  const sp=()=>showMedia($('#nm'),pend,m=>{mdel(m.k);pend=pend.filter(z=>z!==m);sp()});sp();$('#nmb').onclick=()=>pickMedia(m=>{pend=pend.concat(m);sp()});
+  app.querySelectorAll('.ids li').forEach(li=>{const x=S.ideas.find(i=>i.id===li.dataset.id);const me=li.querySelector('.media');if(me)showMedia(me,x.media,null);li.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==='done'){x.done=!x.done;save();ideas()}
-    if(a==='del')ask('Slette idéen?',x.text,'Slett',()=>{S.ideas=S.ideas.filter(i=>i!==x);save();ideas()});
+    if(a==='del')ask('Slette idéen?',x.text.split('\n')[0],'Slett',()=>{(x.media||[]).forEach(m=>mdel(m.k));S.ideas=S.ideas.filter(i=>i!==x);save();ideas()});
+    if(a==='med')pickMedia(m=>{x.media=(x.media||[]).concat(m);save();ideas()});
     if(a==='rec'){const [t,...rest]=x.text.split('\n');V.draft={title:t.slice(0,80),desc:rest.join(' ').trim()};go('edit',null)}})});
   tabs();
 }
