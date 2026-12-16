@@ -652,7 +652,7 @@ const COACH=[
  ['detail:b','.steps li[data-n]','Kryss av','Trykk på et steg når det er gjort, så holder du oversikten. Skjermen holder seg på mens oppskriften er åpen.'],
  ['detail:b','#tb','Handleliste','Legger alle ingrediensene i handlelisten din.'],
  ['detail:b','.shopbtn','Handlelisten','Her finner du handlelisten. Kryss av mens du handler.'],
- ['ideas','.compose','Idéer','Skriv ned retter du vil prøve, og velg en kategori. Legg til bilder, video eller lenker, og gjør idéen om til en oppskrift når du er klar.'],
+ ['ideas','.compose','Idéer','Skriv ned retter du vil prøve, og velg én eller flere kategorier. Legg til bilder, video eller lenker, og gjør idéen om til en oppskrift når du er klar.'],
  ['list','.bk2','Ta vare på kokeboka','Alt lagres på telefonen. Ta sikkerhetskopi av og til, så mister du aldri noe.']];
 function greet(force){if(!force&&S.cfg.greeted)return;if(document.getElementById('gift'))return;
   const g=document.createElement('div');g.id='gift';g.innerHTML=`<div class="gst gst1"><button class="gbtn" aria-label="Åpne gaven">${GIFT}<span class="spark"></span></button><p class="ghint">Trykk på gaven</p></div><div class="gcard" role="dialog" aria-modal="true"><h2>${GREET[0]}</h2><p></p><p class="sig">${GREET[2]}</p><button class="btn p" id="gv">Videre</button></div>`;document.body.append(g);
@@ -716,7 +716,7 @@ function shop(){const L=S.shop;
 let pend=[];
 function idea(){const x=S.ideas.find(i=>i.id===V.id);if(!x)return go('ideas');const [t,...rest]=x.text.split('\n');
   app.innerHTML=`<div class="wrap iv">${mark()}<button class="lnk back" id="bk">← Idéer</button>
-  <textarea class="ivt" id="it" rows="1" placeholder="Ny idé" aria-label="Overskrift"></textarea><small>${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</small><div class="icats" id="ic">${CATS.map(c=>`<button type="button" class="ic" data-c="${c}" aria-pressed="${x.cat===c}">${c}</button>`).join('')}</div>
+  <textarea class="ivt" id="it" rows="1" placeholder="Ny idé" aria-label="Overskrift"></textarea><small>${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</small><div class="icats" id="ic">${CATS.map(c=>`<button type="button" class="ic" data-c="${c}" aria-pressed="${ICS(x).includes(c)}">${c}</button>`).join('')}</div>
   <textarea class="ivd" id="id" rows="2" placeholder="Beskrivelse" aria-label="Beskrivelse"></textarea>
   <div class="media" id="im"></div>
   <div class="acts"><button class="btn" id="am">+ Bilde eller video</button><button class="btn" id="rc">Lag oppskrift av den</button></div>
@@ -726,31 +726,32 @@ function idea(){const x=S.ideas.find(i=>i.id===V.id);if(!x)return go('ideas');co
   [it,de].forEach(a=>{a.oninput=()=>{g(a);sv()};requestAnimationFrame(()=>g(a))});it.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();de.focus()}};
   const sm=()=>showMedia($('#im'),x.media||[],m=>ask('Fjerne '+(m.t==='i'?'bildet':m.t==='v'?'videoen':'lenken')+'?','','Fjern',()=>{if(m.t!=='l')mdel(m.k);x.media=x.media.filter(z=>z!==m);save();sm()}),true);sm();
   $('#am').onclick=()=>pickMedia(m=>{x.media=(x.media||[]).concat(m);save();sm()});
-  app.querySelectorAll('#ic .ic').forEach(b=>b.onclick=()=>{x.cat=x.cat===b.dataset.c?'':b.dataset.c;save();haptic();app.querySelectorAll('#ic .ic').forEach(y=>y.setAttribute('aria-pressed',y.dataset.c===x.cat))});
-  $('#rc').onclick=()=>{V.draft={title:it.value.trim().slice(0,80),desc:de.value.trim().replace(/\s*\n\s*/g,' '),media:x.media||[],cat:x.cat};go('edit',null)};
+  app.querySelectorAll('#ic .ic').forEach(b=>b.onclick=()=>{const c=b.dataset.c,a=ICS(x);x.cats=a.includes(c)?a.filter(y=>y!==c):CATS.filter(y=>y===c||a.includes(y));delete x.cat;save();haptic();b.setAttribute('aria-pressed',x.cats.includes(c))});
+  $('#rc').onclick=()=>{V.draft={title:it.value.trim().slice(0,80),desc:de.value.trim().replace(/\s*\n\s*/g,' '),media:x.media||[],cat:ICS(x)[0]};go('edit',null)};
   $('#dl').onclick=()=>ask('Slette idéen?',x.text.split('\n')[0],'Slett',()=>{(x.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.ideas=S.ideas.filter(i=>i!==x);save();go('ideas');toast('Idéen er slettet')});
   $('#bk').onclick=()=>go('ideas');tabs()}
 function ideas(){
-  const all=S.ideas;let f=V.if||'Alle';if(f!=='Alle'&&!CATS.includes(f))f='Alle';const L=all.filter(x=>f==='Alle'||x.cat===f);V.ncat=V.ncat||'';
+  const all=S.ideas;const fs=(Array.isArray(V.ifs)?V.ifs:[]).filter(c=>CATS.includes(c));V.ifs=fs;const L=all.filter(x=>!fs.length||ICS(x).some(c=>fs.includes(c)));V.ncats=V.ncats||[];
   app.innerHTML=`<div class="wrap">${mark()}<header class="ihd"><h1>Idéer</h1><p class="hint">Retter du vil prøve, smakskombinasjoner, og ting du har spist ute og vil gjenskape.</p></header>
-  <form class="compose" id="nf"><input id="nt" class="ctitle" placeholder="Ny idé" aria-label="Ny idé" autocomplete="off"><textarea id="nd" placeholder="Beskrivelse" rows="3"></textarea><div class="icats" id="nc">${CATS.map(c=>`<button type="button" class="ic" data-c="${c}" aria-pressed="${V.ncat===c}">${c}</button>`).join('')}</div><div class="media" id="nm"></div><div class="acts"><button type="button" class="lnk" id="nmb">+ Bilde eller video</button><button class="btn p">Legg til</button></div></form>
+  <form class="compose" id="nf"><input id="nt" class="ctitle" placeholder="Ny idé" aria-label="Ny idé" autocomplete="off"><textarea id="nd" placeholder="Beskrivelse" rows="3"></textarea><div class="icats" id="nc">${CATS.map(c=>`<button type="button" class="ic" data-c="${c}" aria-pressed="${V.ncats.includes(c)}">${c}</button>`).join('')}</div><div class="media" id="nm"></div><div class="acts"><button type="button" class="lnk" id="nmb">+ Bilde eller video</button><button class="btn p">Legg til</button></div></form>
   ${all.length?`<div class="lhd"><h3>Mine idéer <span>${all.length}</span></h3></div><div class="stick"><div class="tools"><input id="sq" class="search" type="search" placeholder="Søk i idéene" aria-label="Søk i idéene"></div>
-  <div class="cats">${['Alle',...CATS].map(c=>`<button class="cat" data-f="${c}" aria-pressed="${f===c}">${c}</button>`).join('')}</div></div>`:''}
-  <ul class="ids">${L.map(x=>`<li data-id="${esc(x.id)}"><p>${esc(x.text.split('\n')[0])}</p>${x.text.includes('\n')?`<div class="idd">${esc(x.text.split('\n').slice(1).join('\n'))}</div>`:''}${x.media&&x.media.length?'<div class="media"></div>':''}<small>${x.cat?`<b class="icl">${esc(x.cat)}</b> · `:''}${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</small><div class="acts"><button class="lnk" data-a="med">+ Bilde eller video</button><button class="lnk" data-a="rec">Lag oppskrift av den</button><button class="lnk" data-a="del">Slett</button></div></li>`).join('')}</ul>
+  <div class="cats">${['Alle',...CATS].map(c=>`<button class="cat" data-f="${c}" aria-pressed="${c==='Alle'?!fs.length:fs.includes(c)}">${c}</button>`).join('')}</div></div>`:''}
+  <ul class="ids">${L.map(x=>`<li data-id="${esc(x.id)}"><p>${esc(x.text.split('\n')[0])}</p>${x.text.includes('\n')?`<div class="idd">${esc(x.text.split('\n').slice(1).join('\n'))}</div>`:''}${x.media&&x.media.length?'<div class="media"></div>':''}<small>${ICS(x).length?`<b class="icl">${esc(ICS(x).join(', '))}</b> · `:''}${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</small><div class="acts"><button class="lnk" data-a="med">+ Bilde eller video</button><button class="lnk" data-a="rec">Lag oppskrift av den</button><button class="lnk" data-a="del">Slett</button></div></li>`).join('')}</ul>
   ${all.length?(L.length?'':'<p class="empty">Ingen idéer her.</p>'):'<p class="empty">Ingen idéer ennå. Skriv en over, eller hent noen fra Inspirasjon.</p>'}<p class="empty" id="nh" hidden>Ingen treff.</p><div style="height:100px"></div></div><button class="add" id="add">Ny oppskrift</button>`;
-  if(all.length){filt('.ids li',li=>li.textContent);app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{V.if=b.dataset.f;ideas()})}else $('#add').onclick=()=>go('edit',null);
-  $('#nf').onsubmit=e=>{e.preventDefault();const t=$('#nt').value.trim().replace(/\n/g,' '),ds=$('#nd').value.trim();if(!t&&!ds&&!pend.length)return;S.ideas.unshift({id:'i'+Date.now().toString(36),text:(t||'Uten overskrift')+(ds?'\n'+ds:''),media:pend,cat:V.ncat||'',created:Date.now()});pend=[];V.ncat='';save();ideas()};
-  app.querySelectorAll('#nc .ic').forEach(b=>b.onclick=()=>{V.ncat=V.ncat===b.dataset.c?'':b.dataset.c;app.querySelectorAll('#nc .ic').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===V.ncat));haptic()});
+  if(all.length){filt('.ids li',li=>li.textContent);app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const c=b.dataset.f;V.ifs=c==='Alle'?[]:fs.includes(c)?fs.filter(y=>y!==c):CATS.filter(y=>y===c||fs.includes(y));haptic();const sx=app.querySelector('.cats')?.scrollLeft||0;ideas();const cs=app.querySelector('.cats');if(cs)cs.scrollLeft=sx})}else $('#add').onclick=()=>go('edit',null);
+  $('#nf').onsubmit=e=>{e.preventDefault();const t=$('#nt').value.trim().replace(/\n/g,' '),ds=$('#nd').value.trim();if(!t&&!ds&&!pend.length)return;S.ideas.unshift({id:'i'+Date.now().toString(36),text:(t||'Uten overskrift')+(ds?'\n'+ds:''),media:pend,cats:CATS.filter(c=>V.ncats.includes(c)),created:Date.now()});pend=[];V.ncats=[];save();ideas()};
+  app.querySelectorAll('#nc .ic').forEach(b=>b.onclick=()=>{const c=b.dataset.c;V.ncats=V.ncats.includes(c)?V.ncats.filter(y=>y!==c):[...V.ncats,c];b.setAttribute('aria-pressed',V.ncats.includes(c));haptic()});
   const sp=()=>showMedia($('#nm'),pend,m=>{if(m.t!=='l')mdel(m.k);pend=pend.filter(z=>z!==m);sp()});sp();$('#nmb').onclick=()=>pickMedia(m=>{pend=pend.concat(m);sp()});
   app.querySelectorAll('.ids li').forEach(li=>{const x=S.ideas.find(i=>i.id===li.dataset.id);const me=li.querySelector('.media');if(me)showMedia(me,x.media,null);li.onclick=e=>{if(e.target.closest('button,a,video,.mi'))return;go('idea',x.id)};li.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==='del')ask('Slette idéen?',x.text.split('\n')[0],'Slett',()=>{(x.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.ideas=S.ideas.filter(i=>i!==x);save();ideas()});
     if(a==='med')pickMedia(m=>{x.media=(x.media||[]).concat(m);save();ideas()});
-    if(a==='rec'){const [t,...rest]=x.text.split('\n');V.draft={title:t.slice(0,80),desc:rest.join(' ').trim(),media:x.media||[],cat:x.cat};go('edit',null)}})});
+    if(a==='rec'){const [t,...rest]=x.text.split('\n');V.draft={title:t.slice(0,80),desc:rest.join(' ').trim(),media:x.media||[],cat:ICS(x)[0]};go('edit',null)}})});
   tabs();
 }
 let sq='';
 function filt(sel,txt){const i=$('#sq');i.value=sq;const run=()=>{const q=sq.toLowerCase();let n=0;app.querySelectorAll(sel).forEach(li=>{const ok=!q||txt(li).toLowerCase().includes(q);li.hidden=!ok;n+=ok});$('#nh').hidden=!q||n>0};i.oninput=()=>{sq=i.value;run()};run();$('#add').onclick=()=>go('edit',null)}
-function addIdea(t,d,cat){if(S.ideas.some(i=>i.text.split('\n')[0]===t))return toast('Den ligger allerede blant idéene dine');S.ideas.unshift({id:'i'+Date.now().toString(36),text:t+(d?'\n'+d:''),cat:CATS.includes(cat)?cat:'',created:Date.now()});save();toast('Lagret blant idéene dine')}
+function ICS(x){return Array.isArray(x.cats)?x.cats:(x.cat?[x.cat]:[])}
+function addIdea(t,d,cat){if(S.ideas.some(i=>i.text.split('\n')[0]===t))return toast('Den ligger allerede blant idéene dine');S.ideas.unshift({id:'i'+Date.now().toString(36),text:t+(d?'\n'+d:''),cats:CATS.includes(cat)?[cat]:[],created:Date.now()});save();toast('Lagret blant idéene dine')}
 let pick=null,icat='Alle';
 function insp(){
   const NT='Nordisk toppkjøkken';const pool=BANK.filter(b=>icat==='Alle'||(icat===NT?b.src:b.cat===icat));
@@ -796,10 +797,38 @@ start();
   document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],x=t.clientX-x0,y=t.clientY-y0;if(!dec){if(Math.abs(x)<8&&Math.abs(y)<8)return;if(Math.abs(y)>Math.abs(x)||x<0){on=false;return}dec=true}e.preventDefault();dx=Math.max(0,x);app.style.transition='none';app.style.transform=`translateX(${dx*.85}px)`;app.style.opacity=String(1-Math.min(.35,dx/innerWidth*.5))},{passive:false});
   const end=()=>{if(!on)return;on=false;if(!dec)return;app.style.transition='transform .22s ease,opacity .22s';if(dx>Math.min(110,innerWidth*.28)){app.style.transform=`translateX(${innerWidth*.4}px)`;app.style.opacity='0';setTimeout(()=>{app.style.transition='none';app.style.transform='';app.style.opacity='';const b=app.querySelector('#bk');if(b)b.click()},170)}else{app.style.transform='';app.style.opacity=''}};
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)})();
-(()=>{const TABS=['list','ideas','insp','shop'];let x0=0,y0=0,on=false,dx=0,dec=false;
-  document.addEventListener('touchstart',e=>{on=false;if(e.touches.length>1||document.querySelector('.dlg,#coach,#gift,#inst'))return;if(!TABS.includes(V.view)||app.querySelector('#bk'))return;const t=e.touches[0];if(t.clientX<28||t.clientX>innerWidth-16)return;if(e.target.closest('input,textarea,select,.cats,.media,iframe,video,.sr,.ir,.drag'))return;x0=t.clientX;y0=t.clientY;on=true;dec=false;dx=0},{passive:true});
-  document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],x=t.clientX-x0,y=t.clientY-y0;if(!dec){if(Math.abs(x)<10&&Math.abs(y)<10)return;if(Math.abs(y)>Math.abs(x)*.7){on=false;return}dec=true}const i=TABS.indexOf(V.view),nx=i+(x<0?1:-1);const edge=nx<0||nx>=TABS.length;e.preventDefault();dx=edge?x*.25:x;app.style.transition='none';app.style.transform=`translateX(${dx*.5}px)`},{passive:false});
-  const end=()=>{if(!on)return;on=false;if(!dec)return;const i=TABS.indexOf(V.view),nx=i+(dx<0?1:-1);app.style.transition='transform .2s ease';app.style.transform='';if(Math.abs(dx)>70&&nx>=0&&nx<TABS.length){haptic();setTimeout(()=>{app.style.transition='';go(TABS[nx])},60)}else setTimeout(()=>{app.style.transition=''},220)};
+(()=>{const TABS=['list','ideas','insp','shop'];const INK=[241,241,239],MUT=[154,154,150],BG=[15,15,15];
+  const mix=(a,b,p)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*p)).join(',')})`;
+  let g=null,anim=0;
+  const cssH=document.createElement('style');cssH.textContent='.pgH{position:fixed;inset:0;overflow:hidden;z-index:2;pointer-events:none;overscroll-behavior:none}.pgI{position:relative;min-height:100%;will-change:transform;backface-visibility:hidden}#app.pgA{position:fixed;inset:0;overflow:hidden;z-index:1}#app.pgA .navrow{visibility:hidden}.pgG{position:absolute;top:4px;height:40px;border-radius:99px;background:var(--gl2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 10px rgba(0,0,0,.25);pointer-events:none;z-index:-1}.mark.pgM{position:relative;isolation:isolate}.pgH .stick.on::before,#app.pgA .stick.on::before{background:rgba(14,12,12,.95)}.mark.pgM button[aria-current=page]{background:none;box-shadow:none}';document.head.append(cssH);
+  const pin=(root,top)=>root.querySelectorAll('.add').forEach(a=>{const r=a.getBoundingClientRect();a.dataset.pg='1';Object.assign(a.style,{position:'absolute',top:(r.top+top)+'px',left:r.left+'px',right:'auto',bottom:'auto'})});
+  const unpin=root=>root.querySelectorAll('[data-pg]').forEach(a=>{delete a.dataset.pg;['position','top','left','right','bottom'].forEach(k=>a.style[k]='')});
+  function begin(){const y=scrollY;const H=document.createElement('div');H.className='pgH';const I=document.createElement('div');I.className='pgI';H.append(I);
+    pin(app,y);while(app.firstChild)I.append(app.firstChild);app.after(H);H.scrollTop=y;
+    const nav=I.querySelector('.navrow'),mk=nav&&nav.querySelector('.mark');let gl=null;if(mk){mk.classList.add('pgM');gl=document.createElement('i');gl.className='pgG';mk.prepend(gl)}
+    app.classList.add('pgA');app.scrollTop=0;
+    return{H,I,y,nav,mk,gl,cur:V.view,ci:TABS.indexOf(V.view),sq,dir:0,J:null}}
+  function render(dir){const v=TABS[g.ci+dir];unpin(app);go2(v);const J=document.createElement('div');J.className='pgI';while(app.firstChild)J.append(app.firstChild);app.append(J);app.scrollTop=0;pin(J,0);g.J=J;g.dir=dir}
+  function navAt(p){if(!g.mk)return;const b=[...g.mk.querySelectorAll('button')],sb=g.nav.querySelector('.shopbtn');const to=g.dir?g.ci+g.dir:g.ci;const R=i=>b[i]?[b[i].offsetLeft,b[i].offsetWidth]:null;
+    const a=R(g.ci),c=R(to);let op=1,l,w;if(a&&c){l=a[0]+(c[0]-a[0])*p;w=a[1]+(c[1]-a[1])*p}else if(a){l=a[0];w=a[1];op=1-p}else if(c){l=c[0];w=c[1];op=p}else op=0;
+    Object.assign(g.gl.style,{left:(l||0)+'px',width:(w||0)+'px',opacity:op});
+    b.forEach((x,i)=>{const k=i===g.ci?1-p:i===to&&to!==g.ci?p:0;x.style.color=mix(MUT,INK,k)});
+    if(sb){const k=g.ci===3?1-p:to===3?p:0;sb.style.background=k?`color-mix(in srgb, var(--ink) ${k*100}%, var(--gl))`:'';sb.style.color=mix(MUT,BG,k)}}
+  function setX(s){const W=innerWidth;g.s=s;g.I.style.transform=`translate3d(${s}px,0,0)`;if(g.nav)g.nav.style.transform=`translate3d(${-s}px,0,0)`;if(g.J)g.J.style.transform=`translate3d(${s+(g.dir<0?-W:W)}px,0,0)`;navAt(g.dir?Math.min(1,Math.abs(s)/W):0)}
+  function finish(commit){const H=g.H;if(commit){H.remove();unpin(app);const J=g.J;while(J.firstChild)app.append(J.firstChild);J.remove();app.classList.remove('pgA');window.scrollTo(0,0);stickOn()}
+    else{if(g.J)g.J.remove();app.innerHTML='';unpin(g.I);if(g.nav)g.nav.style.transform='';if(g.gl)g.gl.remove();if(g.mk){g.mk.classList.remove('pgM');g.mk.querySelectorAll('button').forEach(x=>x.style.color='')}const sb=g.nav&&g.nav.querySelector('.shopbtn');if(sb){sb.style.background='';sb.style.color=''}
+      while(g.I.firstChild)app.append(g.I.firstChild);H.remove();app.classList.remove('pgA');V.view=g.cur;sq=g.sq;window.scrollTo(0,g.y);stickOn()}g=null}
+  function settle(T,v,commit){const x0=g.s,t0=performance.now(),w=21;let v0=v*1000;const d0=x0-T;if(Math.sign(v0)===Math.sign(-d0)&&Math.abs(v0)>Math.abs(d0)*w*1.6)v0=-d0*w*1.6;
+    const step=now=>{const t=(now-t0)/1000,e=Math.exp(-w*t);let x=T+(d0+(v0+w*d0)*t)*e;const vel=(v0+w*d0)*e-w*(d0+(v0+w*d0)*t)*e;if((T-x0)*(T-x)<0)x=T;setX(x);if(Math.abs(x-T)<.4&&Math.abs(vel)<20){setX(T);anim=0;finish(commit);return}anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+  let x0=0,y0=0,on=false,dec=false,pts=[];
+  document.addEventListener('touchstart',e=>{on=false;if(anim||g)return;if(e.touches.length>1||document.querySelector('.dlg,#coach,#gift,#inst'))return;if(!TABS.includes(V.view)||app.querySelector('#bk'))return;const t=e.touches[0];if(t.clientX<28||t.clientX>innerWidth-16)return;const tg=e.target;if(tg.closest('select,input[type=range],.cats,.media,iframe,video,.sr,.ir,.drag,.qty')||(tg.matches('input,textarea,[contenteditable]')&&tg===document.activeElement))return;x0=t.clientX;y0=t.clientY;on=true;dec=false;pts=[]},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],x=t.clientX-x0,y=t.clientY-y0;if(!dec){if(Math.abs(x)<10&&Math.abs(y)<10)return;if(Math.abs(y)>Math.abs(x)*.7){on=false;return}dec=true;x0=t.clientX;g=begin()}
+    e.preventDefault();const dx=t.clientX-x0,now=performance.now();pts.push([now,dx]);while(pts.length>2&&now-pts[0][0]>90)pts.shift();
+    const W=innerWidth,want=dx<0?1:dx>0?-1:0,ok=want&&g.ci+want>=0&&g.ci+want<TABS.length;
+    if(ok&&want!==g.dir)render(want);else if(!ok&&g.dir){g.J.remove();g.J=null;app.innerHTML='';g.dir=0}
+    const s=ok?Math.max(-W,Math.min(W,dx)):Math.sign(dx)*(1-1/(Math.abs(dx)*.55/W+1))*W*.5;setX(s)},{passive:false});
+  const end=()=>{if(!on)return;on=false;if(!dec||!g)return;const W=innerWidth;let v=0;if(pts.length>1){const a=pts[0],b=pts[pts.length-1];if(b[0]-a[0]>0)v=(b[1]-a[1])/(b[0]-a[0])}if(performance.now()-(pts.length?pts[pts.length-1][0]:0)>80)v=0;
+    const s=g.s||0,proj=s+v*180,commit=!!g.dir&&(Math.abs(v)>.3?Math.sign(v)===-g.dir:Math.sign(proj)===-g.dir&&Math.abs(proj)>W*.5);settle(commit?-g.dir*W:0,v,commit)};
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)})();
 }
 </script>
