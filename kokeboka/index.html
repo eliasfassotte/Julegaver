@@ -378,7 +378,7 @@ function detail(){
   <section class="body"><div><h3>Ingredienser</h3>${base?`<div class="por"><button id="m" aria-label="Færre porsjoner">−</button><b>${sv}</b><span>porsjoner</span><button id="p" aria-label="Flere porsjoner">+</button></div>`:''}
   <ul class="ing">${r.ing.map(l=>isH(l)?`<li><h4>${esc(hd(l))}</h4></li>`:`<li><label><input type="checkbox"><span>${esc(scale(l,k))}</span></label></li>`).join('')}</ul></div>
   <div class="steps"><h3>Fremgangsmåte</h3><ol>${r.steps.map(s=>isH(s)?`<li style="display:block;border:0;padding:0"><h4>${esc(hd(s))}</h4></li>`:`<li><i>${++n}</i><span>${esc(s)}</span></li>`).join('')}</ol>
-  <div class="extra">${r.plate?'<div><h3>Anretning</h3><p id="pl"></p></div>':''}${r.tip?'<div><h3>Kokkens notat</h3><p id="tp"></p></div>':''}</div>${r.media&&r.media.length?'<div class="rvid"><h3>Video</h3><div class="media" id="rv"></div></div>':''}</div></section></div>`;
+  <div class="extra">${r.plate?'<div><h3>Anretning</h3><p id="pl"></p></div>':''}${r.tip?'<div><h3>Kokkens notat</h3><p id="tp"></p></div>':''}</div>${r.media&&r.media.length?`<div class="rvid"><h3>${r.media.some(m=>m.t==='i')?'Bilder og video':'Video'}</h3><div class="media" id="rv"></div></div>`:''}</div></section></div>`;
   if(r.media&&r.media.length)showMedia($('#rv'),r.media,null,true);$('#rt').textContent=r.title;if(r.desc)$('#ds').textContent=r.desc;if(r.plate)$('#pl').textContent=r.plate;if(r.tip)$('#tp').textContent=r.tip;
   $('#bk').onclick=()=>go(B?'insp':'list');tabs();
   if(B){$('#sk').onclick=()=>{const c=JSON.parse(JSON.stringify(r));delete c.bank;c.cat=CATS.includes(c.cat)?c.cat:'Teknikker';c.id='r'+Date.now().toString(36);c.fav=false;c.img='';c.created=Date.now();S.recipes.push(c);save();go('detail',c.id);toast('Lagret i kokeboka. Nå kan du endre den som du vil.')};$('#si').onclick=()=>addIdea(r.title,r.desc)}
@@ -401,12 +401,13 @@ function edit(){
   <label>Anretning <span class="hint">Hvordan retten skal se ut på tallerkenen.</span><textarea id="pla" style="min-height:90px"></textarea></label>
   <label>Kokkens notat <span class="hint">Triks, feil å unngå, og hva du vil gjøre annerledes neste gang.</span><textarea id="tp" style="min-height:90px"></textarea></label>
   <div><b style="font-size:14px">Bilde</b><div class="acts" style="margin-top:8px"><button type="button" class="btn" id="pic">Legg til bilde</button></div></div>
-  <div id="pv"></div><div id="vw" hidden><b style="font-size:14px">Video</b> <span class="hint">Vises nederst i oppskriften.</span><div class="media" id="vm" style="margin-top:8px"></div></div>
+  <div id="pv"></div><div id="vw"><b style="font-size:14px">Bilder og video</b><div class="media" id="vm" style="margin-top:8px"></div><div class="acts" style="margin-top:8px"><button type="button" class="btn" id="amv">+ Bilde, video eller lenke</button></div></div>
   <div class="acts"><button class="btn p" type="submit">Lagre oppskrift</button>${V.id?'<button class="lnk" type="button" id="del">Slett oppskriften</button>':''}</div>
   </form></div>`;
   $('#ti').value=r.title;$('#de').value=r.desc||'';$('#tm').value=r.time||'';$('#sv').value=r.serv||'';$('#pla').value=r.plate||'';$('#tp').value=r.tip||'';
   const pv=()=>{$('#pv').innerHTML=img?`<img src="${esc(img)}" alt="" style="max-width:220px;display:block"><button type="button" class="lnk" id="rm">Fjern bilde</button>`:'';if(img)$('#rm').onclick=()=>{img='';pv()}};pv();
-  const vw=()=>{$('#vw').hidden=!media.length;showMedia($('#vm'),media,m=>{if(m.t!=='l')mdel(m.k);media=media.filter(z=>z!==m);vw()})};vw();
+  const vw=()=>{showMedia($('#vm'),media,m=>{if(m.t!=='l')mdel(m.k);media=media.filter(z=>z!==m);vw()})};vw();
+  $('#amv').onclick=()=>pickMedia(async m=>{for(const x of m){if(x.t==='i'&&!img){const b=await mget(x.k);mdel(x.k);if(b){img=await new Promise(ok=>{const u=URL.createObjectURL(b);const i=new Image();i.onload=()=>{const M=1200,k=Math.min(1,M/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};i.onerror=()=>ok('');i.src=u});pv()}}else media.push(x)}vw()});
   if(dm.length)(async()=>{let cover=!img;for(const m of dm){if(m.t==='l'){media.push({...m});continue}const b=await mget(m.k);if(!b)continue;
     if(m.t==='i'&&cover){cover=false;img=await new Promise(ok=>{const u=URL.createObjectURL(b);const i=new Image();i.onload=()=>{const M=1200,k=Math.min(1,M/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};i.onerror=()=>ok('');i.src=u});pv();continue}
     const k='m:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(await mput(k,b))media.push({k,t:m.t})}vw()})();
