@@ -253,6 +253,27 @@ body{background:radial-gradient(60vmax 50vmax at 85% -10%,rgba(217,128,111,.16),
 .sr.drag,.ir.drag{position:relative;z-index:5;transition:none!important}
 .ir.drag input,.ir.drag select,.sr.drag .st{box-shadow:0 14px 34px rgba(0,0,0,.55)}
 .rvid{margin-top:32px}.mi .cv{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.media:not(:has(.mi)){display:none}.rvid h3{margin-bottom:12px}
+.dt.noimg{grid-template-columns:minmax(0,1fr);padding-top:8px}
+.grid.rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:10px 24px;padding:18px 0 30px}
+.rows .rc{display:grid;grid-template-columns:72px minmax(0,1fr) 16px;gap:14px;align-items:center;padding:10px;border-radius:20px;background:var(--gl);border:1px solid var(--glb);box-shadow:var(--glh)}
+.rows .th{width:72px;height:72px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.04)}
+.rows .th img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:auto}.rows .th svg{width:80%;height:auto}
+.rows .tx{min-width:0}.rows .rc h3{font-size:20px;margin:0;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rows .meta{display:flex;gap:10px;margin-top:4px;font-size:13px;color:var(--mut)}
+.rows .chev{color:var(--mut);font-size:24px}
+.bkup{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;padding:24px 0;font-size:13px;opacity:.75}.bkup .lnk{font-size:13px;cursor:pointer}
+.feat{padding:18px 0 22px}.feat h2{font-size:clamp(28px,5vw,44px);margin:6px 0 8px}.feat p{font-size:18px;margin:0 0 14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row.two{grid-template-columns:1fr 1fr}
+.steps li[data-n]{cursor:pointer;transition:opacity .2s}.steps li.done{opacity:.4}.steps li.done span{text-decoration:line-through}
+.tm{font:inherit;font-weight:600;color:var(--acc);background:rgba(217,128,111,.12);border:1px solid rgba(217,128,111,.35);border-radius:99px;padding:0 9px;margin:0 1px;line-height:1.6;cursor:pointer;white-space:nowrap}
+#tms{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:25;display:grid;gap:8px;max-width:calc(100vw - 24px)}
+.tmc{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 8px;border-radius:99px;background:rgba(30,26,26,.78);border:1px solid var(--glb);box-shadow:var(--glh),0 10px 30px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.tmc .tmt{font:700 17px Manrope,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--gl2);border:0;border-radius:99px;padding:6px 12px;min-width:74px}
+.tmc span{font-size:12px;color:var(--mut);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmc button[data-a=x]{border:0;background:none;color:var(--mut);font-size:20px;width:32px;height:32px}
+.tmc.ring{animation:ring 1s infinite}.tmc.ring .tmt{background:var(--acc);color:#111}@keyframes ring{50%{transform:scale(1.04)}}
+.shl label{align-items:center}
+body:has(#tms) .add{bottom:calc(78px + 56px * (var(--tn,1) - 1) + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -307,10 +328,10 @@ let S,db=null,store=null;
 try{localStorage.setItem('_t','1');localStorage.removeItem('_t');store=localStorage}catch(e){}
 function idb(){return new Promise(ok=>{try{const r=indexedDB.open('kokebok',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}})}
 function idbGet(){return new Promise(ok=>{try{const q=db.transaction('kv').objectStore('kv').get(KEY);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch(e){ok(null)}})}
-function load(d){S=d&&d.recipes?d:{recipes:[],cfg:{...DEF},ideas:[]};S.cfg={...DEF,...S.cfg};S.ideas=S.ideas||[];S.recipes.forEach(r=>{if(r.cat==='Grunnlag')r.cat='Teknikker';if(r.cat==='Hverdag')r.cat='Hovedretter'})}
+function load(d){S=d&&d.recipes?d:{recipes:[],cfg:{...DEF},ideas:[]};S.cfg={...DEF,...S.cfg};S.ideas=S.ideas||[];S.shop=S.shop||[];S.recipes.forEach(r=>{if(r.cat==='Grunnlag')r.cat='Teknikker';if(r.cat==='Hverdag')r.cat='Hovedretter'})}
 function save(){if(db){try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(JSON.parse(JSON.stringify(S)),KEY);t.onerror=()=>toast('Fikk ikke lagret');return}catch(e){}}
   if(store){try{store.setItem(KEY,JSON.stringify(S))}catch(e){toast('Fikk ikke lagret. Prøv et mindre bilde.')}}}
-async function start(){db=await idb();let d=db?await idbGet():null;if(!d){try{d=store&&JSON.parse(store.getItem(KEY))}catch(e){}}load(d);if(db||store)save();go('list');greet()}
+async function start(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}db=await idb();let d=db?await idbGet():null;if(!d){try{d=store&&JSON.parse(store.getItem(KEY))}catch(e){}}load(d);if(db||store)save();go('list');greet()}
 
 document.addEventListener('touchstart',()=>{},{passive:true});
 const hl=document.createElement('label');hl.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';hl.innerHTML='<input type="checkbox" switch>';document.body.append(hl);
@@ -344,23 +365,24 @@ const DR=()=>null;
 const pic=r=>{if(r.img)return `<img class="ph" src="${esc(r.img)}" alt="">`;const v=DR(r.title);return v?`<div class="phx dr">${v}</div>`:`<div class="phx">${PLATE}</div>`};
 const TABS=[['list','Kokeboka'],['ideas','Idéer'],['insp','Inspirasjon']];
 function tabs(){app.querySelectorAll('.mark button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
-const mark=()=>`<nav class="mark" aria-label="Hovedmeny">${TABS.map(([v,t])=>`<button data-v="${v}"${(V.view===v||(V.view==='detail'&&v===(String(V.id).startsWith('b')?'insp':'list'))||(V.view==='idea'&&v==='ideas'))?' aria-current="page"':''}>${t}</button>`).join('')}</nav>`;
+const mark=()=>`<nav class="mark" aria-label="Hovedmeny">${TABS.map(([v,t])=>`<button data-v="${v}"${(V.view===v||(V.view==='detail'&&v===(String(V.id).startsWith('b')?'insp':'list'))||(V.view==='idea'&&v==='ideas')||(V.view==='shop'&&v==='list'))?' aria-current="page"':''}>${t}</button>`).join('')}</nav>`;
 
 function list(){
   const q=V.q.toLowerCase();
   const rs=S.recipes.filter(r=>(V.cat==='Alle'||(V.cat==='Favoritter'?r.fav:r.cat===V.cat))&&(!q||(r.title+' '+r.ing.join(' ')+' '+(r.desc||'')).toLowerCase().includes(q))).sort((a,b)=>(b.fav-a.fav)||a.title.localeCompare(b.title,'nb'));
-  app.innerHTML=`<div class="wrap">${mark()}<header class="mast"><div><h1 id="t"></h1><p id="st"></p></div>${HERO}</header>
+  app.innerHTML=`<div class="wrap">${mark()}<header class="mast"><div><h1 id="t"></h1><p id="st"></p><button class="btn" id="go-shop" style="margin-top:16px">Handleliste${S.shop.filter(x=>!x.done).length?' · '+S.shop.filter(x=>!x.done).length:''}</button></div>${HERO}</header>
   <div class="stick"><div class="tools"><input id="q" class="search" type="search" placeholder="Søk i retter og råvarer" aria-label="Søk"></div>
   <div class="cats">${['Alle','Favoritter',...CATS].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${V.cat===c}">${c}</button>`).join('')}</div></div>
-  <main><div class="grid">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}">${pic(r)}<h3>${esc(r.title)}</h3><div class="meta">${r.fav?'<span class="star">Favoritt</span>':''}<span>${esc(r.cat)}</span>${r.time?`<span>${esc(r.time)} min</span>`:''}</div></button>`).join('')}</div>
+  <main><div class="grid rows">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}"><span class="th">${r.img?`<img src="${esc(r.img)}" alt="">`:PLATE}</span><span class="tx"><h3>${esc(r.title)}</h3><span class="meta">${r.fav?'<span class="star">Favoritt</span>':''}<span>${esc(r.cat)}</span>${r.time?`<span>${esc(r.time)} min</span>`:''}</span></span><span class="chev">›</span></button>`).join('')}</div>
   ${rs.length?'':S.recipes.length?'<p class="empty">Ingen oppskrifter her ennå.</p>':'<div class="empty"><p style="margin:0 0 18px">Kokeboka er tom. Den første oppskriften er din.</p><button class="btn p" id="first" style="font-family:Manrope,sans-serif;font-size:16px">Legg inn din første oppskrift</button></div>'}
+  <div class="bkup"><button class="lnk" id="bx">Ta sikkerhetskopi</button><label class="lnk">Hent sikkerhetskopi<input type="file" accept=".json,application/json" id="bi" hidden></label></div>
   <div style="height:100px"></div></main></div>
   <button class="add" id="add">Ny oppskrift</button>`;
   $('#t').textContent=S.cfg.title;$('#st').textContent=S.cfg.sub;
   const qi=$('#q');qi.value=V.q;qi.oninput=()=>{V.q=qi.value;const p=qi.selectionStart;list();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   app.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{V.cat=b.dataset.c;list()});
   app.querySelectorAll('.rc').forEach(b=>b.onclick=()=>go('detail',b.dataset.id));
-  $('#add').onclick=()=>go('edit',null);if($('#first'))$('#first').onclick=()=>go('edit',null);tabs();
+  $('#add').onclick=()=>go('edit',null);if($('#first'))$('#first').onclick=()=>go('edit',null);$('#go-shop').onclick=()=>go('shop');$('#bx').onclick=backup;$('#bi').onchange=e=>restore(e.target.files[0]);tabs();
 }
 
 function num(s){s=s.replace(',','.');const u={'½':.5,'¼':.25,'¾':.75};if(u[s])return u[s];if(/^\d+\/\d+$/.test(s)){const[a,b]=s.split('/');return a/b}return parseFloat(s)}
@@ -369,22 +391,43 @@ function scale(l,k){if(k===1)return l;return l.replace(/^(\d+(?:[.,]\d+)?(?:\/\d
 const isH=l=>l.startsWith('#');const hd=l=>l.replace(/^#+\s*/,'');
 
 function detail(){
-  const r=S.recipes.find(x=>x.id===V.id)||BANK.find(x=>x.id===V.id);if(!r)return go('list');const B=!!r.bank;
+  const r=S.recipes.find(x=>x.id===V.id)||BANK.find(x=>x.id===V.id);if(!r)return go('list');const B=!!r.bank;V.sd=V.sdId===r.id?V.sd||[]:[];V.sdId=r.id;
   const base=+r.serv||0,sv=V.serv??base,k=base?sv/base:1;let n=0;
   app.innerHTML=`<div class="wrap">${mark()}<button class="lnk back" id="bk">${B?'← Inspirasjon':'← Alle oppskrifter'}</button>
-  <section class="dt flip">${pic(r)}<div><span class="kick">${esc(r.cat)}${r.src?' · Inspirert av '+esc(r.src):''}</span><h2 id="rt"></h2>${r.desc?'<p class="desc" id="ds"></p>':''}
+  <section class="dt flip${r.img?'':' noimg'}">${r.img?pic(r):''}<div><span class="kick">${esc(r.cat)}${r.src?' · Inspirert av '+esc(r.src):''}</span><h2 id="rt"></h2>${r.desc?'<p class="desc" id="ds"></p>':''}
   <div class="facts${B&&!r.lv?' one':''}"><div><small>Tid</small><b>${r.time?esc(r.time)+' min':'–'}</b></div>${B?(r.lv?`<div><small>Vanskelighetsgrad</small><b>${esc(r.lv)}</b></div>`:''):`<div><small>Porsjoner</small><b>${base||'–'}</b></div>`}</div>
-  <div class="acts">${B?'<button class="btn p" id="sk">Lagre i kokeboka</button><button class="lnk" id="si">Lagre blant idéene</button>':`<button class="btn fav" id="fv" aria-pressed="${!!r.fav}">${r.fav?'Favoritt':'Legg til favoritt'}</button><button class="btn" id="ed">Rediger</button>`}</div>${B?'':'<button class="lnk" id="dl" style="margin-top:12px;color:var(--acc)">Slett oppskriften</button>'}</div></section>
-  <section class="body"><div><h3>Ingredienser</h3>${base?`<div class="por"><button id="m" aria-label="Færre porsjoner">−</button><b>${sv}</b><span>porsjoner</span><button id="p" aria-label="Flere porsjoner">+</button></div>`:''}
+  <div class="acts">${B?'<button class="btn p" id="sk">Lagre i kokeboka</button><button class="lnk" id="si">Lagre blant idéene</button>':`<button class="btn fav" id="fv" aria-pressed="${!!r.fav}">${r.fav?'Favoritt':'Legg til favoritt'}</button><button class="btn" id="ed">Rediger</button>`}<button class="btn" id="sh">Del</button></div>${B?'':'<button class="lnk" id="dl" style="margin-top:12px;color:var(--acc)">Slett oppskriften</button>'}</div></section>
+  <section class="body"><div><h3>Ingredienser</h3>${base?`<div class="por"><button id="m" aria-label="Færre porsjoner">−</button><b>${sv}</b><span>porsjoner</span><button id="p" aria-label="Flere porsjoner">+</button></div>`:''}<button class="lnk" id="tb" style="margin:6px 0 8px">+ Legg i handlelisten</button>
   <ul class="ing">${r.ing.map(l=>isH(l)?`<li><h4>${esc(hd(l))}</h4></li>`:`<li><label><input type="checkbox"><span>${esc(scale(l,k))}</span></label></li>`).join('')}</ul></div>
-  <div class="steps"><h3>Fremgangsmåte</h3><ol>${r.steps.map(s=>isH(s)?`<li style="display:block;border:0;padding:0"><h4>${esc(hd(s))}</h4></li>`:`<li><i>${++n}</i><span>${esc(s)}</span></li>`).join('')}</ol>
+  <div class="steps"><h3>Fremgangsmåte</h3><ol>${r.steps.map(s=>isH(s)?`<li style="display:block;border:0;padding:0"><h4>${esc(hd(s))}</h4></li>`:`<li class="${(V.sd||[]).includes(n)?'done':''}" data-n="${n}"><i>${++n}</i><span>${tmz(esc(s))}</span></li>`).join('')}</ol>
   <div class="extra">${r.plate?'<div><h3>Anretning</h3><p id="pl"></p></div>':''}${r.tip?'<div><h3>Kokkens notat</h3><p id="tp"></p></div>':''}</div>${r.media&&r.media.length?`<div class="rvid"><h3>${r.media.some(m=>m.t==='i')?'Bilder og video':'Video'}</h3><div class="media" id="rv"></div></div>`:''}</div></section></div>`;
   if(r.media&&r.media.length)showMedia($('#rv'),r.media,null,true);$('#rt').textContent=r.title;if(r.desc)$('#ds').textContent=r.desc;if(r.plate)$('#pl').textContent=r.plate;if(r.tip)$('#tp').textContent=r.tip;
   $('#bk').onclick=()=>go(B?'insp':'list');tabs();
   if(B){$('#sk').onclick=()=>{const c=JSON.parse(JSON.stringify(r));delete c.bank;c.cat=CATS.includes(c.cat)?c.cat:'Teknikker';c.id='r'+Date.now().toString(36);c.fav=false;c.img='';c.created=Date.now();S.recipes.push(c);save();go('detail',c.id);toast('Lagret i kokeboka. Nå kan du endre den som du vil.')};$('#si').onclick=()=>addIdea(r.title,r.desc)}
   else{$('#ed').onclick=()=>go('edit',r.id);$('#dl').onclick=()=>ask('Er du sikker på at du vil slette oppskriften?','«'+r.title+'» blir borte for godt, og kan ikke hentes tilbake.','Ja, slett',()=>{(r.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.recipes=S.recipes.filter(x=>x.id!==r.id);save();go('list');toast('Oppskriften er slettet')});$('#fv').onclick=()=>{r.fav=!r.fav;save();detail()}}
   if(base){$('#m').onclick=()=>{if(sv>1){V.serv=sv-1;detail()}};$('#p').onclick=()=>{V.serv=sv+1;detail()}}
+  app.querySelectorAll('.steps li[data-n]').forEach(li=>li.onclick=e=>{const t=e.target.closest('.tm');if(t){startTimer(+t.dataset.s,r.title+': '+t.textContent);return}const k=+li.dataset.n;li.classList.toggle('done');V.sd=li.classList.contains('done')?[...V.sd,k]:V.sd.filter(x=>x!==k);haptic()});
+  const ck=V.ckId===r.id?V.ck||[]:[];V.ckId=r.id;V.ck=ck;app.querySelectorAll('.ing input[type=checkbox]').forEach((c,i)=>{c.checked=ck.includes(i);c.onchange=()=>{V.ck=c.checked?[...V.ck,i]:V.ck.filter(x=>x!==i)}});
+  $('#tb').onclick=()=>{const it=r.ing.filter(l=>!isH(l)).map(l=>scale(l,k));const have=new Set(S.shop.map(x=>x.t));let a=0;it.forEach(t=>{if(!have.has(t)){S.shop.push({t,done:false,from:r.title});a++}});save();toast(a?`${a} varer lagt i handlelisten`:'Alt ligger allerede i handlelisten')};
+  $('#sh').onclick=()=>shareText(r.title,recipeText(r,k,sv));
+  wake(true);
 }
+function tmz(h){return h.replace(/(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*(timer|time|minutter|minutt|min|sekunder|sek)\b/gi,(m,a,b,u)=>{const v=parseFloat((b||a).replace(',','.'));const f=/^t/i.test(u)?3600:/^s/i.test(u)?1:60;return `<button type="button" class="tm" data-s="${Math.round(v*f)}">⏱ ${m}</button>`})}
+const TM=[];function startTimer(sec,label){if(!sec)return;const t={end:Date.now()+sec*1000,label,left:sec,paused:false};TM.push(t);haptic();drawTimers();if(!TM.iv)TM.iv=setInterval(drawTimers,500)}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.4,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.28);o.start(c.currentTime+d);o.stop(c.currentTime+d+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function drawTimers(){let w=document.getElementById('tms');if(!w){w=document.createElement('div');w.id='tms';document.body.append(w)}
+  const f=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+  TM.forEach(t=>{if(!t.paused)t.left=(t.end-Date.now())/1000;if(t.left<=0&&!t.rung){t.rung=true;beep();toast('Tiden er ute: '+t.label)}});
+  w.innerHTML=TM.map((t,i)=>`<div class="tmc${t.left<=0?' ring':''}"><button data-i="${i}" data-a="p" class="tmt">${t.left<=0?'Ferdig':f(t.left)}</button><span></span><button data-i="${i}" data-a="x" aria-label="Stopp">×</button></div>`).join('');
+  w.querySelectorAll('.tmc span').forEach((x,i)=>x.textContent=TM[i].label);
+  w.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=TM[+b.dataset.i];if(b.dataset.a==='x'){TM.splice(+b.dataset.i,1)}else if(t.left>0){t.paused=!t.paused;if(!t.paused)t.end=Date.now()+t.left*1000}drawTimers()});
+  if(!TM.length){clearInterval(TM.iv);TM.iv=null;w.remove()}}
+// ---------- 3 wake lock
+let WL=null;async function wake(on){try{if(on&&V.view==='detail'){if(!WL&&navigator.wakeLock)WL=await navigator.wakeLock.request('screen');WL&&WL.addEventListener&&WL.addEventListener('release',()=>{WL=null})}else if(WL){await WL.release();WL=null}}catch(e){WL=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake(true)});
+// ---------- 11 share
+function recipeText(r,k,sv){const L=[r.title];if(r.desc)L.push(r.desc);L.push('');if(r.time)L.push('Tid: '+r.time+' min');if(sv)L.push('Porsjoner: '+sv);L.push('','Ingredienser');r.ing.forEach(l=>L.push(isH(l)?'\n'+hd(l):'- '+scale(l,k)));L.push('','Fremgangsmåte');let n=0;r.steps.forEach(x=>L.push(isH(x)?'\n'+hd(x):(++n)+'. '+x));if(r.plate)L.push('','Anretning',r.plate);if(r.tip)L.push('','Kokkens notat',r.tip);return L.join('\n')}
+async function shareText(title,text){try{if(navigator.share){await navigator.share({title,text});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(text);toast('Kopiert. Lim inn i en melding.')}catch(e){toast('Kunne ikke dele')}}
 
 function edit(){
   const r=S.recipes.find(x=>x.id===V.id)||{title:V.draft?.title||'',desc:V.draft?.desc||'',cat:'Hovedretter',time:'',serv:4,ing:[],steps:[],plate:'',tip:'',img:''};
@@ -393,8 +436,8 @@ function edit(){
   <form class="form" id="f">
   <label>Navn på retten<input id="ti" required></label>
   <label>Kort beskrivelse <span class="hint">Én setning som får det til å vann seg i munnen.</span><input id="de"></label>
-  <div class="row"><label>Kategori<select id="ca">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${c}</option>`).join('')}</select></label>
-  <label>Tid (min)<input id="tm" type="number" min="0" inputmode="numeric"></label>
+  <label>Kategori<select id="ca">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${c}</option>`).join('')}</select></label>
+  <div class="row two"><label>Tid (min)<input id="tm" type="number" min="0" inputmode="numeric"></label>
   <label>Porsjoner<input id="sv" type="number" min="1" inputmode="numeric"></label></div>
   <div><b style="font-size:14px">Ingredienser</b><div id="ings"></div><div class="acts" style="margin-top:8px"><button type="button" class="lnk" id="ai">+ Legg til ingrediens</button><button type="button" class="lnk" id="ac">+ Legg til del, for eksempel «Saus»</button></div></div>
   <div><b style="font-size:14px">Fremgangsmåte</b><ol id="stps"></ol><div class="acts" style="margin-top:8px"><button type="button" class="lnk" id="as">+ Legg til steg</button><button type="button" class="lnk" id="asc">+ Legg til del, for eksempel «Saus»</button></div></div>
@@ -426,7 +469,8 @@ function edit(){
   $('#as').onclick=()=>srow().querySelector('.st').focus();$('#asc').onclick=()=>{srow('',true).querySelector('.st').focus();srow()};
   const readSteps=()=>[...sbox.children].map(d=>{const v=d.querySelector('.st').value.replace(/\s*\n\s*/g,' ').trim();return v?(d.classList.contains('sh')?'# '+v:v):''}).filter(Boolean);
   const readIng=()=>[...box.children].map(d=>{const n=d.querySelector('.in').value.trim();if(d.classList.contains('ih'))return n?'# '+n:'';const a=d.querySelector('.ia').value.trim(),u=d.querySelector('.iu').value;return n?[a,u,n].filter(Boolean).join(' '):''}).filter(Boolean);
-  $('#bk').onclick=()=>V.id?go('detail',V.id):go('list');
+  const snap=()=>[...app.querySelectorAll('#f input,#f select,#f textarea')].map(x=>x.value).join('\u0001')+img+media.length;let s0=null;setTimeout(()=>s0=snap(),400);
+  $('#bk').onclick=()=>{const back=()=>V.id?go('detail',V.id):go('list');if(s0!==null&&snap()!==s0)ask('Forkaste endringene?','Det du har skrevet blir ikke lagret.','Forkast',back);else back()};
   if(V.id)$('#del').onclick=()=>ask('Slette oppskriften?','«'+r.title+'» blir borte for godt.','Slett',()=>{(r.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.recipes=S.recipes.filter(x=>x.id!==V.id);save();go('list');toast('Oppskriften er slettet')});
   $('#f').onsubmit=e=>{e.preventDefault();const L=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);
     const n={...r,title:$('#ti').value.trim(),desc:$('#de').value.trim(),cat:$('#ca').value,time:+$('#tm').value||'',serv:+$('#sv').value||'',ing:readIng(),steps:readSteps(),plate:$('#pla').value.trim(),tip:$('#tp').value.trim(),img,media};
@@ -464,6 +508,19 @@ function settings(){
 }
 function greet(force){if(!force&&S.cfg.greeted)return;const L=S.cfg.greet.split('\n');const d=dlg(`<h3></h3><p></p><button class="btn p" id="ok">Åpne kokeboka</button>`,'greet');d.querySelector('h3').textContent=L[0];d.querySelector('p').textContent=L.slice(1).join('\n').trim();d.querySelector('#ok').onclick=()=>{d.remove();S.cfg.greeted=true;save()}}
 
+function shop(){const L=S.shop;
+  app.innerHTML=`<div class="wrap">${mark()}<button class="lnk back" id="bk">← Kokeboka</button><header class="ihd"><h1>Handleliste</h1></header>
+  <form class="compose" id="sf" style="margin-top:18px"><input id="si" class="ctitle" placeholder="Legg til vare" aria-label="Legg til vare" autocomplete="off" style="font-size:22px"></form>
+  <ul class="ing shl">${L.map((x,i)=>`<li><label><input type="checkbox" data-i="${i}"${x.done?' checked':''}><span></span></label></li>`).join('')}</ul>
+  ${L.length?'':'<p class="empty">Handlelisten er tom. Åpne en oppskrift og trykk «Legg i handlelisten».</p>'}
+  ${L.length?`<div class="acts" style="margin-top:18px"><button class="btn" id="shs">Del listen</button>${L.some(x=>x.done)?'<button class="btn" id="shd">Fjern det som er kjøpt</button>':''}<button class="lnk" id="shx">Tøm listen</button></div>`:''}<div style="height:100px"></div></div>`;
+  app.querySelectorAll('.shl span').forEach((x,i)=>x.textContent=L[i].t);
+  app.querySelectorAll('.shl input').forEach(c=>c.onchange=()=>{L[+c.dataset.i].done=c.checked;save();haptic();if(c.checked!==undefined)setTimeout(shop,250)});
+  $('#sf').onsubmit=e=>{e.preventDefault();const v=$('#si').value.trim();if(!v)return;L.unshift({t:v,done:false});save();shop();$('#si').focus()};
+  if($('#shs'))$('#shs').onclick=()=>shareText('Handleliste',L.filter(x=>!x.done).map(x=>'- '+x.t).join('\n'));
+  if($('#shd'))$('#shd').onclick=()=>{S.shop=L.filter(x=>!x.done);save();shop()};
+  if($('#shx'))$('#shx').onclick=()=>ask('Tømme handlelisten?','Alle varene blir fjernet.','Tøm',()=>{S.shop=[];save();shop()});
+  $('#bk').onclick=()=>go('list');tabs()}
 let pend=[];
 function idea(){const x=S.ideas.find(i=>i.id===V.id);if(!x)return go('ideas');const [t,...rest]=x.text.split('\n');
   app.innerHTML=`<div class="wrap iv">${mark()}<button class="lnk back" id="bk">← Idéer</button>
@@ -531,10 +588,16 @@ function dragRow(box,d,g,done){g.onpointerdown=e=>{if(e.button>0)return;e.preven
   const mv=ev=>{y=ev.clientY},up=()=>{cancelAnimationFrame(raf);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);document.body.classList.remove('dragging');
     d.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';d.style.transform='';setTimeout(()=>{d.classList.remove('drag');d.style.transition=''},200);done&&done()};
   addEventListener('pointermove',mv,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
+function b64(b){return new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>ok('');f.readAsDataURL(b)})}
+async function backup(){toast('Lager sikkerhetskopi …');const keys=new Set();[...S.ideas,...S.recipes].forEach(x=>(x.media||[]).forEach(m=>{if(m.t!=='l')keys.add(m.k)}));const blobs={};for(const k of keys){const b=await mget(k);if(b)blobs[k]=await b64(b)}
+  const data=JSON.stringify({app:'kokeboka',v:1,saved:new Date().toISOString(),state:S,blobs});const name='kokeboka-'+new Date().toISOString().slice(0,10)+'.json';const file=new File([data],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Kokeboka sikkerhetskopi'});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Sikkerhetskopien er lastet ned')}
+async function restore(f){if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='kokeboka'||!d.state)throw 0;ask('Hente sikkerhetskopien?','Det som ligger i appen nå blir erstattet av sikkerhetskopien fra '+new Date(d.saved).toLocaleDateString('nb-NO')+'.','Hent',async()=>{for(const[k,u]of Object.entries(d.blobs||{})){const b=await (await fetch(u)).blob();await mput(k,b)}load(d.state);save();go('list');toast('Sikkerhetskopien er hentet')})}catch(e){toast('Filen er ikke en sikkerhetskopi av kokeboka')}}
 function stickOn(){const st=app.querySelector('.stick');window.onscroll=null;if(!st)return;const top=parseFloat(getComputedStyle(st).top)||60;const f=()=>st.classList.toggle('on',st.getBoundingClientRect().top<=top+1);f();window.onscroll=f}
 function go(v,id){const cur=V.view;const back=(v==='list'&&cur==='detail')||(cur==='edit')||(v==='insp'&&cur==='detail')||(v==='ideas'&&cur==='idea')||(ORD[v]!==undefined&&ORD[cur]!==undefined&&ORD[v]<ORD[cur]);
   if(document.startViewTransition&&cur!==undefined&&!RM()&&app.innerHTML){document.documentElement.classList.toggle('back',back);document.startViewTransition(()=>go2(v,id));return}go2(v,id)}
-function go2(v,id){if(v!==V.view&&v!=='detail'&&v!=='edit'&&v!=='idea'&&!(v==='ideas'&&V.view==='idea'))sq='';V.view=v;if(id!==undefined)V.id=id;V.serv=null;({list,detail,edit,ideas,insp,idea})[v]();stickOn();window.scrollTo(0,0)}
+function go2(v,id){if(v!=='detail')wake(false);if(v!==V.view&&v!=='detail'&&v!=='edit'&&v!=='idea'&&!(v==='ideas'&&V.view==='idea'))sq='';V.view=v;if(id!==undefined)V.id=id;V.serv=null;({list,detail,edit,ideas,insp,idea,shop})[v]();stickOn();window.scrollTo(0,0)}
 start();
 }
 </script>
