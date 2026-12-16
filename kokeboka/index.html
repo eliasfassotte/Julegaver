@@ -300,7 +300,7 @@ body{background:radial-gradient(60vmax 50vmax at 85% -10%,rgba(217,128,111,.16),
 .shl .qty button:active{transform:scale(.88)}
 .shl .qty button:disabled{opacity:.3}
 body:has(#tms) .add{bottom:calc(78px + 56px * (var(--tn,1) - 1) + env(safe-area-inset-bottom))}
-.navrow{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:8;display:flex;align-items:center;gap:8px;width:fit-content;margin:12px 0 0}
+.navrow{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:8;display:flex;align-items:center;gap:8px;width:fit-content;margin:10px 0 0;view-transition-name:nav}::view-transition-group(nav){animation:none}::view-transition-old(nav){animation:none;opacity:0}::view-transition-new(nav){animation:none}
 .navrow .mark{position:static;margin:0}
 .shopbtn{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--mut);background:var(--gl);border:1px solid var(--glb);box-shadow:var(--glh),var(--gls);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:transform .35s cubic-bezier(.2,.9,.3,1.2),color .3s}
 .shopbtn[aria-current=page]{color:var(--bg);background:var(--ink)}
@@ -800,23 +800,23 @@ start();
 (()=>{const TABS=['list','ideas','insp','shop'];const INK=[241,241,239],MUT=[154,154,150],BG=[15,15,15];
   const mix=(a,b,p)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*p)).join(',')})`;
   let g=null,anim=0;
-  const cssH=document.createElement('style');cssH.textContent='.pgH{position:fixed;inset:0;overflow:hidden;z-index:2;pointer-events:none;overscroll-behavior:none}.pgI{position:relative;min-height:100%;will-change:transform;backface-visibility:hidden}#app.pgA{position:fixed;inset:0;overflow:hidden;z-index:1}#app.pgA .navrow{visibility:hidden}.pgG{position:absolute;top:4px;height:40px;border-radius:99px;background:var(--gl2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 10px rgba(0,0,0,.25);pointer-events:none;z-index:-1}.mark.pgM{position:relative;isolation:isolate}.pgH .stick.on::before,#app.pgA .stick.on::before{background:rgba(14,12,12,.95)}.mark.pgM button[aria-current=page]{background:none;box-shadow:none}';document.head.append(cssH);
+  const cssH=document.createElement('style');cssH.textContent='.pgH{position:fixed;inset:0;overflow:hidden;z-index:2;pointer-events:none;overscroll-behavior:none}.pgI{position:relative;min-height:100%;will-change:transform;backface-visibility:hidden}#app.pgA{position:fixed;inset:0;overflow:hidden;z-index:1}#app.pgA .navrow{visibility:hidden}.pgF{position:fixed;z-index:9;pointer-events:none}.pgG{position:absolute;top:4px;height:40px;border-radius:99px;background:var(--gl2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 10px rgba(0,0,0,.25);pointer-events:none;z-index:-1}.mark.pgM{position:relative;isolation:isolate}.pgH .stick.on::before,#app.pgA .stick.on::before{background:rgba(14,12,12,.95)}.mark.pgM button[aria-current=page]{background:none;box-shadow:none}';document.head.append(cssH);
   const pin=(root,top)=>root.querySelectorAll('.add').forEach(a=>{const r=a.getBoundingClientRect();a.dataset.pg='1';Object.assign(a.style,{position:'absolute',top:(r.top+top)+'px',left:r.left+'px',right:'auto',bottom:'auto'})});
   const unpin=root=>root.querySelectorAll('[data-pg]').forEach(a=>{delete a.dataset.pg;['position','top','left','right','bottom'].forEach(k=>a.style[k]='')});
   function begin(){const y=scrollY;const H=document.createElement('div');H.className='pgH';const I=document.createElement('div');I.className='pgI';H.append(I);
     pin(app,y);while(app.firstChild)I.append(app.firstChild);app.after(H);H.scrollTop=y;
-    const nav=I.querySelector('.navrow'),mk=nav&&nav.querySelector('.mark');let gl=null;if(mk){mk.classList.add('pgM');gl=document.createElement('i');gl.className='pgG';mk.prepend(gl)}
+    const on=I.querySelector('.navrow');let nav=null,F=null,mk=null,gl=null;if(on){const r=on.getBoundingClientRect();F=document.createElement('div');F.className='pgF';F.style.left=r.left+'px';F.style.top=r.top+'px';nav=on.cloneNode(true);nav.style.margin='0';nav.style.position='static';F.append(nav);document.body.append(F);on.style.visibility='hidden';mk=nav.querySelector('.mark');if(mk){mk.classList.add('pgM');gl=document.createElement('i');gl.className='pgG';mk.prepend(gl)}}
     app.classList.add('pgA');app.scrollTop=0;
-    return{H,I,y,nav,mk,gl,cur:V.view,ci:TABS.indexOf(V.view),sq,dir:0,J:null}}
+    return{H,I,y,nav,on,F,mk,gl,cur:V.view,ci:TABS.indexOf(V.view),sq,dir:0,J:null}}
   function render(dir){const v=TABS[g.ci+dir];unpin(app);go2(v);const J=document.createElement('div');J.className='pgI';while(app.firstChild)J.append(app.firstChild);app.append(J);app.scrollTop=0;pin(J,0);g.J=J;g.dir=dir}
   function navAt(p){if(!g.mk)return;const b=[...g.mk.querySelectorAll('button')],sb=g.nav.querySelector('.shopbtn');const to=g.dir?g.ci+g.dir:g.ci;const R=i=>b[i]?[b[i].offsetLeft,b[i].offsetWidth]:null;
     const a=R(g.ci),c=R(to);let op=1,l,w;if(a&&c){l=a[0]+(c[0]-a[0])*p;w=a[1]+(c[1]-a[1])*p}else if(a){l=a[0];w=a[1];op=1-p}else if(c){l=c[0];w=c[1];op=p}else op=0;
     Object.assign(g.gl.style,{left:(l||0)+'px',width:(w||0)+'px',opacity:op});
     b.forEach((x,i)=>{const k=i===g.ci?1-p:i===to&&to!==g.ci?p:0;x.style.color=mix(MUT,INK,k)});
     if(sb){const k=g.ci===3?1-p:to===3?p:0;sb.style.background=k?`color-mix(in srgb, var(--ink) ${k*100}%, var(--gl))`:'';sb.style.color=mix(MUT,BG,k)}}
-  function setX(s){const W=innerWidth;g.s=s;g.I.style.transform=`translate3d(${s}px,0,0)`;if(g.nav)g.nav.style.transform=`translate3d(${-s}px,0,0)`;if(g.J)g.J.style.transform=`translate3d(${s+(g.dir<0?-W:W)}px,0,0)`;navAt(g.dir?Math.min(1,Math.abs(s)/W):0)}
-  function finish(commit){const H=g.H;if(commit){H.remove();unpin(app);const J=g.J;while(J.firstChild)app.append(J.firstChild);J.remove();app.classList.remove('pgA');window.scrollTo(0,0);stickOn()}
-    else{if(g.J)g.J.remove();app.innerHTML='';unpin(g.I);if(g.nav)g.nav.style.transform='';if(g.gl)g.gl.remove();if(g.mk){g.mk.classList.remove('pgM');g.mk.querySelectorAll('button').forEach(x=>x.style.color='')}const sb=g.nav&&g.nav.querySelector('.shopbtn');if(sb){sb.style.background='';sb.style.color=''}
+  function setX(s){const W=innerWidth;g.s=s;g.I.style.transform=`translate3d(${s}px,0,0)`;if(g.J)g.J.style.transform=`translate3d(${s+(g.dir<0?-W:W)}px,0,0)`;navAt(g.dir?Math.min(1,Math.abs(s)/W):0)}
+  function finish(commit){const H=g.H;if(g.F)g.F.remove();if(commit){H.remove();unpin(app);const J=g.J;while(J.firstChild)app.append(J.firstChild);J.remove();app.classList.remove('pgA');window.scrollTo(0,0);stickOn()}
+    else{if(g.J)g.J.remove();app.innerHTML='';unpin(g.I);if(g.on)g.on.style.visibility='';
       while(g.I.firstChild)app.append(g.I.firstChild);H.remove();app.classList.remove('pgA');V.view=g.cur;sq=g.sq;window.scrollTo(0,g.y);stickOn()}g=null}
   function settle(T,v,commit){const x0=g.s,t0=performance.now(),w=21;let v0=v*1000;const d0=x0-T;if(Math.sign(v0)===Math.sign(-d0)&&Math.abs(v0)>Math.abs(d0)*w*1.6)v0=-d0*w*1.6;
     const step=now=>{const t=(now-t0)/1000,e=Math.exp(-w*t);let x=T+(d0+(v0+w*d0)*t)*e;const vel=(v0+w*d0)*e-w*(d0+(v0+w*d0)*t)*e;if((T-x0)*(T-x)<0)x=T;setX(x);if(Math.abs(x-T)<.4&&Math.abs(vel)<20){setX(T);anim=0;finish(commit);return}anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
