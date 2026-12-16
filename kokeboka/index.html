@@ -290,7 +290,15 @@ body{background:radial-gradient(60vmax 50vmax at 85% -10%,rgba(217,128,111,.16),
 .tmc span{font-size:12px;color:var(--mut);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tmc button[data-a=x]{border:0;background:none;color:var(--mut);font-size:20px;width:32px;height:32px}
 .tmc.ring{animation:ring 1s infinite}.tmc.ring .tmt{background:var(--acc);color:#111}@keyframes ring{50%{transform:scale(1.04)}}
-.shl label{align-items:center}
+.shl li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);min-height:52px}
+.shl label.shc{border:0;padding:12px 2px;flex:none}
+.shl .sht{flex:1;min-width:0;padding:12px 0;cursor:text;overflow-wrap:anywhere}
+.shl li.dn .sht{text-decoration:line-through;color:var(--mut)}
+.shl .shin{width:auto;height:auto;transform:none;flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--gl);border:1px solid var(--glb);border-radius:12px;padding:9px 12px;margin:4px 0;outline:none}
+.shl .qty{display:flex;gap:6px;flex:none}
+.shl .qty button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;color:var(--ink);background:var(--gl);border:1px solid var(--glb);box-shadow:var(--glh)}
+.shl .qty button:active{transform:scale(.88)}
+.shl .qty button:disabled{opacity:.3}
 body:has(#tms) .add{bottom:calc(78px + 56px * (var(--tn,1) - 1) + env(safe-area-inset-bottom))}
 .navrow{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:8;display:flex;align-items:center;gap:8px;width:fit-content;margin:12px 0 0}
 .navrow .mark{position:static;margin:0}
@@ -459,6 +467,7 @@ function showMedia(el,list,onrm,big){el.innerHTML='';list.forEach(m=>{const w=do
   else{x=document.createElement(m.t==='v'?'video':'img');if(m.t==='v'){x.controls=true;x.playsInline=true;x.preload='metadata'}else{x.alt='';x.onclick=e=>{e.stopPropagation();dlg(`<img src="${x.src}" alt="">`,'big')}}murl(m.k).then(u=>{if(u)x.src=u+(m.t==='v'?'#t=0.1':'')})}
   w.append(x);if(onrm){const b=document.createElement('button');b.type='button';b.className='mx';b.setAttribute('aria-label','Fjern');b.textContent='×';b.onclick=e=>{e.stopPropagation();onrm(m)};w.append(b)}el.append(w)});el.classList.toggle('big',!!big)}
 function pq(t){const m=t.match(/^(\d+(?:[.,]\d+)?(?:\/\d+)?|[½¼¾]|\d+ [½¼¾])\s+(.*)$/);if(!m)return{q:null,u:'',n:t.trim().toLowerCase(),raw:t};let q=m[1].includes(' ')?m[1].split(' ').reduce((s,x)=>s+num(x),0):num(m[1]);let rest=m[2];const w=rest.split(' ')[0];let u='';if(ALLU.includes(w)&&w){u=w;rest=rest.slice(w.length).trim()}return{q,u,n:rest.toLowerCase(),name:rest}}
+function shStep(p,d){const q=p.q,u=p.u;const st=u==='g'||u==='ml'?(q>=100?50:10):u==='kg'||u==='L'?.5:u==='dl'||u==='ss'||u==='ts'?(q<1||q%1?.5:1):1;const eps=1e-9;let n=d>0?Math.floor(q/st+eps)*st+st:Math.ceil(q/st-eps)*st-st;if(d<0&&(u==='g'||u==='ml')&&q>100&&n<100)n=100;n=Math.round(n*100)/100;return n>0?n:null}
 function shopAdd(t,from){const a=pq(t);const ex=S.shop.find(x=>!x.done&&(()=>{const b=pq(x.t);return b.n===a.n&&b.u===a.u&&((a.q===null)===(b.q===null))})());if(ex){if(a.q!==null){const b=pq(ex.t);ex.t=fmt(b.q+a.q)+' '+(a.u?a.u+' ':'')+b.name;if(from&&ex.from&&!ex.from.split(', ').includes(from))ex.from+=', '+from}return true}S.shop.push({t,done:false,from});return true}
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2400)}
 
@@ -690,13 +699,15 @@ function tutorial(){if(document.getElementById('coach'))return;const c=document.
   c.querySelector('#cn').onclick=()=>{haptic();k++;step()};c.querySelector('#cs').onclick=end;addEventListener('resize',place);addEventListener('scroll',place,true);step()}
 
 function shop(){const L=S.shop;
-  app.innerHTML=`<div class="wrap">${mark()}<header class="ihd"><h1>Handleliste</h1><p class="hint">Trykk «Legg i handlelisten» i en oppskrift, eller skriv inn varer selv.</p></header>
+  app.innerHTML=`<div class="wrap">${mark()}<header class="ihd"><h1>Handleliste</h1><p class="hint">Trykk «Legg i handlelisten» i en oppskrift, eller skriv inn varer selv. Trykk på en vare for å endre den.</p></header>
   <form class="compose" id="sf" style="margin-top:18px"><input id="si" class="ctitle" placeholder="Legg til vare" aria-label="Legg til vare" autocomplete="off" style="font-size:22px"></form>
-  <ul class="ing shl">${L.map((x,i)=>`<li><label><input type="checkbox" data-i="${i}"${x.done?' checked':''}><span></span></label></li>`).join('')}</ul>
+  <ul class="ing shl">${L.map((x,i)=>{const p=pq(x.t);return `<li class="${x.done?'dn':''}"><label class="shc"><input type="checkbox" data-i="${i}"${x.done?' checked':''} aria-label="Kjøpt"></label><span class="sht" data-i="${i}" role="button" tabindex="0"></span>${p.q!==null&&!x.done?`<div class="qty"><button type="button" class="qm" data-i="${i}" aria-label="Færre"${shStep(p,-1)===null?' disabled':''}>−</button><button type="button" class="qp" data-i="${i}" aria-label="Flere">+</button></div>`:''}</li>`}).join('')}</ul>
   ${L.length?'':'<p class="empty">Handlelisten er tom. Åpne en oppskrift og trykk «Legg i handlelisten».</p>'}
   ${L.length?`<div class="acts" style="margin-top:18px"><button class="btn" id="shs">Del listen</button>${L.some(x=>x.done)?'<button class="btn" id="shd">Fjern det som er kjøpt</button>':''}<button class="lnk" id="shx">Tøm listen</button></div>`:''}<div style="height:100px"></div></div>`;
-  app.querySelectorAll('.shl span').forEach((x,i)=>x.textContent=L[i].t);
-  app.querySelectorAll('.shl input').forEach(c=>c.onchange=()=>{L[+c.dataset.i].done=c.checked;save();haptic();if(c.checked!==undefined)setTimeout(shop,250)});
+  app.querySelectorAll('.shl .sht').forEach(x=>x.textContent=L[+x.dataset.i].t);
+  app.querySelectorAll('.shl .qm,.shl .qp').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.i],p=pq(x.t),q=shStep(p,b.classList.contains('qp')?1:-1);if(q===null)return;x.t=fmt(q)+' '+(p.u?p.u+' ':'')+p.name;save();haptic();const li=b.closest('li');li.querySelector('.sht').textContent=x.t;li.querySelector('.qm').disabled=shStep(pq(x.t),-1)===null});
+  app.querySelectorAll('.shl .sht').forEach(sp=>{const ed=()=>{const i=+sp.dataset.i,x=L[i];const inp=document.createElement('input');inp.className='shin';inp.value=x.t;inp.setAttribute('aria-label','Rediger vare');inp.autocomplete='off';inp.enterKeyHint='done';sp.replaceWith(inp);const q=inp.parentNode.querySelector('.qty');if(q)q.style.display='none';inp.focus();const n=inp.value.length;try{inp.setSelectionRange(n,n)}catch(e){}let done=false;const fin=keep=>{if(done)return;done=true;const v=fixL(inp.value.trim());if(keep){if(!v){L.splice(i,1);toast('Varen er fjernet')}else x.t=v;save()}shop()};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape')fin(false)};inp.onblur=()=>fin(true)};sp.onclick=ed;sp.onkeydown=e=>{if(e.key==='Enter')ed()}});
+  app.querySelectorAll('.shl input').forEach(c=>c.onchange=()=>{L[+c.dataset.i].done=c.checked;c.closest('li').classList.toggle('dn',c.checked);save();haptic();if(c.checked!==undefined)setTimeout(shop,250)});
   $('#sf').onsubmit=e=>{e.preventDefault();const v=$('#si').value.trim();if(!v)return;L.unshift({t:v,done:false});save();shop();$('#si').focus()};
   if($('#shs'))$('#shs').onclick=()=>shareText('Handleliste',L.filter(x=>!x.done).map(x=>'- '+x.t).join('\n'));
   if($('#shd'))$('#shd').onclick=()=>{S.shop=L.filter(x=>!x.done);save();shop()};
