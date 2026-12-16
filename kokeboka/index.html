@@ -615,7 +615,7 @@ function greet(force){if(!force&&S.cfg.greeted)return;if(document.getElementById
     const sp=g.querySelector('.spark');for(let i=0;i<26;i++){const d=document.createElement('i');const a=Math.random()*Math.PI*2,r=90+Math.random()*120;d.style.setProperty('--x',Math.cos(a)*r+'px');d.style.setProperty('--y',(Math.sin(a)*r-60)+'px');d.style.background=['#f6dc9a','#e4473b','#fff','#c8963e'][i%4];d.style.animationDelay=Math.random()*.15+'s';sp.append(d)}
     setTimeout(()=>g.classList.add('rise'),420)};
   g.querySelector('#gv').onclick=()=>{haptic();g.classList.add('out');setTimeout(()=>{g.remove();tutorial()},400)}}
-function tutorial(){if(document.getElementById('coach'))return;const c=document.createElement('div');c.id='coach';c.innerHTML=`<div class="chole"></div><div class="mas" id="mas"><div class="mbob">${MOUSE}</div><span class="emo"></span></div><div class="cbub"><div class="ctx"><small></small><h3></h3><p></p><div class="cact"><button class="lnk" id="cs">Hopp over</button><button class="btn p" id="cn">Skjønner</button></div></div></div>`;document.body.append(c);
+function tutorial(){if(document.getElementById('coach'))return;const c=document.createElement('div');c.id='coach';c.innerHTML=`<div class="chole"></div><div class="mas" id="mas"><div class="mbob">${MOUSE}</div></div><div class="cbub"><div class="ctx"><small></small><h3></h3><p></p><div class="cact"><button class="lnk" id="cs">Hopp over</button><button class="btn p" id="cn">Skjønner</button></div></div></div>`;document.body.append(c);
   const hole=c.querySelector('.chole'),bub=c.querySelector('.cbub');let k=0,tgt=null;
   const place=()=>{if(!tgt)return;const r=tgt.getBoundingClientRect(),pd=8;hole.style.cssText=`left:${r.left-pd}px;top:${r.top-pd}px;width:${r.width+pd*2}px;height:${r.height+pd*2}px`;
     const bh=bub.offsetHeight,sb=innerHeight-r.bottom,sa=r.top,below=sb>=bh+20||(sa<bh+20&&sb>=sa);bub.style.top=(below?Math.min(r.bottom+14,innerHeight-bh-8):Math.max(8,r.top-bh-14))+'px';bub.classList.toggle('up',!below);const bl=bub.getBoundingClientRect().left;bub.style.setProperty('--ax',Math.max(26,Math.min(bub.offsetWidth-26,r.left+r.width/2-bl))+'px');
@@ -631,7 +631,7 @@ function tutorial(){if(document.getElementById('coach'))return;const c=document.
     const arm=mas.querySelector('.marm'),px=+mas.dataset.x,py=+mas.dataset.y,newStep=mas.dataset.k!==String(k),far=isNaN(px)||Math.hypot(x-px,y-py)>30;
     const clr=()=>{mas.className=mas.className.replace(/\b(f|a)-\S+/g,'').replace(/\s+/g,' ').trim()};
     const settle=()=>{mas.classList.remove('run');mas.classList.toggle('flip',flip);arm.style.setProperty('--a',a+'deg');
-      if(newStep){const [e,f,an]=EMO[k%EMO.length];clr();void mas.offsetWidth;mas.classList.add('f-'+(f||'n'),'a-'+an);const em=mas.querySelector('.emo');em.textContent=e;em.classList.remove('pop');void em.offsetWidth;em.classList.add('pop');mas.dataset.k=k}};
+      if(newStep){const [e,f,an]=EMO[k%EMO.length];clr();void mas.offsetWidth;mas.classList.add('f-'+(f||'n'),'a-'+an);mas.dataset.k=k}};
     mas.dataset.x=x;mas.dataset.y=y;
     if(newStep&&far&&!isNaN(px)&&!RM()&&!mas.classList.contains('run')){clearTimeout(mas._t);clr();mas.classList.add('run');mas.classList.toggle('flip',x<px);arm.style.setProperty('--a','70deg');mas.style.transform=`translate(${x}px,${y}px)`;mas._s=settle;mas._t=setTimeout(()=>mas._s(),820)}
     else{mas.style.transform=`translate(${x}px,${y}px)`;if(!mas.classList.contains('run'))settle();else{mas._s=settle}}};
