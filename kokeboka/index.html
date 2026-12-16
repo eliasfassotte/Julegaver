@@ -280,6 +280,34 @@ body:has(#tms) .add{bottom:calc(78px + 56px * (var(--tn,1) - 1) + env(safe-area-
 .shopbtn[aria-current=page]{color:var(--bg);background:var(--ink)}
 .shopbtn:active{transform:scale(.9)}
 .shopbtn b{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--acc);color:#111;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
+#gift{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(70vmax 60vmax at 50% 40%,rgba(160,30,24,.35),transparent 60%),#0c0b0b;color:var(--ink);animation:fade .4s ease;overflow:hidden}
+#gift.out{opacity:0;transition:opacity .4s}
+.gst{display:grid;justify-items:center;text-align:center;width:100%;max-width:440px}
+.gbtn{position:relative;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gsvg{width:min(62vw,240px);height:auto;display:block;overflow:visible;transform-origin:50% 90%;animation:shake 2.4s ease-in-out infinite;filter:drop-shadow(0 20px 40px rgba(180,30,20,.35))}
+@keyframes shake{0%,55%,100%{transform:rotate(0)}60%{transform:rotate(-7deg)}65%{transform:rotate(6deg)}70%{transform:rotate(-5deg)}75%{transform:rotate(4deg)}80%{transform:rotate(-2deg)}85%{transform:rotate(0)}}
+.glid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}
+#gift.open .gsvg{animation:none}#gift.open .glid{transform:translateY(-120px) rotate(-24deg);opacity:0}
+#gift.open .gbox{animation:pop .5s .1s cubic-bezier(.2,.9,.3,1.3)}@keyframes pop{50%{transform:scale(1.05)}}
+.gbox{transform-box:fill-box;transform-origin:50% 100%}
+.ghint{margin-top:26px;color:var(--mut);font-size:15px;letter-spacing:.02em;animation:breathe 2.4s ease-in-out infinite}@keyframes breathe{50%{opacity:.45}}
+#gift.open .ghint{opacity:0;transition:opacity .3s}
+.spark{position:absolute;left:50%;top:40%;width:0;height:0}
+.spark i{position:absolute;width:8px;height:8px;border-radius:2px;opacity:0;animation:burst .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(260deg)}}
+.gst2,.gst3{animation:rise .6s cubic-bezier(.2,.9,.3,1.1)}@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.gst2 h2{font-family:var(--serif);font-size:clamp(44px,12vw,64px);margin:0 0 18px;font-weight:500}
+.gst2 p{white-space:pre-line;font-family:var(--serif);font-size:19px;line-height:1.55;margin:0 0 6px}
+.gst2 .sig{font-style:italic;color:var(--acc);margin:18px 0 30px;font-size:22px}
+.gst3{height:100%;max-height:640px;grid-template-rows:auto 1fr auto auto;gap:14px}
+.tskip{justify-self:end;font-size:14px;color:var(--mut)}
+.tsl{display:flex;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tsl::-webkit-scrollbar{display:none}
+.tsl section{flex:0 0 100%;scroll-snap-align:center;display:grid;align-content:center;justify-items:center;padding:0 8px;box-sizing:border-box}
+.tic{width:92px;height:92px;border-radius:28px;display:grid;place-items:center;color:var(--acc);background:var(--gl);border:1px solid var(--glb);box-shadow:var(--glh),var(--gls);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);margin-bottom:26px}
+.tsl h2{font-family:var(--serif);font-size:34px;font-weight:500;margin:0 0 12px}
+.tsl p{font-size:17px;line-height:1.6;color:var(--mut);margin:0;max-width:34ch}
+.tdots{display:flex;gap:8px;justify-content:center}.tdots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.25);transition:width .3s,background .3s;cursor:pointer}.tdots i.on{width:22px;background:var(--ink)}
+#tn{min-width:200px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -381,14 +409,14 @@ function list(){
   <div class="cats">${['Alle','Favoritter',...CATS].map(c=>`<button class="cat" data-c="${c}" aria-pressed="${V.cat===c}">${c}</button>`).join('')}</div></div>
   <main><div class="grid rows">${rs.map(r=>`<button class="rc" data-id="${esc(r.id)}"><span class="th">${r.img?`<img src="${esc(r.img)}" alt="">`:PLATE}</span><span class="tx"><h3>${esc(r.title)}</h3><span class="meta">${r.fav?'<span class="star">Favoritt</span>':''}<span>${esc(r.cat)}</span>${r.time?`<span>${esc(r.time)} min</span>`:''}</span></span><span class="chev">›</span></button>`).join('')}</div>
   ${rs.length?'':S.recipes.length?'<p class="empty">Ingen oppskrifter her ennå.</p>':'<div class="empty"><p style="margin:0 0 18px">Kokeboka er tom. Den første oppskriften er din.</p><button class="btn p" id="first" style="font-family:Manrope,sans-serif;font-size:16px">Legg inn din første oppskrift</button></div>'}
-  <div class="bkup"><button class="lnk" id="bx">Ta sikkerhetskopi</button><label class="lnk">Hent sikkerhetskopi<input type="file" accept=".json,application/json" id="bi" hidden></label></div>
+  <div class="bkup" style="padding-bottom:0"><button class="lnk" id="tu">Slik bruker du appen</button></div><div class="bkup" style="padding-top:0"><button class="lnk" id="bx">Ta sikkerhetskopi</button><label class="lnk">Hent sikkerhetskopi<input type="file" accept=".json,application/json" id="bi" hidden></label></div>
   <div style="height:100px"></div></main></div>
   <button class="add" id="add">Ny oppskrift</button>`;
   $('#t').textContent=S.cfg.title;$('#st').textContent=S.cfg.sub;
   const qi=$('#q');qi.value=V.q;qi.oninput=()=>{V.q=qi.value;const p=qi.selectionStart;list();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   app.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{V.cat=b.dataset.c;list()});
   app.querySelectorAll('.rc').forEach(b=>b.onclick=()=>go('detail',b.dataset.id));
-  $('#add').onclick=()=>go('edit',null);if($('#first'))$('#first').onclick=()=>go('edit',null);$('#bx').onclick=backup;$('#bi').onchange=e=>restore(e.target.files[0]);tabs();
+  $('#add').onclick=()=>go('edit',null);if($('#first'))$('#first').onclick=()=>go('edit',null);$('#bx').onclick=backup;$('#tu').onclick=()=>tutorial();$('#bi').onchange=e=>restore(e.target.files[0]);tabs();
 }
 
 function num(s){s=s.replace(',','.');const u={'½':.5,'¼':.25,'¾':.75};if(u[s])return u[s];if(/^\d+\/\d+$/.test(s)){const[a,b]=s.split('/');return a/b}return parseFloat(s)}
@@ -512,7 +540,33 @@ function settings(){
   d.querySelector('#imf').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp)};
   d.querySelector('#ip').onclick=()=>{const p=dlg(`<h3>Lim inn kopi</h3><textarea id="tx"></textarea><div class="acts" style="margin-top:12px"><button class="btn p" id="go">Hent inn</button><button class="lnk" id="no">Avbryt</button></div>`);p.querySelector('#go').onclick=()=>{const v=p.querySelector('#tx').value;p.remove();imp(v)};p.querySelector('#no').onclick=()=>p.remove()};
 }
-function greet(force){if(!force&&S.cfg.greeted)return;const L=S.cfg.greet.split('\n');const d=dlg(`<h3></h3><p></p><button class="btn p" id="ok">Åpne kokeboka</button>`,'greet');d.querySelector('h3').textContent=L[0];d.querySelector('p').textContent=L.slice(1).join('\n').trim();d.querySelector('#ok').onclick=()=>{d.remove();S.cfg.greeted=true;save()}}
+const GIFT=`<svg viewBox="0 0 200 200" class="gsvg" aria-hidden="true"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d63a2f"/><stop offset="1" stop-color="#8e1712"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4473b"/><stop offset="1" stop-color="#a51d16"/></linearGradient><linearGradient id="go" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset="1" stop-color="#c8963e"/></linearGradient></defs>
+<ellipse cx="100" cy="186" rx="70" ry="8" fill="#000" opacity=".45"/>
+<g class="gbox"><rect x="36" y="88" width="128" height="94" rx="6" fill="url(#gr)"/><rect x="90" y="88" width="20" height="94" fill="url(#go)"/><rect x="36" y="88" width="128" height="8" fill="#000" opacity=".18"/></g>
+<g class="glid"><rect x="28" y="68" width="144" height="26" rx="6" fill="url(#gl)"/><rect x="90" y="68" width="20" height="26" fill="url(#go)"/>
+<path d="M100 68 C 78 38, 46 44, 58 62 C 64 71, 86 70, 100 68 Z" fill="url(#go)"/><path d="M100 68 C 122 38, 154 44, 142 62 C 136 71, 114 70, 100 68 Z" fill="url(#go)"/>
+<path d="M100 68 C 88 50, 66 50, 68 60" fill="none" stroke="#9c6f26" stroke-width="2" opacity=".6"/><path d="M100 68 C 112 50, 134 50, 132 60" fill="none" stroke="#9c6f26" stroke-width="2" opacity=".6"/>
+<path d="M96 70 L84 96 L92 94 L96 102 L100 72 Z" fill="#c8963e"/><path d="M104 70 L116 96 L108 94 L104 102 L100 72 Z" fill="#b5852f"/><ellipse cx="100" cy="68" rx="10" ry="8" fill="url(#go)"/></g></svg>`;
+const GREET=['God jul!','Denne kokeboka er laget for deg.\n\nHer kan du samle dine egne oppskrifter, skrive ned idéene dine og hente inspirasjon fra noen av de beste kjøkkenene i Norden.\n\nFyll den med retter du er stolt av, og bli bedre for hver tallerken.','Klem fra Elias'];
+const TUT=[
+ ['<path d="M6 4h10a3 3 0 0 1 3 3v13H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11"/><path d="M10 8h5M10 11h5"/>','Kokeboka','Her samler du dine egne oppskrifter. Trykk «Ny oppskrift» nede til høyre for å legge inn en rett med ingredienser, steg, bilder og video. Søk og velg kategori øverst.'],
+ ['<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>','Inspirasjon','Over 70 oppskrifter og teknikker, mange inspirert av Maaemo, RE-NAA og Hermetikken. Trykk på en rett for å se den, og lagre den i kokeboka hvis du vil gjøre den til din egen.'],
+ ['<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>','Idéer','Skriv ned retter du vil prøve og smaker du vil kombinere. Legg til bilder, video eller lenker. Når du er klar, gjør du idéen om til en oppskrift.'],
+ ['<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>','Når du lager mat','Velg antall porsjoner, så regnes ingrediensene om. Kryss av ingredienser og steg underveis. Trykk på en tid, som ⏱ 10 minutter, for å starte en tidtaker. Skjermen holder seg på.'],
+ ['<path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>','Handleliste','Trykk «Legg i handlelisten» i en oppskrift. Listen finner du bak handleposen øverst, og du kan krysse av mens du handler.'],
+ ['<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>','Ta vare på kokeboka','Alt lagres på telefonen din. Trykk «Ta sikkerhetskopi» nederst i Kokeboka av og til, så mister du aldri noe.']];
+function greet(force){if(!force&&S.cfg.greeted)return;if(document.getElementById('gift'))return;
+  const g=document.createElement('div');g.id='gift';g.innerHTML=`<div class="gst gst1"><button class="gbtn" aria-label="Åpne gaven">${GIFT}<span class="spark"></span></button><p class="ghint">Trykk på gaven</p></div>`;document.body.append(g);
+  const done=()=>{S.cfg.greeted=true;save();g.classList.add('out');setTimeout(()=>g.remove(),400)};
+  g.querySelector('.gbtn').onclick=()=>{haptic();g.classList.add('open');try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}
+    const sp=g.querySelector('.spark');for(let i=0;i<26;i++){const d=document.createElement('i');const a=Math.random()*Math.PI*2,r=90+Math.random()*120;d.style.setProperty('--x',Math.cos(a)*r+'px');d.style.setProperty('--y',(Math.sin(a)*r-60)+'px');d.style.background=['#f6dc9a','#e4473b','#fff','#c8963e'][i%4];d.style.animationDelay=Math.random()*.15+'s';sp.append(d)}
+    setTimeout(()=>{g.innerHTML=`<div class="gst gst2"><h2>${GREET[0]}</h2><p></p><p class="sig">${GREET[2]}</p><button class="btn p" id="gv">Videre</button></div>`;g.querySelector('p').textContent=GREET[1];g.querySelector('#gv').onclick=()=>tutorial(g,done)},950)}}
+function tutorial(g,done){let own=false;if(!g){g=document.createElement('div');g.id='gift';document.body.append(g);own=true;done=()=>{g.classList.add('out');setTimeout(()=>g.remove(),400)}}
+  g.innerHTML=`<div class="gst gst3"><button class="lnk tskip" id="tk">Hopp over</button><div class="tsl" id="ts">${TUT.map(([ic,h,t])=>`<section><div class="tic"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></div><h2>${h}</h2><p>${t}</p></section>`).join('')}</div><div class="tdots">${TUT.map((_,i)=>`<i data-i="${i}"></i>`).join('')}</div><button class="btn p" id="tn">Neste</button></div>`;
+  const ts=g.querySelector('#ts'),dots=[...g.querySelectorAll('.tdots i')],nb=g.querySelector('#tn');const cur=()=>Math.round(ts.scrollLeft/ts.clientWidth);
+  const upd=()=>{const c=cur();dots.forEach((d,i)=>d.classList.toggle('on',i===c));nb.textContent=c===TUT.length-1?'Kom i gang':'Neste'};ts.onscroll=upd;upd();
+  dots.forEach(d=>d.onclick=()=>ts.scrollTo({left:+d.dataset.i*ts.clientWidth,behavior:'smooth'}));
+  nb.onclick=()=>{haptic();const c=cur();if(c>=TUT.length-1)done();else ts.scrollTo({left:(c+1)*ts.clientWidth,behavior:'smooth'})};g.querySelector('#tk').onclick=done}
 
 function shop(){const L=S.shop;
   app.innerHTML=`<div class="wrap">${mark()}<header class="ihd"><h1>Handleliste</h1><p class="hint">Trykk «Legg i handlelisten» i en oppskrift, eller skriv inn varer selv.</p></header>
