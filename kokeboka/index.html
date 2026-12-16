@@ -570,7 +570,15 @@ function cook(r){const st=[];let h='';r.steps.forEach(s=>isH(s)?h=hd(s):st.push(
     d.querySelector('small').textContent=st[i][0];d.querySelector('.t p').textContent=st[i][1];d.querySelector('#cx').onclick=close;d.querySelector('#cp').onclick=()=>mv(-1);d.querySelector('#cn').onclick=()=>mv(1)};
   document.addEventListener('keydown',key);draw()}
 
-function dlg(html,cls){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div role="dialog" aria-modal="true" class="${cls||''}">${html}</div>`;const rm=d.remove.bind(d);d.remove=()=>{if(RM())return rm();d.classList.add('out');setTimeout(rm,200)};d.onclick=e=>{if(e.target===d)d.remove()};document.body.append(d);return d}
+function dlg(html,cls){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div role="dialog" aria-modal="true" class="${cls||''}">${html}</div>`;const rm=d.remove.bind(d);d.remove=()=>{if(RM())return rm();d.classList.add('out');setTimeout(rm,200)};d.onclick=e=>{if(e.target===d)d.remove()};document.body.append(d);swipeClose(d,rm);return d}
+function swipeClose(d,rm){const sh=d.firstElementChild;let y0=0,x0=0,dy=0,t0=0,on=false,dec=false;
+  const sheet=()=>matchMedia('(max-width:700px)').matches;
+  sh.addEventListener('touchstart',e=>{if(!sheet()||e.touches.length>1)return;const t=e.target;const top=e.touches[0].clientY-sh.getBoundingClientRect().top<56;if(!top&&(sh.scrollTop>0||t.closest('textarea,input,select,iframe,video')))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=performance.now();dy=0;on=true;dec=false},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!on)return;const y=e.touches[0].clientY-y0,x=e.touches[0].clientX-x0;if(!dec){if(Math.abs(y)<6&&Math.abs(x)<6)return;if(y<=0||Math.abs(x)>Math.abs(y)){on=false;return}dec=true;sh.style.animation='none';sh.style.transition='none';if(document.activeElement&&sh.contains(document.activeElement))document.activeElement.blur()}
+    e.preventDefault();dy=Math.max(0,y);sh.style.transform=`translateY(${dy}px)`;d.style.background=`rgba(0,0,0,${.45*Math.max(0,1-dy/(sh.offsetHeight||400))})`},{passive:false});
+  const end=()=>{if(!on)return;on=false;if(!dec)return;const v=dy/Math.max(1,performance.now()-t0);sh.style.transition='transform .28s cubic-bezier(.2,.8,.2,1)';d.style.transition='background .28s';
+    if(dy>Math.min(140,sh.offsetHeight*.3)||v>.6){sh.style.transform='translateY(110%)';d.style.background='rgba(0,0,0,0)';setTimeout(rm,260)}else{sh.style.transform='';d.style.background=''}};
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end)}
 function ask(t,b,ok,fn){const d=dlg(`<h3></h3><p></p><div class="acts"><button class="btn p" id="ok"></button><button class="lnk" id="no">Avbryt</button></div>`);d.querySelector('h3').textContent=t;d.querySelector('p').textContent=b;d.querySelector('#ok').textContent=ok;d.querySelector('#ok').onclick=()=>{d.remove();fn()};d.querySelector('#no').onclick=()=>d.remove()}
 
 function settings(){
