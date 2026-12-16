@@ -76,6 +76,8 @@ button{cursor:pointer}
 .rdel{margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
 .bkr{margin:0 0 18px;padding:16px 18px;border-radius:20px;background:var(--gl,rgba(255,255,255,.06));border:1px solid rgba(217,128,111,.4);display:grid;gap:12px}.bkr b{display:block;font-size:16px;margin-bottom:4px}.bkr span{color:var(--mut);font-size:14px;line-height:1.45}.bkr .acts{margin:0;align-items:center}
 #app.swb{transition:none}
+.icats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.ic{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid var(--glb,rgba(255,255,255,.14));background:transparent;color:var(--mut);cursor:pointer}.ic[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.icl{color:var(--acc);font-weight:600}
+.iv .icats{margin:12px 0 6px}
 .sug{display:inline-block;margin:0 0 12px;padding:5px 12px;border-radius:99px;border:1px solid var(--glb,rgba(255,255,255,.14));background:rgba(255,255,255,.06);font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.feat .sug+.kick{display:block}
 .dt h2{font-size:clamp(42px,6vw,72px);margin:10px 0 16px}
 .desc{font-family:var(--serif);font-size:23px;line-height:1.4;margin:0 0 24px;font-style:italic}
@@ -509,7 +511,7 @@ function detail(){
   <div class="extra">${r.plate?'<div><h3>Anretning</h3><p id="pl"></p></div>':''}${r.tip?'<div><h3>Kokkens notat</h3><p id="tp"></p></div>':''}</div>${r.media&&r.media.length?`<div class="rvid"><h3>${r.media.some(m=>m.t==='i')?'Bilder og video':'Video'}</h3><div class="media" id="rv"></div></div>`:''}${B?'':'<div class="rdel"><button class="lnk" id="dl" style="color:var(--acc)">Slett oppskriften</button></div>'}${VID[r.title]?`<div class="rvt"><h3>Se teknikken på video</h3><ul>${VID[r.title].map(([l,q])=>`<li><a data-yt href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener"><span class="yp">▶</span><span class="yl">${esc(l)}</span><span class="ys">YouTube</span></a></li>`).join('')}</ul></div>`:''}</div></section></div>`;
   if(r.media&&r.media.length)showMedia($('#rv'),r.media,null,true);$('#rt').textContent=r.title;if(r.desc)$('#ds').textContent=r.desc;if(r.plate)$('#pl').textContent=r.plate;if(r.tip)$('#tp').textContent=r.tip;
   $('#bk').onclick=()=>go(B?'insp':'list');tabs();
-  if(B){$('#sk').onclick=()=>{const c=JSON.parse(JSON.stringify(r));delete c.bank;c.cat=CATS.includes(c.cat)?c.cat:'Teknikker';c.id='r'+Date.now().toString(36);c.fav=false;c.img='';c.created=Date.now();S.recipes.push(c);save();go('detail',c.id);toast('Lagret i kokeboka. Nå kan du endre den som du vil.')};$('#si').onclick=()=>addIdea(r.title,r.desc)}
+  if(B){$('#sk').onclick=()=>{const c=JSON.parse(JSON.stringify(r));delete c.bank;c.cat=CATS.includes(c.cat)?c.cat:'Teknikker';c.id='r'+Date.now().toString(36);c.fav=false;c.img='';c.created=Date.now();S.recipes.push(c);save();go('detail',c.id);toast('Lagret i kokeboka. Nå kan du endre den som du vil.')};$('#si').onclick=()=>addIdea(r.title,r.desc,r.cat)}
   else{$('#ed').onclick=()=>go('edit',r.id);$('#dl').onclick=()=>ask('Er du sikker på at du vil slette oppskriften?','«'+r.title+'» blir borte for godt, og kan ikke hentes tilbake.','Ja, slett',()=>{(r.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.recipes=S.recipes.filter(x=>x.id!==r.id);save();go('list');toast('Oppskriften er slettet')});$('#fv').onclick=e=>{r.fav=!r.fav;save();haptic();const h=e.currentTarget;h.setAttribute('aria-pressed',r.fav);h.setAttribute('aria-label',r.fav?'Fjern fra favoritter':'Legg til favoritt');h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');toast(r.fav?'Lagt til i favoritter':'Fjernet fra favoritter')}}
   if(base){$('#m').onclick=()=>{if(sv>1){V.serv=sv-1;detail()}};$('#p').onclick=()=>{V.serv=sv+1;detail()}}
   app.querySelectorAll('.steps li[data-n]').forEach(li=>li.onclick=e=>{const t=e.target.closest('.tm');if(t){startTimer(+t.dataset.s,r.title+': '+t.textContent);return}const k=+li.dataset.n;li.classList.toggle('done');V.sd=li.classList.contains('done')?[...V.sd,k]:V.sd.filter(x=>x!==k);haptic()});
@@ -536,7 +538,7 @@ function recipeText(r,k,sv){const L=[r.title];if(r.desc)L.push(r.desc);L.push(''
 async function shareText(title,text){try{if(navigator.share){await navigator.share({title,text});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(text);toast('Kopiert. Lim inn i en melding.')}catch(e){toast('Kunne ikke dele')}}
 
 function edit(){
-  const r=S.recipes.find(x=>x.id===V.id)||{title:V.draft?.title||'',desc:V.draft?.desc||'',cat:'Hovedretter',time:'',serv:4,ing:[],steps:[],plate:'',tip:'',img:''};
+  const r=S.recipes.find(x=>x.id===V.id)||{title:V.draft?.title||'',desc:V.draft?.desc||'',cat:(V.draft&&CATS.includes(V.draft.cat))?V.draft.cat:'Hovedretter',time:'',serv:4,ing:[],steps:[],plate:'',tip:'',img:''};
   let img=r.img||'';let media=(r.media||[]).slice();const dm=V.draft?.media||[];V.draft=null;
   app.innerHTML=`<div class="wrap"><div class="ft"><h1>${V.id?'Rediger oppskrift':'Ny oppskrift'}</h1><button class="lnk" id="bk">Avbryt</button></div>
   <form class="form" id="f">
@@ -641,7 +643,7 @@ const COACH=[
  ['detail:b','.steps li[data-n]','Kryss av','Trykk på et steg når det er gjort, så holder du oversikten. Skjermen holder seg på mens oppskriften er åpen.'],
  ['detail:b','#tb','Handleliste','Legger alle ingrediensene i handlelisten din.'],
  ['detail:b','.shopbtn','Handlelisten','Her finner du handlelisten. Kryss av mens du handler.'],
- ['ideas','.compose','Idéer','Skriv ned retter du vil prøve. Legg til bilder, video eller lenker, og gjør idéen om til en oppskrift når du er klar.'],
+ ['ideas','.compose','Idéer','Skriv ned retter du vil prøve, og velg en kategori. Legg til bilder, video eller lenker, og gjør idéen om til en oppskrift når du er klar.'],
  ['list','.bk2','Ta vare på kokeboka','Alt lagres på telefonen. Ta sikkerhetskopi av og til, så mister du aldri noe.']];
 function greet(force){if(!force&&S.cfg.greeted)return;if(document.getElementById('gift'))return;
   const g=document.createElement('div');g.id='gift';g.innerHTML=`<div class="gst gst1"><button class="gbtn" aria-label="Åpne gaven">${GIFT}<span class="spark"></span></button><p class="ghint">Trykk på gaven</p></div><div class="gcard" role="dialog" aria-modal="true"><h2>${GREET[0]}</h2><p></p><p class="sig">${GREET[2]}</p><button class="btn p" id="gv">Videre</button></div>`;document.body.append(g);
@@ -703,41 +705,41 @@ function shop(){const L=S.shop;
 let pend=[];
 function idea(){const x=S.ideas.find(i=>i.id===V.id);if(!x)return go('ideas');const [t,...rest]=x.text.split('\n');
   app.innerHTML=`<div class="wrap iv">${mark()}<button class="lnk back" id="bk">← Idéer</button>
-  <textarea class="ivt" id="it" rows="1" placeholder="Ny idé" aria-label="Overskrift"></textarea><small>${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}${x.done?' · laget':''}</small>
+  <textarea class="ivt" id="it" rows="1" placeholder="Ny idé" aria-label="Overskrift"></textarea><small>${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</small><div class="icats" id="ic">${CATS.map(c=>`<button type="button" class="ic" data-c="${c}" aria-pressed="${x.cat===c}">${c}</button>`).join('')}</div>
   <textarea class="ivd" id="id" rows="2" placeholder="Beskrivelse" aria-label="Beskrivelse"></textarea>
   <div class="media" id="im"></div>
-  <div class="acts"><button class="btn" id="am">+ Bilde eller video</button><button class="btn" id="dn">${x.done?'Ikke laget ennå':'Marker som laget'}</button><button class="btn" id="rc">Lag oppskrift av den</button></div>
+  <div class="acts"><button class="btn" id="am">+ Bilde eller video</button><button class="btn" id="rc">Lag oppskrift av den</button></div>
   <button class="lnk" id="dl" style="margin-top:14px;color:var(--acc)">Slett idéen</button><div style="height:100px"></div></div>`;
   const it=$('#it'),de=$('#id');it.value=t;de.value=rest.join('\n');const g=a=>{a.style.height='auto';a.style.height=a.scrollHeight+'px'};
   const sv=()=>{x.text=(it.value.replace(/\n/g,' ').trim()||'Uten overskrift')+(de.value.trim()?'\n'+de.value.trim():'');save()};
   [it,de].forEach(a=>{a.oninput=()=>{g(a);sv()};requestAnimationFrame(()=>g(a))});it.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();de.focus()}};
   const sm=()=>showMedia($('#im'),x.media||[],m=>ask('Fjerne '+(m.t==='i'?'bildet':m.t==='v'?'videoen':'lenken')+'?','','Fjern',()=>{if(m.t!=='l')mdel(m.k);x.media=x.media.filter(z=>z!==m);save();sm()}),true);sm();
   $('#am').onclick=()=>pickMedia(m=>{x.media=(x.media||[]).concat(m);save();sm()});
-  $('#dn').onclick=()=>{x.done=!x.done;save();idea()};
-  $('#rc').onclick=()=>{V.draft={title:it.value.trim().slice(0,80),desc:de.value.trim().replace(/\s*\n\s*/g,' '),media:x.media||[]};go('edit',null)};
+  app.querySelectorAll('#ic .ic').forEach(b=>b.onclick=()=>{x.cat=x.cat===b.dataset.c?'':b.dataset.c;save();haptic();app.querySelectorAll('#ic .ic').forEach(y=>y.setAttribute('aria-pressed',y.dataset.c===x.cat))});
+  $('#rc').onclick=()=>{V.draft={title:it.value.trim().slice(0,80),desc:de.value.trim().replace(/\s*\n\s*/g,' '),media:x.media||[],cat:x.cat};go('edit',null)};
   $('#dl').onclick=()=>ask('Slette idéen?',x.text.split('\n')[0],'Slett',()=>{(x.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.ideas=S.ideas.filter(i=>i!==x);save();go('ideas');toast('Idéen er slettet')});
   $('#bk').onclick=()=>go('ideas');tabs()}
 function ideas(){
-  const all=S.ideas,f=V.if||'Alle';const L=all.filter(x=>f==='Alle'||(f==='Laget'?x.done:!x.done));
+  const all=S.ideas;let f=V.if||'Alle';if(f!=='Alle'&&!CATS.includes(f))f='Alle';const L=all.filter(x=>f==='Alle'||x.cat===f);V.ncat=V.ncat||'';
   app.innerHTML=`<div class="wrap">${mark()}<header class="ihd"><h1>Idéer</h1><p class="hint">Retter du vil prøve, smakskombinasjoner, og ting du har spist ute og vil gjenskape.</p></header>
-  <form class="compose" id="nf"><input id="nt" class="ctitle" placeholder="Ny idé" aria-label="Ny idé" autocomplete="off"><textarea id="nd" placeholder="Beskrivelse" rows="3"></textarea><div class="media" id="nm"></div><div class="acts"><button type="button" class="lnk" id="nmb">+ Bilde eller video</button><button class="btn p">Legg til</button></div></form>
+  <form class="compose" id="nf"><input id="nt" class="ctitle" placeholder="Ny idé" aria-label="Ny idé" autocomplete="off"><textarea id="nd" placeholder="Beskrivelse" rows="3"></textarea><div class="icats" id="nc">${CATS.map(c=>`<button type="button" class="ic" data-c="${c}" aria-pressed="${V.ncat===c}">${c}</button>`).join('')}</div><div class="media" id="nm"></div><div class="acts"><button type="button" class="lnk" id="nmb">+ Bilde eller video</button><button class="btn p">Legg til</button></div></form>
   ${all.length?`<div class="lhd"><h3>Mine idéer <span>${all.length}</span></h3></div><div class="stick"><div class="tools"><input id="sq" class="search" type="search" placeholder="Søk i idéene" aria-label="Søk i idéene"></div>
-  <div class="cats">${['Alle','Vil lage','Laget'].map(c=>`<button class="cat" data-f="${c}" aria-pressed="${f===c}">${c}</button>`).join('')}</div></div>`:''}
-  <ul class="ids">${L.map(x=>`<li class="${x.done?'done':''}" data-id="${esc(x.id)}"><p>${esc(x.text.split('\n')[0])}</p>${x.text.includes('\n')?`<div class="idd">${esc(x.text.split('\n').slice(1).join('\n'))}</div>`:''}${x.media&&x.media.length?'<div class="media"></div>':''}<small>${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}${x.done?' · laget':''}</small><div class="acts"><button class="lnk" data-a="done">${x.done?'Ikke laget ennå':'Marker som laget'}</button><button class="lnk" data-a="med">+ Bilde eller video</button><button class="lnk" data-a="rec">Lag oppskrift av den</button><button class="lnk" data-a="del">Slett</button></div></li>`).join('')}</ul>
+  <div class="cats">${['Alle',...CATS].map(c=>`<button class="cat" data-f="${c}" aria-pressed="${f===c}">${c}</button>`).join('')}</div></div>`:''}
+  <ul class="ids">${L.map(x=>`<li data-id="${esc(x.id)}"><p>${esc(x.text.split('\n')[0])}</p>${x.text.includes('\n')?`<div class="idd">${esc(x.text.split('\n').slice(1).join('\n'))}</div>`:''}${x.media&&x.media.length?'<div class="media"></div>':''}<small>${x.cat?`<b class="icl">${esc(x.cat)}</b> · `:''}${new Date(x.created).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'})}</small><div class="acts"><button class="lnk" data-a="med">+ Bilde eller video</button><button class="lnk" data-a="rec">Lag oppskrift av den</button><button class="lnk" data-a="del">Slett</button></div></li>`).join('')}</ul>
   ${all.length?(L.length?'':'<p class="empty">Ingen idéer her.</p>'):'<p class="empty">Ingen idéer ennå. Skriv en over, eller hent noen fra Inspirasjon.</p>'}<p class="empty" id="nh" hidden>Ingen treff.</p><div style="height:100px"></div></div><button class="add" id="add">Ny oppskrift</button>`;
   if(all.length){filt('.ids li',li=>li.textContent);app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{V.if=b.dataset.f;ideas()})}else $('#add').onclick=()=>go('edit',null);
-  $('#nf').onsubmit=e=>{e.preventDefault();const t=$('#nt').value.trim().replace(/\n/g,' '),ds=$('#nd').value.trim();if(!t&&!ds&&!pend.length)return;S.ideas.unshift({id:'i'+Date.now().toString(36),text:(t||'Uten overskrift')+(ds?'\n'+ds:''),media:pend,done:false,created:Date.now()});pend=[];save();ideas()};
+  $('#nf').onsubmit=e=>{e.preventDefault();const t=$('#nt').value.trim().replace(/\n/g,' '),ds=$('#nd').value.trim();if(!t&&!ds&&!pend.length)return;S.ideas.unshift({id:'i'+Date.now().toString(36),text:(t||'Uten overskrift')+(ds?'\n'+ds:''),media:pend,cat:V.ncat||'',created:Date.now()});pend=[];V.ncat='';save();ideas()};
+  app.querySelectorAll('#nc .ic').forEach(b=>b.onclick=()=>{V.ncat=V.ncat===b.dataset.c?'':b.dataset.c;app.querySelectorAll('#nc .ic').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===V.ncat));haptic()});
   const sp=()=>showMedia($('#nm'),pend,m=>{if(m.t!=='l')mdel(m.k);pend=pend.filter(z=>z!==m);sp()});sp();$('#nmb').onclick=()=>pickMedia(m=>{pend=pend.concat(m);sp()});
   app.querySelectorAll('.ids li').forEach(li=>{const x=S.ideas.find(i=>i.id===li.dataset.id);const me=li.querySelector('.media');if(me)showMedia(me,x.media,null);li.onclick=e=>{if(e.target.closest('button,a,video,.mi'))return;go('idea',x.id)};li.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
-    if(a==='done'){x.done=!x.done;save();ideas()}
     if(a==='del')ask('Slette idéen?',x.text.split('\n')[0],'Slett',()=>{(x.media||[]).forEach(m=>{if(m.t!=='l')mdel(m.k)});S.ideas=S.ideas.filter(i=>i!==x);save();ideas()});
     if(a==='med')pickMedia(m=>{x.media=(x.media||[]).concat(m);save();ideas()});
-    if(a==='rec'){const [t,...rest]=x.text.split('\n');V.draft={title:t.slice(0,80),desc:rest.join(' ').trim(),media:x.media||[]};go('edit',null)}})});
+    if(a==='rec'){const [t,...rest]=x.text.split('\n');V.draft={title:t.slice(0,80),desc:rest.join(' ').trim(),media:x.media||[],cat:x.cat};go('edit',null)}})});
   tabs();
 }
 let sq='';
 function filt(sel,txt){const i=$('#sq');i.value=sq;const run=()=>{const q=sq.toLowerCase();let n=0;app.querySelectorAll(sel).forEach(li=>{const ok=!q||txt(li).toLowerCase().includes(q);li.hidden=!ok;n+=ok});$('#nh').hidden=!q||n>0};i.oninput=()=>{sq=i.value;run()};run();$('#add').onclick=()=>go('edit',null)}
-function addIdea(t,d){if(S.ideas.some(i=>i.text.split('\n')[0]===t))return toast('Den ligger allerede blant idéene dine');S.ideas.unshift({id:'i'+Date.now().toString(36),text:t+(d?'\n'+d:''),done:false,created:Date.now()});save();toast('Lagret blant idéene dine')}
+function addIdea(t,d,cat){if(S.ideas.some(i=>i.text.split('\n')[0]===t))return toast('Den ligger allerede blant idéene dine');S.ideas.unshift({id:'i'+Date.now().toString(36),text:t+(d?'\n'+d:''),cat:CATS.includes(cat)?cat:'',created:Date.now()});save();toast('Lagret blant idéene dine')}
 let pick=null,icat='Alle';
 function insp(){
   const NT='Nordisk toppkjøkken';const pool=BANK.filter(b=>icat==='Alle'||(icat===NT?b.src:b.cat===icat));
@@ -750,9 +752,9 @@ function insp(){
   const show=()=>{$('#pc').textContent=(pick.cat==='Teknikker'?'Teknikk å mestre':'Hva med å lage')+(pick.src?' · inspirert av '+pick.src:'');$('#pt').textContent=pick.title;$('#pd').textContent=pick.desc;$('#fd').innerHTML=DR(pick.title)||PLATE};show();$('#op').onclick=()=>go('detail',pick.id);const fe=app.querySelector('.feat');fe.style.cursor='pointer';fe.onclick=e=>{if(e.target.closest('#nx,#sv,#op'))return;go('detail',pick.id)};
   
   $('#nx').onclick=()=>{const o=pool.filter(b=>b!==pick);pick=o[Math.floor(Math.random()*o.length)]||pick;show()};
-  $('#sv').onclick=()=>addIdea(pick.title,pick.desc);
+  $('#sv').onclick=()=>addIdea(pick.title,pick.desc,pick.cat);
   app.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{icat=b.dataset.c;insp()});
-  app.querySelectorAll('.bank .pl').forEach(b=>b.onclick=()=>{const x=BANK.find(r=>r.id===b.dataset.id);addIdea(x.title,x.desc)});
+  app.querySelectorAll('.bank .pl').forEach(b=>b.onclick=()=>{const x=BANK.find(r=>r.id===b.dataset.id);addIdea(x.title,x.desc,x.cat)});
   app.querySelectorAll('.bank li').forEach(li=>li.onclick=e=>{if(e.target.closest('.pl'))return;e.preventDefault();go('detail',li.querySelector('.op').dataset.id)});
   tabs();
 }
