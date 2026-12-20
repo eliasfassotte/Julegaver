@@ -38,7 +38,9 @@ a{color:var(--lt)}
 
 /* glass og respons */
 .card,.list,.items,.idx,.ringc,.dbf,form.add,nav.tabs{background:var(--card);box-shadow:var(--edge)}
-nav.tabs{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+nav.tabs,.toplogo{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+.toplogo{position:fixed;z-index:5;left:14px;top:calc(10px + env(safe-area-inset-top));height:var(--nh);padding:0 16px;border-radius:999px;display:flex;align-items:center;font:600 24px/1 "Cormorant Garamond",Georgia,serif;color:var(--ink);background:rgba(234,243,229,.78);box-shadow:var(--edge)}
+nav.tabs button{white-space:nowrap}
 .page{contain:paint}
 .press{position:relative;transition:transform .45s var(--spring),filter .2s;-webkit-tap-highlight-color:transparent}
 .press:active{transform:scale(.965);filter:brightness(1.15)}
@@ -50,7 +52,7 @@ nav.tabs{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
 .pages::-webkit-scrollbar{display:none}
 .page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior-y:contain;padding:calc(var(--nh) + 30px + env(safe-area-inset-top)) 0 calc(40px + env(safe-area-inset-bottom));scrollbar-width:none}
 .page::-webkit-scrollbar{display:none}
-nav.tabs{position:fixed;z-index:5;left:14px;right:14px;top:calc(10px + env(safe-area-inset-top));max-width:520px;margin:0 auto;height:var(--nh);border-radius:999px;display:flex;align-items:center;padding:6px;gap:2px;background:rgba(234,243,229,.78)}
+nav.tabs{position:fixed;z-index:5;left:calc(14px + var(--lw,86px) + 8px);right:14px;top:calc(10px + env(safe-area-inset-top));max-width:520px;margin:0 auto;height:var(--nh);border-radius:999px;display:flex;align-items:center;padding:6px;gap:2px;background:rgba(234,243,229,.78)}
 nav.tabs .pill{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:999px;background:var(--pri);box-shadow:0 4px 14px rgba(23,48,42,.25);}
 nav.tabs.ready .pill{transition:transform .55s var(--spring),width .55s var(--spring)}
 nav.tabs button{position:relative;z-index:1;flex:1 1 0;background:none;border:0;height:100%;padding:0 6px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink);transition:color .3s}
@@ -301,6 +303,7 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
 .counter small{display:block;text-align:center;font-size:12px;color:var(--mut);font-weight:700}
 .status{font-size:12px;font-weight:700;color:var(--lt)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:520px){.toplogo{font-size:18px;padding:0 10px;left:10px}nav.tabs{padding:4px;gap:0;right:10px;left:calc(10px + var(--lw,60px) + 6px)}nav.tabs .pill{top:4px;bottom:4px}nav.tabs button{font-size:11px;padding:0 3px;flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -309,7 +312,6 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
 <main class="pages" id="pages">
   <!-- FORSIDE -->
   <article class="page" data-pg="forside" aria-label="Forside"><div class="in">
-    <div class="logo">forME</div>
     <div class="fhead"><div><div class="date" id="dato"></div><h1 id="hilsen">Hei, mamma</h1></div></div>
     <div class="vcard">
       <div class="kick" id="vlab">Dagens vers</div>
@@ -427,6 +429,7 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
   </div></article>
 </main>
 
+<div class="toplogo" aria-label="forME">forME</div>
 <nav class="tabs" id="toc" aria-label="Sider"></nav>
 
 <dialog id="dlg"><div class="grab" aria-hidden="true"></div><div class="dl" id="dlgIn"></div></dialog>
@@ -779,7 +782,8 @@ $('#backup').onclick=()=>{$('#dlgIn').innerHTML=`<h2>Sikkerhetskopi</h2><p class
 
 $('#toc').innerHTML='<span class="pill" aria-hidden="true"></span>'+PAGES.map((p,i)=>`<button data-i="${i}">${p.t}</button>`).join('');
 const tocB=[...$('#toc').querySelectorAll('button')],pg=[...pages.children],pill=$('#toc .pill');
-const placePill=()=>{const b=tocB[cur];if(!b)return;pill.style.transition='';pill.style.width=b.offsetWidth+'px';pill.style.transform='translateX('+b.offsetLeft+'px)'};
+const setLw=()=>{const l=document.querySelector('.toplogo');if(l)document.documentElement.style.setProperty('--lw',l.offsetWidth+'px')};setLw();
+const placePill=()=>{setLw();const b=tocB[cur];if(!b)return;pill.style.transition='';pill.style.width=b.offsetWidth+'px';pill.style.transform='translateX('+b.offsetLeft+'px)'};
 addEventListener('resize',()=>placePill());document.fonts&&document.fonts.ready.then(()=>placePill());
 const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const go=i=>pages.scrollTo({left:i*pages.clientWidth,behavior:smooth()});
