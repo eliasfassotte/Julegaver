@@ -38,8 +38,10 @@ a{color:var(--lt)}
 
 /* glass og respons */
 .card,.list,.items,.idx,.ringc,.dbf,form.add,nav.tabs{background:var(--card);box-shadow:var(--edge)}
-nav.tabs,.toplogo{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
-.toplogo{position:fixed;z-index:5;left:14px;top:calc(10px + env(safe-area-inset-top));height:var(--nh);padding:0 16px;border-radius:999px;display:flex;align-items:center;font:600 24px/1 "Cormorant Garamond",Georgia,serif;color:var(--ink);background:rgba(234,243,229,.78);box-shadow:var(--edge)}
+nav.tabs{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+.topfade{position:fixed;z-index:4;left:0;right:0;top:0;height:calc(var(--nh) + 34px + env(safe-area-inset-top));pointer-events:none;background:linear-gradient(to bottom,var(--top,#90ba95) 62%,transparent);transition:--top .4s;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+body{--top:#90ba95}body[data-pg=kalender]{--top:#b2d0d5}body[data-pg=todo]{--top:#e3d99e}body[data-pg=fritid]{--top:#e4c8a4}body[data-pg=dagbok]{--top:#e1c8c7}
+.toplogo{position:fixed;z-index:5;left:14px;top:calc(10px + env(safe-area-inset-top));height:var(--nh);padding:0 2px;display:flex;align-items:center;font:600 26px/1 "Cormorant Garamond",Georgia,serif;color:var(--ink);background:none;pointer-events:none}
 nav.tabs button{white-space:nowrap}
 .page{contain:paint}
 .press{position:relative;transition:transform .45s var(--spring),filter .2s;-webkit-tap-highlight-color:transparent}
@@ -143,7 +145,16 @@ nav.tabs button[aria-current=page]{color:#fff}
 .day.out{opacity:.35}
 .day.today b{color:var(--lt);font-weight:700}
 .day.sel{box-shadow:inset 0 0 0 2px var(--lt)}
-.day .dot{position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--lt)}
+.day .dot{position:absolute;bottom:5px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--lt)}
+.ec{flex:none;width:10px;height:10px;border-radius:50%;margin-left:2px}
+.row .rp{font-size:11px;color:var(--mut);font-weight:700}
+.shd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shd .mid{text-align:center;flex:1}
+.catc button{display:inline-flex;align-items:center;gap:7px}
+.catc button i{width:10px;height:10px;border-radius:50%}
+.catc button[aria-pressed=true]{background:var(--ink)!important;color:#fff!important}
+.dsrow{display:flex;gap:10px;flex-wrap:wrap}.dsrow>*{flex:1 1 130px}
+.newcat{display:flex;gap:8px}.newcat input{flex:1}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:10px 4px 0}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--acc);opacity:.6;margin-right:6px}
 .legend i.d{background:var(--lt);opacity:1;width:6px;height:6px;border-radius:50%;vertical-align:2px}
@@ -303,7 +314,7 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
 .counter small{display:block;text-align:center;font-size:12px;color:var(--mut);font-weight:700}
 .status{font-size:12px;font-weight:700;color:var(--lt)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:520px){.toplogo{font-size:18px;padding:0 10px;left:10px}nav.tabs{padding:4px;gap:0;right:10px;left:calc(10px + var(--lw,60px) + 6px)}nav.tabs .pill{top:4px;bottom:4px}nav.tabs button{font-size:11px;padding:0 3px;flex:1 1 auto}}
+@media(max-width:520px){.toplogo{font-size:21px;padding:0;left:12px}nav.tabs{padding:4px;gap:0;right:10px;left:calc(10px + var(--lw,60px) + 6px)}nav.tabs .pill{top:4px;bottom:4px}nav.tabs button{font-size:11px;padding:0 3px;flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -362,7 +373,7 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
       <form class="add" id="nyHend">
         <input type="text" id="hTittel" placeholder="Legg til noe denne dagen" aria-label="Hva skjer" required>
         <input type="time" id="hTid" aria-label="Klokkeslett">
-        <label class="cb"><input type="checkbox" id="hAar"> Hvert år</label>
+        <select id="hRep" aria-label="Gjentas"><option value="">Gjentas ikke</option><option value="d">Hver dag</option><option value="w">Hver uke</option><option value="m">Hver måned</option><option value="y">Hvert år</option></select>
         <button class="btn">Legg til</button>
       </form>
     </section>
@@ -429,6 +440,7 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
   </div></article>
 </main>
 
+<div class="topfade" aria-hidden="true"></div>
 <div class="toplogo" aria-label="forME">forME</div>
 <nav class="tabs" id="toc" aria-label="Sider"></nav>
 
@@ -469,7 +481,7 @@ const tint=i=>{const p=PAGES[i];if(!p)return;document.body.dataset.pg=p.id;const
 
 /* ---- Lagring (samme nøkkel som før) ---- */
 const LS='mammas-dag-v1';
-const def={habits:[{id:'h1',name:'Les dagens vers'},{id:'h2',name:'Gå en tur'},{id:'h3',name:'Drikk seks glass vann'},{id:'h4',name:'Ring eller send en melding til noen du er glad i'},{id:'h5',name:'Tid for deg selv'}],done:{},events:[{id:'e1',date:'2026-12-24',time:'',title:'Julaften',yearly:true}],hobby:[],tasks:[],diary:{},verse:null};
+const def={habits:[{id:'h1',name:'Les dagens vers'},{id:'h2',name:'Gå en tur'},{id:'h3',name:'Drikk seks glass vann'},{id:'h4',name:'Ring eller send en melding til noen du er glad i'},{id:'h5',name:'Tid for deg selv'}],done:{},events:[{id:'e1',date:'2026-12-24',time:'',title:'Julaften',yearly:true}],ecats:[{id:'fam',n:'Familie',c:'#2f8a5c'},{id:'kirke',n:'Kirke',c:'#6b5ba8'},{id:'helse',n:'Helse',c:'#c0504d'},{id:'venner',n:'Venner',c:'#d08a1e'},{id:'fritid',n:'Fritid',c:'#2f74a8'}],hobby:[],tasks:[],diary:{},verse:null};
 let S;
 try{S=Object.assign(structuredClone(def),JSON.parse(localStorage.getItem(LS)||'null')||{})}catch(e){S=structuredClone(def)}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -570,8 +582,8 @@ const gAdd=async ev=>{const next=k=>{const d=parse(k);d.setDate(d.getDate()+1);r
   const body={summary:ev.title};
   if(ev.time){const [h,mi]=ev.time.split(':').map(Number),end=new Date(parse(ev.date).setHours(h+1,mi));body.start={dateTime:ev.date+'T'+ev.time+':00',timeZone:TZ};body.end={dateTime:key(end)+'T'+pad(end.getHours())+':'+pad(end.getMinutes())+':00',timeZone:TZ}}
   else{body.start={date:ev.date};body.end={date:next(ev.date)}}
-  if(ev.yearly)body.recurrence=['RRULE:FREQ=YEARLY'];
-  try{const it=await gApi('events',{method:'POST',body:JSON.stringify(body)});const e=gMap(it);gPut(e);if(ev.yearly)G.months.clear(),gLoad(view);return true}catch(e){G.msg='Fikk ikke kontakt med Google. Lagret bare i appen.';renderG();return false}};
+  const FQ={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[repOf(ev)];if(FQ)body.recurrence=['RRULE:FREQ='+FQ];
+  try{const it=await gApi('events',{method:'POST',body:JSON.stringify(body)});const e=gMap(it);gPut(e);if(repOf(ev))G.months.clear(),gLoad(view);return true}catch(e){G.msg='Fikk ikke kontakt med Google. Lagret bare i appen.';renderG();return false}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-gev]');if(!b||!gOk())return;const id=b.dataset.gev;
   try{await gApi('events/'+encodeURIComponent(id),{method:'DELETE'});Object.keys(G.ev).forEach(k=>G.ev[k]=G.ev[k].filter(x=>x.id!==id));renderCal()}catch(err){}});
 const gSignIn=()=>{if(!window.google||!google.accounts){G.msg='Google laster fortsatt. Prøv igjen om litt.';renderG();return}
@@ -582,7 +594,7 @@ const gOut=()=>{try{google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}G.tok=
 const ics=()=>{const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//forME//EN'],x=s=>String(s).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
   S.events.forEach(ev=>{const d=ev.date.replace(/-/g,'');L.push('BEGIN:VEVENT','UID:'+ev.id+'@forme','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','SUMMARY:'+x(ev.title));
     if(ev.time){const t=ev.time.replace(':','')+'00',[h,mi]=ev.time.split(':').map(Number);L.push('DTSTART:'+d+'T'+t,'DTEND:'+d+'T'+pad(Math.min(23,h+1))+pad(mi)+'00')}else{const n=parse(ev.date);n.setDate(n.getDate()+1);L.push('DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+key(n).replace(/-/g,''))}
-    if(ev.yearly)L.push('RRULE:FREQ=YEARLY');L.push('END:VEVENT')});L.push('END:VCALENDAR');
+    {const FQ={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[repOf(ev)];if(FQ)L.push('RRULE:FREQ='+FQ)}L.push('END:VEVENT')});L.push('END:VCALENDAR');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download='forME-kalender.ics';document.body.append(a);a.click();a.remove()};
 const GLOGO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3" fill="#fff"/><path d="M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2H3z" fill="#4285f4"/><text x="12" y="18.5" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="8.5" fill="#4285f4">31</text></svg>';
 const APPLE_HINT='<p>Bruker du Kalender-appen på iPhone? Legg til den samme Google-kontoen under Innstillinger › Apper › Kalender › Kalenderkontoer, så dukker alt opp der også.</p>';
@@ -595,11 +607,16 @@ const renderG=()=>{const el=$('#gcal');if(!el)return;let h='';
   const b1=$('#gIn'),b2=$('#gOut'),b3=$('#gIcs');if(b1)b1.onclick=gSignIn;if(b2)b2.onclick=gOut;if(b3)b3.onclick=ics};
 if(GOOGLE_CLIENT_ID){const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;document.head.append(sc)}
 
-const evOn=k=>S.events.filter(ev=>ev.date===k||(ev.yearly&&ev.date.slice(5)===k.slice(5)&&ev.date<=k)).concat(G.ev[k]||[]).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-const upcoming=n=>{const out=[];const d=new Date();for(let i=1;i<=366&&out.length<n;i++){d.setDate(d.getDate()+1);const k=key(d);evOn(k).forEach(ev=>out.push({ev,k}))}return out.slice(0,n)};
+const repOf=ev=>ev.rep||(ev.yearly?'y':'');
+const REP={'':'Gjentas ikke',d:'Hver dag',w:'Hver uke',m:'Hver måned',y:'Hvert år'};
+const occurs=(ev,k)=>{if(ev.date===k)return true;const r=repOf(ev);if(!r||ev.date>k)return false;const a=parse(ev.date),b=parse(k);
+  return r==='d'||(r==='w'&&a.getDay()===b.getDay())||(r==='m'&&a.getDate()===b.getDate())||(r==='y'&&ev.date.slice(5)===k.slice(5))};
+const catOf=ev=>S.ecats.find(c=>c.id===ev.cat);
+const evOn=k=>S.events.filter(ev=>occurs(ev,k)).concat(G.ev[k]||[]).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+const upcoming=n=>{const out=[],seen=new Set();const d=new Date();for(let i=1;i<=366&&out.length<n;i++){d.setDate(d.getDate()+1);const k=key(d);evOn(k).forEach(ev=>{if(seen.has(ev.id))return;seen.add(ev.id);out.push({ev,k})})}return out.slice(0,n)};
 const fmt=k=>{const d=parse(k);return d.getDate()+'. '+MND[d.getMonth()]};
 const rel=k=>{const n=Math.round((parse(k)-parse(today()))/864e5);return n===1?'i morgen':n<7?'om '+n+' dager':fmt(k)};
-const evRow=(ev,k)=>`<li class="row"><span class="t">${esc(ev.time||'')}</span><span class="x">${esc(ev.title)}</span>${k?`<span class="d">${rel(k)}</span>`:`${ev.g?'<span class="g">Google</span>':''}<button class="icon" ${ev.g?'data-gev':'data-ev'}="${esc(ev.id)}" aria-label="Slett ${esc(ev.title)}">${TRASH}</button>`}</li>`;
+const evRow=(ev,k)=>`<li class="row">${catOf(ev)?`<i class="ec" style="background:${catOf(ev).c}" title="${esc(catOf(ev).n)}"></i>`:''}<span class="t">${esc(ev.time||'')}</span><span class="x">${esc(ev.title)}${repOf(ev)&&!k?` <span class="rp">· ${REP[repOf(ev)].toLowerCase()}</span>`:''}</span>${k?`<span class="d">${rel(k)}</span>`:`${ev.g?'<span class="g">Google</span>':''}<button class="icon" ${ev.g?'data-gev':'data-ev'}="${esc(ev.id)}" aria-label="Slett ${esc(ev.title)}">${TRASH}</button>`}</li>`;
 const renderCal=()=>{
   $('#mnd').textContent=MND[view.getMonth()]+' '+view.getFullYear();
   const first=(view.getDay()+6)%7,t=S.habits.length;
@@ -607,31 +624,45 @@ const renderCal=()=>{
   for(let i=0;i<42;i++){const d=new Date(view.getFullYear(),view.getMonth(),1-first+i),k=key(d);
     if(i===35&&d.getMonth()!==view.getMonth())break;
     const f=t?doneOn(k).length/t:0;
-    html+=`<button class="day${d.getMonth()!==view.getMonth()?' out':''}${k===today()?' today':''}${k===sel?' sel':''}" data-d="${k}" aria-label="${d.getDate()}. ${MND[d.getMonth()]}"><span class="fill" style="opacity:${(f*.35).toFixed(2)}"></span><b>${d.getDate()}</b>${evOn(k).length?'<span class="dot"></span>':''}</button>`}
+    html+=`<button class="day${d.getMonth()!==view.getMonth()?' out':''}${k===today()?' today':''}${k===sel?' sel':''}" data-d="${k}" aria-label="${d.getDate()}. ${MND[d.getMonth()]}"><span class="fill" style="opacity:${(f*.35).toFixed(2)}"></span><b>${d.getDate()}</b>${(()=>{const e=evOn(k);if(!e.length)return '';const c=e.map(catOf).find(Boolean);return `<span class="dot"${c?` style="background:${c.c}"`:''}></span>`})()}</button>`}
   $('#grid').innerHTML=html;
   const sd=parse(sel);$('#dagTittel').textContent=sel===today()?'I dag':cap(DAG[sd.getDay()])+' '+fmt(sel);
   const l=evOn(sel);$('#dagListe').innerHTML=l.length?l.map(ev=>evRow(ev)).join(''):'<li><p class="empty">Ingenting planlagt denne dagen.</p></li>';
   const td=evOn(today());$('#iDag').innerHTML=td.length?td.map(ev=>evRow(ev)).join(''):'<li><p class="empty">Ingenting planlagt i dag.</p></li>';
   const up=upcoming(6);$('#kommende').innerHTML=up.length?up.map(o=>evRow(o.ev,o.k)).join(''):'<li><p class="empty">Ingenting i sikte.</p></li>'};
 $('#grid').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel=b.dataset.d;renderCal();daySheet()}};
-const IDEAS=[['Bursdag',1],['Middag',0],['Besøk',0],['Kirke',0],['Lege',0],['Tur',0],['Ring noen',0],['Strikkeklubb',0]];
-const addEv=async(t,time,yearly)=>{const ev={id:uid(),date:sel,time,title:t,yearly};if(!(gOk()&&await gAdd(ev))){S.events.push(ev);save()}renderCal();renderIdx()};
+const IDEAS=[['Bursdag','y','fam'],['Middag','','fam'],['Besøk','','venner'],['Gudstjeneste','w','kirke'],['Lege','','helse'],['Tur','','fritid'],['Ring noen','','venner'],['Strikkeklubb','m','fritid']];
+const PAL=['#2f8a5c','#6b5ba8','#c0504d','#d08a1e','#2f74a8','#a8486a','#5c7a2f','#8a5a3c'];
+const addEv=async(t,time,rep,cat)=>{const ev={id:uid(),date:sel,time,title:t,rep,cat};if(rep==='y')ev.yearly=true;if(!(gOk()&&await gAdd(ev))){S.events.push(ev);save()}renderCal();renderIdx()};
+let dsCat='';
 const daySheet=()=>{const sd=parse(sel),l=evOn(sel);
-  $('#dlgIn').innerHTML=`<div><div class="status">${sel===today()?'I dag':cap(DAG[sd.getDay()])}</div><h2 style="margin-top:4px">${sd.getDate()}. ${MND[sd.getMonth()]}</h2></div>
-  ${l.length?`<ul class="list">${l.map(ev=>evRow(ev)).join('')}</ul>`:''}
-  <div><div class="meta" style="margin:0 2px 8px">Forslag</div><div class="chips" style="margin:0 -20px;padding:0 20px">${IDEAS.map(([t,y])=>`<button type="button" data-idea="${t}" data-y="${y}">${t}</button>`).join('')}</div></div>
-  <form class="add" id="dsF" style="margin:0"><input type="text" id="dsT" placeholder="Hva skjer?" aria-label="Hva skjer" required><input type="time" id="dsTid" aria-label="Klokkeslett"><label class="cb"><input type="checkbox" id="dsA"> Hvert år</label><button class="btn">Legg til</button></form>
+  $('#dlgIn').innerHTML=`<div class="shd"><button class="icon" id="dsPrev" aria-label="Dagen før"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="mid"><div class="status">${sel===today()?'I dag':cap(DAG[sd.getDay()])}${sd.getFullYear()!==now.getFullYear()?' · '+sd.getFullYear():''}</div><h2 style="margin-top:4px">${sd.getDate()}. ${MND[sd.getMonth()]}</h2>${sel!==today()?'<button class="lnk" id="dsIdag" style="min-height:30px;font-size:13px">Gå til i dag</button>':''}</div><button class="icon" id="dsNext" aria-label="Dagen etter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  ${l.length?`<ul class="list">${l.map(ev=>evRow(ev)).join('')}</ul>`:'<p class="empty" style="text-align:center;padding:0">Ingenting planlagt ennå.</p>'}
+  <div><div class="meta" style="margin:0 2px 8px">Forslag</div><div class="chips" style="margin:0 -20px;padding:0 20px">${IDEAS.map(([t,r,c])=>`<button type="button" data-idea="${t}" data-r="${r}" data-c="${c}">${t}</button>`).join('')}</div></div>
+  <form id="dsF" style="display:grid;gap:12px">
+   <input type="text" id="dsT" placeholder="Hva skjer?" aria-label="Hva skjer" required>
+   <div class="dsrow"><input type="time" id="dsTid" aria-label="Klokkeslett"><select id="dsR" aria-label="Gjentas">${Object.entries(REP).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
+   <div><div class="meta" style="margin:0 2px 8px">Kategori</div><div class="chips catc" id="dsCats" style="margin:0 -20px;padding:0 20px"></div></div>
+   <button class="btn">Legg til</button></form>
   <div class="acts"><span></span><button class="ghost" id="lukk">Lukk</button></div>`;
+  const drawCats=()=>{$('#dsCats').innerHTML=S.ecats.map(c=>`<button type="button" data-cat="${c.id}" aria-pressed="${c.id===dsCat}"><i style="background:${c.c}"></i>${esc(c.n)}</button>`).join('')+'<button type="button" id="dsNyKat">+ Ny kategori</button>';
+    $('#dsCats').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{dsCat=dsCat===b.dataset.cat?'':b.dataset.cat;drawCats()});
+    $('#dsNyKat').onclick=()=>{const w=$('#dsCats').parentElement;const box=document.createElement('div');box.className='newcat';box.innerHTML='<input type="text" id="nkNavn" placeholder="Navn på kategori" aria-label="Navn på kategori"><button type="button" class="btn" id="nkOk">Lagre</button>';w.append(box);$('#dsNyKat').hidden=true;$('#nkNavn').focus();
+      $('#nkOk').onclick=()=>{const n=$('#nkNavn').value.trim();if(!n)return;const c={id:uid(),n,c:PAL[S.ecats.length%PAL.length]};S.ecats.push(c);save();dsCat=c.id;box.remove();drawCats()}}};
+  drawCats();
+  const shift=n=>{const d=parse(sel);d.setDate(d.getDate()+n);sel=key(d);if(d.getMonth()!==view.getMonth()||d.getFullYear()!==view.getFullYear()){view=new Date(d.getFullYear(),d.getMonth(),1);gLoad(view)}renderCal();daySheet()};
+  $('#dsPrev').onclick=()=>shift(-1);$('#dsNext').onclick=()=>shift(1);
+  if($('#dsIdag'))$('#dsIdag').onclick=()=>{const d=new Date();sel=today();view=new Date(d.getFullYear(),d.getMonth(),1);renderCal();daySheet()};
   $('#lukk').onclick=()=>dlg.close();
-  $('#dlgIn').querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{$('#dsT').value=b.dataset.idea+(b.dataset.y==='1'?' til ':'');$('#dsA').checked=b.dataset.y==='1';$('#dsT').focus();const v=$('#dsT');v.setSelectionRange(v.value.length,v.value.length)});
-  $('#dsF').onsubmit=async e=>{e.preventDefault();const t=$('#dsT').value.trim();if(!t)return;await addEv(t,$('#dsTid').value,$('#dsA').checked);daySheet()};
+  $('#dlgIn').querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const v=$('#dsT');v.value=b.dataset.idea+(b.dataset.idea==='Bursdag'?' til ':'');$('#dsR').value=b.dataset.r;dsCat=b.dataset.c;drawCats();v.focus();v.setSelectionRange(v.value.length,v.value.length)});
+  $('#dsF').onsubmit=async e=>{e.preventDefault();const t=$('#dsT').value.trim();if(!t)return;await addEv(t,$('#dsTid').value,$('#dsR').value,dsCat);dsCat='';daySheet()};
   if(!dlg.open){dlg.showModal();document.activeElement&&document.activeElement.blur()}};
 document.addEventListener('click',e=>{if(dlg.open&&e.target.closest('#dlgIn [data-ev],#dlgIn [data-gev]'))setTimeout(()=>dlg.open&&daySheet(),50)});
 $('#forrige').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal();gLoad(view)};
 $('#neste').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal();gLoad(view)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;S.events=S.events.filter(x=>x.id!==b.dataset.ev);save();renderCal();renderIdx()});
 $('#nyHend').onsubmit=async e=>{e.preventDefault();const t=$('#hTittel').value.trim();if(!t)return;
-  const time=$('#hTid').value,y=$('#hAar').checked;$('#hTittel').value='';$('#hTid').value='';$('#hAar').checked=false;await addEv(t,time,y)};
+  const time=$('#hTid').value,r=$('#hRep').value;$('#hTittel').value='';$('#hTid').value='';$('#hRep').value='';await addEv(t,time,r,'')};
 
 /* ---- Hobbysider ---- */
 const SUBS={mat:['Middag','Bakst','Dessert','Vil prøve'],strikk:['Plagg','Tilbehør','Gaver'],sy:['Klær','Hjem','Reparasjon'],plante:['Inne','Hage','Grønnsaker'],prosjekt:['Hjem','Gaver','Håndverk']};
