@@ -7,6 +7,16 @@
 <meta name="claude:search" content="En personlig livsstilsapp på norsk i mørke, varme farger med frostede glasskort, avrundede widgets og en pilleformet fanemeny øverst, som en iPhone-app. Forsiden viser dagens vers etter kirkeåret, dagens familiebilde, en fremdriftsring for vanene og dagens planer. Sider for kalender, to-do med vaner, gjøremål og graf, fritid med mat, strikking, sying, planter og andre prosjekter, og dagbok.">
 <meta name="theme-color" content="#2b2230">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="forME">
+<meta property="og:title" content="forME">
+<meta property="og:description" content="Dagen din, vanene dine og det du lager.">
+<meta property="og:image" content="https://eliasfassotte.github.io/Julegaver/forme/icon-512.png">
+<meta property="og:url" content="https://eliasfassotte.github.io/Julegaver/forme/">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -156,6 +166,7 @@ form.add.top .seg{grid-column:1/-1;justify-self:start}
 .bar.td i{opacity:1;box-shadow:0 0 0 1px var(--lt)}
 .bar.on i{opacity:1;background:var(--lt)}
 .gax{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:6px}
+.gax.wk7{gap:2px}.gax.wk7 span{flex:1 1 0;text-align:center}
 .gtip{min-height:20px;font-size:13px;color:var(--ink);margin-top:8px}
 .hr{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
 .hr li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;font-size:14px;font-weight:500}
@@ -247,6 +258,17 @@ textarea{width:100%;min-height:110px;resize:vertical}
 .dbrow b{font:400 19px var(--serif)}
 .dbrow small{color:var(--mut);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
+.foot{text-align:center;margin-top:34px}
+.foot .lnk{color:var(--mut);font-weight:500;font-size:13px}
+.tk{display:flex;align-items:center}
+.tk .chk{flex:1}
+.hedit{flex:1;background:none!important;padding:8px 0!important;min-height:44px!important;font-weight:500;border-radius:0!important}
+.hedit:focus{background:var(--tint)!important;padding:8px 10px!important;border-radius:10px!important}
+.ringc.pop svg{animation:pop .7s var(--spring)}
+@keyframes pop{40%{transform:scale(1.12)}}
+.ringc.all #ring{stroke:var(--lt)}
+dialog .grab{width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.3);margin:10px auto -14px}
+@media(min-width:700px){dialog .grab{display:none}}
 /* ark */
 dialog{border:0;padding:0;width:100%;max-width:620px;margin:auto auto 0;background:rgba(52,40,58,.86);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--edge);color:var(--ink);max-height:92dvh;border-radius:28px 28px 0 0}
 dialog::backdrop{background:rgba(10,5,12,.6)}
@@ -294,10 +316,15 @@ dialog::backdrop{background:rgba(10,5,12,.6)}
       <div class="sh"><h2>Skjer i dag</h2><button class="lnk" data-go="kalender">Kalender</button></div>
       <ul class="list" id="iDag"></ul>
     </section>
+    <section class="sec" id="huskS" hidden>
+      <div class="sh"><h2>Husk</h2><button class="lnk" data-go="todo">Alle gjøremål</button></div>
+      <ul class="list" id="husk"></ul>
+    </section>
     <section class="sec" id="paaS" hidden>
       <div class="sh"><h2>Holder på med</h2><button class="lnk" data-go="fritid">Fritid</button></div>
       <ul class="items" id="paa"></ul>
     </section>
+    <div class="foot"><button class="lnk" id="backup">Sikkerhetskopi</button></div>
   </div></article>
 
   <!-- KALENDER -->
@@ -346,12 +373,8 @@ dialog::backdrop{background:rgba(10,5,12,.6)}
       <ul class="list" id="vanerListe"></ul>
     </section>
     <section class="sec">
-      <div class="sh"><h2>Slik går det</h2><div class="seg mini" id="grR" role="group" aria-label="Periode"><button type="button" data-r="14" aria-pressed="true">14 dager</button><button type="button" data-r="30" aria-pressed="false">30 dager</button></div></div>
+      <div class="sh"><h2>Slik går det</h2><div class="seg mini" id="grR" role="group" aria-label="Periode"><button type="button" data-r="7" aria-pressed="true">7 dager</button><button type="button" data-r="30" aria-pressed="false">30 dager</button></div></div>
       <div id="graf" class="card graf"></div>
-    </section>
-    <section class="sec">
-      <div class="sh"><h2>Siste sju dager</h2></div>
-      <div id="uke" class="card wk"></div>
     </section>
   </div></article>
   <!-- FRITID med undersider -->
@@ -393,7 +416,7 @@ dialog::backdrop{background:rgba(10,5,12,.6)}
 
 <nav class="tabs" id="toc" aria-label="Sider"></nav>
 
-<dialog id="dlg"><div class="dl" id="dlgIn"></div></dialog>
+<dialog id="dlg"><div class="grab" aria-hidden="true"></div><div class="dl" id="dlgIn"></div></dialog>
 
 <script>
 {
@@ -493,22 +516,22 @@ const habItem=hb=>{const on=doneOn(today()).includes(hb.id),s=streak(hb.id);
   return `<li><button class="chk" data-h="${esc(hb.id)}" aria-pressed="${on}"><span class="bx">${CHECK}</span><span class="nm">${esc(hb.name)}</span>${s>1?`<span class="st">${s} dager på rad</span>`:''}</button></li>`};
 const renderHabits=()=>{
   const d=doneOn(today()).length,t=S.habits.length;
-  $('#framdrift').textContent=t?(t-d?(t-d)+' igjen':'Alt gjort!'):'Ingen vaner';$('#ring').setAttribute('stroke-dasharray',(t?251.3*d/t:0)+' 251.3');$('#ringTxt').textContent=t?d+'/'+t:'';
+  $('#framdrift').textContent=t?(t-d?(t-d)+' igjen':'Alt gjort i dag!'):'Ingen vaner';const rc=$('.ringc'),all=t&&d===t;if(all&&rc.dataset.all==='0'){rc.classList.remove('pop');void rc.offsetWidth;rc.classList.add('pop')}rc.dataset.all=all?'1':'0';rc.classList.toggle('all',!!all);$('#ring').setAttribute('stroke-dasharray',(t?251.3*d/t:0)+' 251.3');$('#ringTxt').textContent=t?d+'/'+t:'';
   const html=t?S.habits.map(habItem).join(''):'<li><p class="empty">Ingen vaner ennå.</p></li>';
   $('#vanerHjem').innerHTML=html;$('#vanerListe').innerHTML=html;
   const days=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return x});
-  $('#uke').innerHTML=t?`<table class="week"><thead><tr><th></th>${days.map(x=>`<th>${cap(DAG[x.getDay()].slice(0,2))}</th>`).join('')}</tr></thead><tbody>${S.habits.map(hb=>`<tr><td>${esc(hb.name)}</td>${days.map(x=>{const on=doneOn(key(x)).includes(hb.id);return `<td><span class="dt${on?' on':''}" aria-label="${on?'Gjort':'Ikke gjort'}"></span></td>`}).join('')}</tr>`).join('')}</tbody></table>`:'';
   renderGraph();renderCal();renderIdx()};
 document.addEventListener('click',e=>{const b=e.target.closest('.chk[data-h]');if(!b)return;
   const id=b.dataset.h,k=today(),a=S.done[k]||[];S.done[k]=a.includes(id)?a.filter(x=>x!==id):[...a,id];save();renderHabits()});
 $('#redVaner').onclick=()=>{
-  const draw=()=>{$('#dlgIn').innerHTML=`<h2>Endre vaner</h2><ul class="list">${S.habits.map(hb=>`<li class="row"><span class="x">${esc(hb.name)}</span><button class="icon" data-del="${esc(hb.id)}" aria-label="Fjern ${esc(hb.name)}">${TRASH}</button></li>`).join('')||'<li><p class="empty">Ingen vaner.</p></li>'}</ul>
+  const draw=()=>{$('#dlgIn').innerHTML=`<h2>Endre vaner</h2><p class="meta" style="margin:-8px 0 0">Trykk på en vane for å gi den nytt navn.</p><ul class="list">${S.habits.map(hb=>`<li class="row"><input type="text" class="hedit" data-hn="${esc(hb.id)}" value="${esc(hb.name)}" aria-label="Navn på vane"><button class="icon" data-del="${esc(hb.id)}" aria-label="Fjern ${esc(hb.name)}">${TRASH}</button></li>`).join('')||'<li><p class="empty">Ingen vaner.</p></li>'}</ul>
   <form class="add" id="nyVane"><input type="text" id="vNavn" placeholder="Ny vane" aria-label="Ny vane" required><button class="btn">Legg til</button></form>
   <div class="acts"><span></span><button class="btn" id="lukk">Ferdig</button></div>`;
+  $('#dlgIn').querySelectorAll('[data-hn]').forEach(i=>i.onchange=()=>{const h=S.habits.find(x=>x.id===i.dataset.hn),v=i.value.trim();if(h&&v){h.name=v;save();renderHabits()}else i.value=h?h.name:''});
   $('#dlgIn').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.habits=S.habits.filter(x=>x.id!==b.dataset.del);save();draw();renderHabits()});
   $('#nyVane').onsubmit=e=>{e.preventDefault();const n=$('#vNavn').value.trim();if(n){S.habits.push({id:uid(),name:n});save();draw();renderHabits();$('#vNavn').focus()}};
   $('#lukk').onclick=()=>dlg.close()};
-  draw();dlg.showModal()};
+  draw();dlg.showModal();document.activeElement&&document.activeElement.blur()};
 
 /* ---- Kalender ---- */
 let view=new Date(now.getFullYear(),now.getMonth(),1),sel=today();
@@ -558,7 +581,8 @@ if(GOOGLE_CLIENT_ID){const sc=document.createElement('script');sc.src='https://a
 const evOn=k=>S.events.filter(ev=>ev.date===k||(ev.yearly&&ev.date.slice(5)===k.slice(5)&&ev.date<=k)).concat(G.ev[k]||[]).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const upcoming=n=>{const out=[];const d=new Date();for(let i=1;i<=366&&out.length<n;i++){d.setDate(d.getDate()+1);const k=key(d);evOn(k).forEach(ev=>out.push({ev,k}))}return out.slice(0,n)};
 const fmt=k=>{const d=parse(k);return d.getDate()+'. '+MND[d.getMonth()]};
-const evRow=(ev,k)=>`<li class="row"><span class="t">${esc(ev.time||'')}</span><span class="x">${esc(ev.title)}</span>${k?`<span class="d">${fmt(k)}</span>`:`${ev.g?'<span class="g">Google</span>':''}<button class="icon" ${ev.g?'data-gev':'data-ev'}="${esc(ev.id)}" aria-label="Slett ${esc(ev.title)}">${TRASH}</button>`}</li>`;
+const rel=k=>{const n=Math.round((parse(k)-parse(today()))/864e5);return n===1?'i morgen':n<7?'om '+n+' dager':fmt(k)};
+const evRow=(ev,k)=>`<li class="row"><span class="t">${esc(ev.time||'')}</span><span class="x">${esc(ev.title)}</span>${k?`<span class="d">${rel(k)}</span>`:`${ev.g?'<span class="g">Google</span>':''}<button class="icon" ${ev.g?'data-gev':'data-ev'}="${esc(ev.id)}" aria-label="Slett ${esc(ev.title)}">${TRASH}</button>`}</li>`;
 const renderCal=()=>{
   $('#mnd').textContent=MND[view.getMonth()]+' '+view.getFullYear();
   const first=(view.getDay()+6)%7,t=S.habits.length;
@@ -644,7 +668,7 @@ const edit=(id,c)=>{const it=id?S.hobby.find(x=>x.id===id):{cat:c,title:'',note:
   if(!dlg.open)dlg.showModal()};
 
 /* ---- Graf over vanene ---- */
-let grN=14,grSel=null;
+let grN=7,grSel=null;
 const renderGraph=()=>{const el=$('#graf'),t=S.habits.length;if(!t){el.innerHTML='<p class="empty">Legg til en vane for å se grafen.</p>';return}
   const ds=[];for(let i=grN-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);ds.push(d)}
   const pct=k=>Math.round(100*doneOn(k).length/t);
@@ -654,19 +678,21 @@ const renderGraph=()=>{const el=$('#graf'),t=S.habits.length;if(!t){el.innerHTML
   const rates=S.habits.map(h=>({n:h.name,c:ds.filter(d=>doneOn(key(d)).includes(h.id)).length})).sort((a,b)=>b.c-a.c);
   el.innerHTML=`<div class="gtop"><b>${avg} %</b><span>av vanene gjort i snitt de siste ${grN} dagene${full?' · '+full+(full===1?' dag':' dager')+' med alt gjort':''}</span></div>
   <div class="bars" role="img" aria-label="Andel vaner gjort per dag de siste ${grN} dagene"><span class="gl">100 %</span>${ds.map((d,i)=>{const k=key(d),v=vals[i];return `<button type="button" class="bar${v?'':' z'}${k===today()?' td':''}${k===grSel?' on':''}" data-gk="${k}" title="${esc(tip(k))}" aria-label="${esc(tip(k))}"><i style="height:${Math.max(v,2)}%"></i></button>`}).join('')}</div>
-  <div class="gax"><span>${fmt(key(ds[0]))}</span><span>i dag</span></div>
+  <div class="gax${grN<=7?' wk7':''}">${grN<=7?ds.map(d=>`<span>${key(d)===today()?'I dag':cap(DAG[d.getDay()].slice(0,3))}</span>`).join(''):`<span>${fmt(key(ds[0]))}</span><span>i dag</span>`}</div>
   <div class="gtip" id="gTip">${grSel&&ds.some(d=>key(d)===grSel)?esc(tip(grSel)):'Trykk på en stolpe for å se dagen.'}</div>
   <ul class="hr">${rates.map(r=>`<li><span>${esc(r.n)}</span><span>${r.c} av ${grN} dager</span><span class="tr"><i style="width:${Math.round(100*r.c/grN)}%"></i></span></li>`).join('')}</ul>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gk]');if(!b)return;grSel=grSel===b.dataset.gk?null:b.dataset.gk;renderGraph()});
 $('#grR').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;grN=+b.dataset.r;$('#grR').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderGraph()};
 
 /* ---- Gjøremål ---- */
-const renderTasks=()=>{$('#tasks').innerHTML=S.tasks.length?S.tasks.map(x=>`<li class="hab2"><button class="chk" data-t="${esc(x.id)}" aria-pressed="${!!x.done}"><span class="bx">${CHECK}</span><span class="nm">${esc(x.text)}</span></button></li>`).join(''):'<li><p class="empty">Ingen gjøremål. Legg til ett over.</p></li>';
+const taskItem=(x,i,a,del=true)=>`<li class="tk"><button class="chk" data-t="${esc(x.id)}" aria-pressed="${!!x.done}"><span class="bx">${CHECK}</span><span class="nm">${esc(x.text)}</span></button>${del?`<button class="icon" data-tdel="${esc(x.id)}" aria-label="Slett ${esc(x.text)}">${TRASH}</button>`:''}</li>`;
+const renderTasks=()=>{$('#tasks').innerHTML=S.tasks.length?S.tasks.map(taskItem).join(''):'<li><p class="empty">Ingen gjøremål. Legg til ett over.</p></li>';
   $('#ryddTask').hidden=!S.tasks.some(x=>x.done);renderIdx()};
 document.addEventListener('click',e=>{const b=e.target.closest('.chk[data-t]');if(!b)return;const x=S.tasks.find(y=>y.id===b.dataset.t);if(x){x.done=!x.done;save();renderTasks()}});
 let addKind='task';
 $('#nyTask .seg').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;addKind=b.dataset.kind;$('#nyTask .seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const t=$('#tTekst');t.placeholder=addKind==='task'?'Nytt gjøremål …':'Ny daglig vane …';t.setAttribute('aria-label',addKind==='task'?'Nytt gjøremål':'Ny daglig vane');t.focus()};
 $('#nyTask').onsubmit=e=>{e.preventDefault();const v=$('#tTekst').value.trim();if(!v)return;if(addKind==='habit'){S.habits.push({id:uid(),name:v});save();renderHabits()}else{S.tasks.push({id:uid(),text:v,done:false});save();renderTasks()}$('#tTekst').value=''};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;S.tasks=S.tasks.filter(x=>x.id!==b.dataset.tdel);save();renderTasks()});
 $('#ryddTask').onclick=()=>{S.tasks=S.tasks.filter(x=>!x.done);save();renderTasks()};
 
 /* ---- Dagbok ---- */
@@ -696,6 +722,7 @@ $('#dbPrev').onclick=()=>dbShift(-1);$('#dbNext').onclick=()=>dbShift(1);
 const renderIdx=()=>{const t=S.habits.length,d=doneOn(today()).length,up=upcoming(1)[0];
   const pa=S.hobby.filter(x=>x.status===1);
   const open=S.tasks.filter(x=>!x.done).length,dk=Object.keys(S.diary).filter(k=>(S.diary[k].text||S.diary[k].thanks||'').trim()).length;
+  const op=S.tasks.filter(x=>!x.done);$('#huskS').hidden=!op.length;$('#husk').innerHTML=op.slice(0,3).map((x,i,a)=>taskItem(x,i,a,false)).join('');
   $('#paaS').hidden=!pa.length;$('#paa').innerHTML=pa.slice(0,3).map(itemRow).join('');
 };
 
@@ -708,6 +735,23 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest('.press');
 /* ---- Blaing mellom sider ---- */
 const dlg=$('#dlg'),pages=$('#pages');
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+{let y0=null,dy=0;dlg.addEventListener('touchstart',e=>{if(dlg.scrollTop>0||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){y0=null;return}y0=e.touches[0].clientY;dy=0;dlg.style.transition='none'},{passive:true});
+ dlg.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);dlg.style.transform=dy?'translateY('+dy+'px)':''},{passive:true});
+ dlg.addEventListener('touchend',()=>{if(y0===null)return;dlg.style.transition='transform .3s var(--spring)';if(dy>110){dlg.style.transform='translateY(100%)';setTimeout(()=>{dlg.close();dlg.style.transform='';dlg.style.transition=''},200)}else dlg.style.transform='';y0=null});}
+/* ---- Sikkerhetskopi ---- */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const backupData=()=>{const o={app:'forME',v:1,at:new Date().toISOString(),data:S,img:{}};S.hobby.forEach(it=>{const im=imgGet(it.id);if(im)o.img[it.id]=im});return o};
+$('#backup').onclick=()=>{$('#dlgIn').innerHTML=`<h2>Sikkerhetskopi</h2><p class="note" style="color:var(--mut)">Lagre en kopi av alt i appen: vaner, gjøremål, kalender, dagbok og fritid med bilder. Kopien kan hentes inn igjen på en ny telefon.</p>
+  <div class="acts" style="justify-content:flex-start"><button class="btn" id="bkUt">Lagre kopi</button><label class="ghost" style="display:inline-grid;place-items:center;cursor:pointer;color:var(--ink);font-size:16px">Hent inn kopi<input type="file" id="bkInn" accept="application/json,.json" hidden></label></div>
+  <p class="status" id="bkMsg"></p><div class="acts"><span></span><button class="ghost" id="lukk">Lukk</button></div>`;
+  $('#lukk').onclick=()=>dlg.close();
+  $('#bkUt').onclick=async()=>{const name='forME-kopi-'+today()+'.json',blob=new Blob([JSON.stringify(backupData())],{type:'application/json'});
+    try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'forME sikkerhetskopi'});$('#bkMsg').textContent='Kopien er lagret.';return}}catch(e){if(e&&e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();$('#bkMsg').textContent='Kopien er lastet ned.'};
+  $('#bkInn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='forME'||!o.data)throw 0;
+    const b=$('#bkMsg');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Dette erstatter alt som er i appen nå. Velg filen en gang til for å bekrefte.';e.target.value='';return}
+    S=Object.assign(structuredClone(def),o.data);Object.entries(o.img||{}).forEach(([k,v])=>imgSet(k,v));save();location.reload()}catch(err){$('#bkMsg').textContent='Filen kunne ikke leses som en forME-kopi.'}}};
+
 $('#toc').innerHTML='<span class="pill" aria-hidden="true"></span>'+PAGES.map((p,i)=>`<button data-i="${i}">${p.t}</button>`).join('');
 const tocB=[...$('#toc').querySelectorAll('button')],pg=[...pages.children],pill=$('#toc .pill');
 const placePill=()=>{const b=tocB[cur];if(!b)return;pill.style.transition='';pill.style.width=b.offsetWidth+'px';pill.style.transform='translateX('+b.offsetLeft+'px)'};
@@ -735,5 +779,43 @@ setCur(start);setTimeout(()=>{placePill();$('#toc').classList.add('ready')},350)
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();location.reload()}},60000);
 }
 </script>
+<style>
+#inst{position:fixed;inset:0;z-index:100;background:#2b2230;color:#f6ece8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));overflow:auto}
+#inst img{width:112px;height:112px;border-radius:26px;box-shadow:0 10px 40px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.12)}
+#inst h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:56px;line-height:1;margin:26px 0 10px}
+#inst p{color:#bba9b6;margin:0 0 28px;max-width:34ch;font-size:17px}
+#inst .go{background:#f6ece8;color:#2b2230;border:0;border-radius:99px;min-height:56px;padding:0 34px;font:600 17px "DM Sans",sans-serif}
+#inst .skip{background:none;border:0;color:#bba9b6;margin-top:18px;min-height:44px;font:600 14px "DM Sans",sans-serif;text-decoration:underline;text-underline-offset:4px}
+#inst ol{list-style:none;margin:0 auto 8px;padding:0;text-align:start;max-width:340px;display:grid;gap:0}
+#inst li{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:17px}
+#inst li i{font:500 28px "DM Serif Display",serif;font-style:normal;color:#e3a06f}
+#inst svg{width:20px;height:20px;vertical-align:-3px;margin:0 2px}
+#inst .arrow{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#e3a06f;font-size:28px;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+@media(prefers-reduced-motion:reduce){#inst .arrow{animation:none}}
+#inst img.appic{border-radius:22.5%;box-shadow:0 12px 34px rgba(0,0,0,.45)}</style>
+<script>
+{
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;});
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let skipped=false;try{skipped=sessionStorage.getItem('fm-skip')==='1'}catch(e){}
+if(!standalone&&!skipped){
+  const share='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg>';
+  const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  const d=document.createElement('div');d.id='inst';
+  const home=()=>{d.innerHTML=`<img src="icon-512.png" alt="" class="appic"><h1>forME</h1><p>Dagen din, vanene dine og det du lager. Samlet på ett sted.</p><button class="go" id="ig">Last ned appen</button><button class="skip" id="is">Åpne i nettleseren</button>`;
+    d.querySelector('#ig').onclick=async()=>{if(ev){ev.prompt();const r=await ev.userChoice;if(r.outcome==='accepted')done();return}steps()};
+    d.querySelector('#is').onclick=()=>{try{sessionStorage.setItem('fm-skip','1')}catch(e){}done()}};
+  const steps=()=>{d.innerHTML=`<img src="icon-512.png" alt="" class="appic" style="width:72px;height:72px"><h1 style="font-size:40px">Legg til på Hjem-skjermen</h1><ol>${ios?`<li><i>1</i><span>Trykk på Del-knappen ${share} nederst i Safari</span></li><li><i>2</i><span>Bla ned og velg «Legg til på Hjem-skjerm» ${plus}</span></li><li><i>3</i><span>Trykk «Legg til» øverst til høyre</span></li>`:`<li><i>1</i><span>Trykk på menyen ⋮ øverst til høyre i nettleseren</span></li><li><i>2</i><span>Velg «Installer app» eller «Legg til på startskjermen»</span></li><li><i>3</i><span>Trykk «Installer»</span></li>`}</ol><p style="margin-top:18px">forME ligger da som en app med eget ikon, og åpner i fullskjerm.</p><button class="skip" id="ib">Tilbake</button>${ios?'<div class="arrow" aria-hidden="true">↓</div>':''}`;
+    d.querySelector('#ib').onclick=home};
+  const done=()=>{d.remove()};
+  home();document.body.append(d);
+  addEventListener('appinstalled',done);
+}
+}
+</script>
+
 </body>
 </html>
