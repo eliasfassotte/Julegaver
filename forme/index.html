@@ -305,7 +305,7 @@ textarea{width:100%;min-height:110px;resize:vertical}
 .vch button[aria-pressed=true]{background:var(--pri);color:#fff}
 .vown{display:flex;gap:8px;margin-bottom:14px}.vown input{flex:1}
 @media(prefers-reduced-motion:reduce){.gsvg,.spark i{animation:none!important}}
-.foot{text-align:center;margin-top:34px}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin-top:34px}
 .foot .lnk{color:var(--mut);font-weight:500;font-size:13px}
 .tk{display:flex;align-items:center}
 .tk .chk{flex:1}
@@ -349,6 +349,18 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
 .status{font-size:12px;font-weight:700;color:var(--lt)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:400px){nav.tabs button{font-size:12px;padding:0 4px}}
+#tour{position:fixed;inset:0;z-index:30;touch-action:none}
+#tour .hole{position:absolute;border-radius:28px;box-shadow:0 0 0 200vmax rgba(18,34,28,.58);outline:3px solid rgba(255,255,255,.9);outline-offset:0;opacity:0;transition:opacity .28s}
+#tour .tc{position:absolute;left:16px;right:16px;max-width:420px;margin:0 auto;background:#eef5e9;color:var(--ink);border-radius:26px;padding:20px 20px 16px;box-shadow:0 18px 50px rgba(18,34,28,.4);opacity:0;transform:translateY(8px);transition:opacity .28s,transform .28s}
+#tour.on .hole{opacity:1}#tour.on .tc{opacity:1;transform:none}
+#tour h2{font:400 25px/1.15 var(--serif);margin:0 0 6px}
+#tour p{margin:0;font-size:16.5px;line-height:1.45}
+#tour .tx{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center}
+#tour .tx[hidden]{display:none}#tour .tx svg{width:20px;height:20px}#tour .tc h2{padding-right:34px}
+#tour .tf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+#tour .tn{font-size:13px;font-weight:700;color:var(--mut)}
+#tour .ts{border:0;background:none;color:var(--mut);font-weight:700;font-size:15px;min-height:44px;padding:0 10px}
+#tour .btn{background:var(--tcol);color:#fff}
 @media(max-width:350px){nav.tabs button{font-size:10.5px;padding:0 2px}.tile:not(.big){padding:14px}.tile:not(.big) b{font-size:21px}}
 </style>
 </head>
@@ -386,7 +398,7 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
       <div class="sh"><h2>Holder på med</h2><button class="lnk" data-go="fritid">Fritid</button></div>
       <ul class="items" id="paa"></ul>
     </section>
-    <div class="foot"><button class="lnk" id="backup">Sikkerhetskopi</button></div>
+    <div class="foot"><button class="lnk" id="omvis">Slik bruker du appen</button><button class="lnk" id="backup">Sikkerhetskopi</button></div>
   </div></article>
 
   <!-- KALENDER -->
@@ -939,7 +951,7 @@ pages.addEventListener('scroll',()=>{if(!pf)pf=requestAnimationFrame(followPill)
 pages.addEventListener('scrollend',()=>{pill.style.transition='';placePill()});
 $('#toc').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(i===cur){pg[i].scrollTo({top:0,behavior:smooth()});if(PAGES[i].id==='fritid')openSub('')}go(i)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(PAGES.findIndex(p=>p.id===b.dataset.go))});
-document.addEventListener('keydown',e=>{if(dlg.open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(Math.min(PAGES.length-1,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1))});
+document.addEventListener('keydown',e=>{if(dlg.open||$('#tour')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(Math.min(PAGES.length-1,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1))});
 addEventListener('resize',()=>pages.scrollTo({left:cur*pages.clientWidth}));
 
 imgLoad();renderHabits();renderHobby();renderTasks();renderDiary();renderG();markPress();gSync();
@@ -951,7 +963,7 @@ const greet=()=>{const g=document.createElement('div');g.id='gift';g.setAttribut
   const under=[...document.body.children].filter(x=>x.id!=='inst'&&!/SCRIPT|STYLE/.test(x.tagName));under.forEach(x=>x.inert=true);
   g.innerHTML=`<div class="gst"><button class="gbtn" aria-label="Åpne gaven">${GIFT}<span class="spark"></span></button><p class="ghint">Trykk på gaven</p></div><div class="gcard" inert><h2></h2><p class="gt"></p><p class="sig"></p><button class="btn" id="gv">Videre</button></div>`;
   g.querySelector('h2').textContent=GREET[0];g.querySelector('.gt').textContent=GREET[1];g.querySelector('.sig').textContent=GREET[2];document.body.append(g);
-  const card=g.querySelector('.gcard'),end=()=>{S.greeted=true;save();renderHabits();under.forEach(x=>x.inert=false);g.classList.add('out');setTimeout(()=>g.remove(),400)};
+  const card=g.querySelector('.gcard'),end=()=>{S.greeted=true;S.tour=0;save();renderHabits();under.forEach(x=>x.inert=false);g.classList.add('out');setTimeout(()=>{g.remove();tour(0)},400)};
   g.querySelector('.gbtn').onclick=()=>{if(g.classList.contains('open'))return;g.classList.add('open');const sp=g.querySelector('.spark');
     for(let i=0;i<26;i++){const d=document.createElement('i'),a=Math.random()*Math.PI*2,r=90+Math.random()*120;d.style.setProperty('--x',Math.cos(a)*r+'px');d.style.setProperty('--y',Math.sin(a)*r-60+'px');d.style.background=['#f2d684','#eebfcb','#8b72a8','#f3b98f','#7fa9c6'][i%5];d.style.animationDelay=Math.random()*.15+'s';sp.append(d)}
     setTimeout(()=>{g.classList.add('rise');card.inert=false},420)};
@@ -962,12 +974,43 @@ const greet=()=>{const g=document.createElement('div');g.id='gift';g.setAttribut
       card.querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('#vEgen').value.trim();if(!t)return;const id=uid();own.push([id,t]);pick.add(id);draw()};
       card.querySelector('#vOk').onclick=()=>{S.habits=[...VANER,...own].filter(v=>pick.has(v[0])).map(([id,name])=>({id,name}));end()}};
     card.classList.add('swap');draw()}};
+/* ---- Omvisning: starter etter gaven, og kan åpnes igjen nederst på forsiden. [side, det som lyses opp, tittel, tekst] ---- */
+const TOUR=[
+ ['forside','.vcard','Dagens vers','Hver dag får du et nytt vers her.'],
+ ['forside','#bilde','Familiebilder','Trykk her for å legge inn bilder av familien. Forsiden viser et nytt bilde hver dag.'],
+ ['forside','#vanerHjem','Vanene dine','Trykk på en vane når du har gjort den. Neste morgen begynner listen på nytt.'],
+ ['forside','#toc','Fem sider','Trykk på et navn i menyen, eller sveip til siden for å bla.'],
+ ['kalender','.cal','Kalender','Trykk på en dag for å legge inn noe som skjer. Pilene bytter måned.'],
+ ['todo','#nyTask','To-do','Skriv det du må huske, og trykk «Legg til». Velg «Vane» hvis det er noe du vil gjøre hver dag.'],
+ ['todo','#graf','Slik går det','Her ser du hvor mange av vanene du har fått til, dag for dag.'],
+ ['fritid','#projIdx','Fritid','Her samler du oppskrifter, strikking, sying, planter og andre prosjekter, med bilder og notater.'],
+ ['dagbok','.dbs .dbf','Dagbok','Svar på fire korte spørsmål når dagen er over. Alt lagres mens du skriver.'],
+ ['forside','#omvis','Da er du klar','Trykk her hvis du vil se omvisningen en gang til. Kos deg med appen!']];
+const tour=n=>{if($('#tour')||dlg.open)return;const el=document.createElement('div');el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Omvisning');
+  el.innerHTML='<div class="hole"></div><div class="tc" tabindex="-1" style="outline:none"><button class="tx" type="button" aria-label="Avslutt omvisningen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div aria-live="polite"><h2></h2><p></p></div><div class="tf"><span class="tn"></span><span><button class="ts" type="button"></button><button class="btn" type="button"></button></span></div></div>';
+  const hole=el.querySelector('.hole'),card=el.querySelector('.tc'),back=el.querySelector('.ts'),next=el.querySelector('.btn'),under=[...document.body.children].filter(x=>x.id!=='inst'&&!/SCRIPT|STYLE/.test(x.tagName));
+  under.forEach(x=>x.inert=true);document.body.append(el);let i=n,run=0;
+  const pi=()=>PAGES.findIndex(p=>p.id===TOUR[i][0]),target=()=>TOUR[i][1]==='#toc'?$('#toc'):pg[pi()].querySelector(TOUR[i][1]);
+  const place=()=>{const r=target().getBoundingClientRect(),H=innerHeight,g=6,ch=card.offsetHeight,top=Math.max(4,r.top-g);let h=Math.min(r.bottom+g,H-4)-top,y;
+    if(H-(top+h)>=ch+28)y=top+h+14;else if(top>=ch+28)y=top-ch-14;else{y=H-ch-16;h=Math.max(60,y-top-14)}
+    Object.assign(hole.style,{left:Math.max(4,r.left-g)+'px',top:top+'px',width:Math.min(innerWidth-8,r.width+2*g)+'px',height:h+'px'});card.style.top=y+'px'};
+  const close=()=>{run++;S.tour=-1;save();removeEventListener('resize',place);removeEventListener('keydown',keys);el.classList.remove('on');under.forEach(x=>x.inert=false);setTimeout(()=>el.remove(),280);if(cur!==0)go(0);pg[0].scrollTo({top:0,behavior:smooth()})};
+  const showStep=async k=>{const me=++run;i=k;S.tour=k;save();el.classList.remove('on');await new Promise(r=>setTimeout(r,200));if(me!==run)return;
+    const t=TOUR[i],p=pg[pi()],last=i===TOUR.length-1;if(t[0]==='fritid')openSub('');el.style.setProperty('--tcol',PAGES[pi()].c);
+    el.querySelector('h2').textContent=t[2];el.querySelector('p').textContent=t[3];el.querySelector('.tn').textContent=(i+1)+' av '+TOUR.length;back.textContent=i?'Tilbake':'Hopp over';el.querySelector('.tx').hidden=!i||last;next.textContent=last?'Ferdig':'Neste';
+    if(t[1]==='#toc')p.scrollTop=0;else p.scrollTop+=target().getBoundingClientRect().top-$('#toc').getBoundingClientRect().bottom-22;
+    if(cur!==pi()||Math.abs(pages.scrollLeft-pi()*pages.clientWidth)>1){go(pi());const t0=Date.now();while(Math.abs(pages.scrollLeft-pi()*pages.clientWidth)>1&&Date.now()-t0<1200)await new Promise(r=>setTimeout(r,40));if(me!==run)return;pages.scrollTo({left:pi()*pages.clientWidth})}
+    place();el.classList.add('on');card.focus({preventScroll:true})};
+  el.querySelector('.tx').onclick=close;next.onclick=()=>i===TOUR.length-1?close():showStep(i+1);back.onclick=()=>i?showStep(i-1):close();
+  const keys=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight')next.click();if(e.key==='ArrowLeft'&&i)back.click()};
+  addEventListener('resize',place);addEventListener('keydown',keys);showStep(i)};
+$('#omvis').onclick=()=>tour(0);
 const start=Math.max(0,PAGES.findIndex(p=>p.id===location.hash.slice(1)));
 setCur(start);setTimeout(()=>{placePill();$('#toc').classList.add('ready')},350);if(start)requestAnimationFrame(()=>pages.scrollTo({left:start*pages.clientWidth}));
-if(!S.greeted)greet();
+if(!S.greeted)greet();else if(S.tour>=0&&S.tour<TOUR.length)setTimeout(()=>tour(S.tour),500);
 /* Ny dag: last appen på nytt med en gang den åpnes igjen, men aldri midt i noe som skrives */
 const day0=today();
-const newDay=()=>{hello();if(today()===day0||document.hidden||dlg.open||$('#gift')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$('#tTekst').value.trim()||$('#hTittel').value.trim())return;location.reload()};
+const newDay=()=>{hello();if(today()===day0||document.hidden||dlg.open||$('#gift')||$('#tour')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$('#tTekst').value.trim()||$('#hTittel').value.trim())return;location.reload()};
 setInterval(newDay,20000);document.addEventListener('visibilitychange',newDay);
 }
 </script>
