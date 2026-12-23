@@ -271,6 +271,40 @@ textarea{width:100%;min-height:110px;resize:vertical}
 
 .toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;background:#17302a;color:#fff;border-radius:22px;padding:12px 20px;min-height:48px;font-size:15px;box-shadow:0 10px 30px rgba(23,48,42,.35)}
 .toast button{border:0;background:none;color:#c3d8b9;font-weight:700;min-height:44px;margin:-10px -8px -10px 0;padding:0 8px}
+.phb{width:100%;height:100%;border:0;padding:0;background:none;color:inherit;display:grid;place-items:center;border-radius:inherit;overflow:hidden}
+.phb .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:13px;font-weight:700;text-align:start}
+.famg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.famg div{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--tint)}
+.famg img{width:100%;height:100%;object-fit:cover;display:block}
+.famg button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:#fff}
+.famg button svg{width:30px;height:30px;padding:7px;border-radius:50%;background:rgba(23,48,42,.72)}
+.dl label.pick{display:grid;place-items:center;color:var(--onacc);font-size:16px;cursor:pointer;position:relative;overflow:hidden}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.dbrow.mem{gap:8px}.dbrow.mem span{white-space:pre-wrap;overflow-wrap:anywhere}.dbrow.mem em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--lt)}
+#gift{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;background:rgba(200,220,190,.62);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);transition:opacity .4s;color:var(--ink)}
+#gift.out{opacity:0;pointer-events:none}
+.gst{display:grid;justify-items:center;text-align:center;transition:transform .9s cubic-bezier(.5,0,.2,1),opacity .9s}
+.gbtn{position:relative;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+.gsvg{width:min(62vw,240px);height:auto;display:block;overflow:visible;transform-origin:50% 90%;animation:shake 2.4s ease-in-out infinite}
+@keyframes shake{0%,55%,100%{transform:rotate(0)}60%{transform:rotate(-7deg)}65%{transform:rotate(6deg)}70%{transform:rotate(-5deg)}75%{transform:rotate(4deg)}80%{transform:rotate(-2deg)}85%{transform:rotate(0)}}
+.glid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}
+#gift.open .gsvg{animation:none}#gift.open .glid{transform:translateY(-120px) rotate(-24deg);opacity:0}
+.ghint{margin:26px 0 0;font-weight:700}#gift.open .ghint{opacity:0}
+.spark{position:absolute;left:50%;top:40%}
+.spark i{position:absolute;width:9px;height:9px;border-radius:3px;opacity:0;animation:burst .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes burst{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(260deg)}}
+#gift.rise .gst{transform:translateY(46vh) scale(.8);opacity:0;pointer-events:none}
+.gcard{position:absolute;left:50%;top:50%;width:min(90vw,410px);max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:34px 24px 26px;border-radius:30px;text-align:center;background:#f1f7ee;box-shadow:0 24px 70px rgba(23,48,42,.3);transform:translate(-50%,-50%) translateY(16vh) scale(.22);opacity:0;transition:transform 1s cubic-bezier(.2,.9,.25,1.05),opacity .5s}
+#gift.rise .gcard{transform:translate(-50%,-50%);opacity:1}
+.gcard h2{font-size:clamp(36px,10vw,46px);color:var(--pri);margin:0 0 16px}.gcard h2.sm{font-size:32px;margin:0 0 8px}
+.gcard .gt{white-space:pre-line;font-size:18px;margin:0}.gcard .gt.sm{font-size:15px;color:var(--mut)}
+.gcard .sig{font:italic 400 24px/1.2 var(--serif);color:var(--pri);margin:22px 0 24px}
+.gcard .btn{width:100%}.gcard .btn:disabled{opacity:.45}
+.vch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 14px}
+.vch button{min-height:44px;padding:9px 15px;border:0;border-radius:22px;background:var(--tint);font-size:15px;font-weight:500;line-height:1.25;color:var(--ink)}
+.vch button[aria-pressed=true]{background:var(--pri);color:#fff}
+.vown{display:flex;gap:8px;margin-bottom:14px}.vown input{flex:1}
+@media(prefers-reduced-motion:reduce){.gsvg,.spark i{animation:none!important}}
 .foot{text-align:center;margin-top:34px}
 .foot .lnk{color:var(--mut);font-weight:500;font-size:13px}
 .tk{display:flex;align-items:center}
@@ -434,6 +468,10 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
         <label class="dbf" id="dbOld" hidden><span class="q">Notater</span><textarea id="db_text" rows="3"></textarea></label>
       </div>
     </section>
+    <section class="sec" id="minneS" hidden>
+      <div class="sh"><h2 id="minneT"></h2></div>
+      <ul class="list" id="minne"></ul>
+    </section>
     <section class="sec">
       <div class="sh"><h2>Tidligere</h2></div>
       <ul class="list" id="dbListe"></ul>
@@ -480,7 +518,7 @@ const tint=i=>{const p=PAGES[i];if(!p)return;document.body.dataset.pg=p.id;const
 
 /* ---- Lagring (samme nøkkel som før) ---- */
 const LS='mammas-dag-v1';
-const def={habits:[{id:'h1',name:'Les dagens vers'},{id:'h2',name:'Gå en tur'},{id:'h3',name:'Drikk seks glass vann'},{id:'h4',name:'Ring eller send en melding til noen du er glad i'},{id:'h5',name:'Tid for deg selv'}],done:{},events:[{id:'e1',date:'2026-12-24',time:'',title:'Julaften',yearly:true}],ecats:[{id:'fam',n:'Familie',c:'#2f8a5c'},{id:'kirke',n:'Kirke',c:'#6b5ba8'},{id:'helse',n:'Helse',c:'#c0504d'},{id:'venner',n:'Venner',c:'#d08a1e'},{id:'fritid',n:'Fritid',c:'#2f74a8'}],hobby:[],tasks:[],diary:{},verse:null};
+const def={habits:[{id:'h1',name:'Les dagens vers'},{id:'h2',name:'Gå en tur'},{id:'h3',name:'Drikk seks glass vann'},{id:'h4',name:'Ring eller send en melding til noen du er glad i'},{id:'h5',name:'Tid for deg selv'}],done:{},events:[{id:'e1',date:'2026-12-24',time:'',title:'Julaften',yearly:true}],ecats:[{id:'fam',n:'Familie',c:'#2f8a5c'},{id:'kirke',n:'Kirke',c:'#6b5ba8'},{id:'helse',n:'Helse',c:'#c0504d'},{id:'venner',n:'Venner',c:'#d08a1e'},{id:'fritid',n:'Fritid',c:'#2f74a8'}],hobby:[],tasks:[],diary:{},verse:null,fam:[],greeted:false};
 let S;
 try{S=Object.assign(structuredClone(def),JSON.parse(localStorage.getItem(LS)||'null')||{})}catch(e){S=structuredClone(def)}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S));return true}catch(e){toast('Fikk ikke lagret. Telefonen har lite plass til appen.');return false}};
@@ -512,7 +550,8 @@ const imgLoad=async()=>{const old=[];try{for(let i=0;i<localStorage.length;i++){
   old.forEach(([k,v])=>IMG.set(k,v));
   const db=await idb;if(db){await new Promise(res=>{const c=db.transaction('img').objectStore('img').openCursor();c.onsuccess=()=>{const r=c.result;if(r){if(!IMG.has(r.key))IMG.set(r.key,r.value);r.continue()}else res()};c.onerror=()=>res()});
     if(old.length&&await imgPut(old))old.forEach(([k])=>localStorage.removeItem('md-img-'+k))}
-  if(IMG.size)renderHobby()};
+  [...IMG.keys()].forEach(k=>{if(k.startsWith('fam-')&&!S.fam.some(x=>'fam-'+x.id===k))imgSet(k,null)});
+  if(IMG.size)renderHobby();renderPhoto()};
 
 /* ---- Topp: dato, hilsen ---- */
 const now=new Date();
@@ -541,17 +580,34 @@ const SV={/* Det Norsk Bibelselskap 1930 */
 const SEAS=season(now);
 $('#vlab').textContent=(SEAS?SEAS+' · ':'')+'Dagens vers';
 const showVerse=(text,ref,src)=>{const v=$('#vers');v.innerHTML='';const bq=document.createElement('blockquote');bq.textContent=text;const rf=document.createElement('div');rf.className='ref';rf.textContent=ref;
-  if(src){const a=document.createElement('a');a.href='https://www.biblegateway.com/';a.target='_blank';a.rel='noopener';a.textContent=' · BibleGateway';a.style.color='inherit';rf.append(a)}bq.classList.toggle('lng',text.length>200);v.append(bq,rf)};
+  if(src){const a=document.createElement('a');a.href=src==='dv'?'https://dailyverses.net/nb':'https://www.biblegateway.com/';a.target='_blank';a.rel='noopener';a.textContent=src==='dv'?' · DailyVerses.net':' · BibleGateway';a.style.color='inherit';rf.append(a)}bq.classList.toggle('lng',text.length>200);v.append(bq,rf)};
 const plain=h=>new DOMParser().parseFromString(String(h||''),'text/html').body.textContent.replace(/\s+/g,' ').trim();
 {const L=SV[SEAS],f=L[doyOf(now)%L.length];showVerse(f[0],f[1]+' (DNB 1930)',false)}
-if(S.verse&&S.verse.date===today()&&S.verse.text&&S.verse.no)showVerse(S.verse.text,S.verse.ref,true);
-else{window.__votd=r=>{try{const v=r&&r.votd;if(!v||!v.text)return;const text=plain(v.text).replace(/^[“"]|[”"]$/g,''),ref=plain(v.display_ref||v.reference)+' (DNB 1930)';showVerse(text,ref,true);S.verse={date:today(),text,ref,no:1};save()}catch(e){}};
-  const sc=document.createElement('script');sc.async=true;sc.src='https://www.biblegateway.com/votd/get/?format=json&version=DNB1930&callback=__votd';document.body.append(sc)}
+if(S.verse&&S.verse.date===today()&&S.verse.text&&S.verse.no===2)showVerse(S.verse.text,S.verse.ref,'dv');
+else{let got=false;window.__votd=r=>{try{if(got)return;const v=r&&r.votd;if(!v||!v.text)return;const text=plain(v.text).replace(/^[“"]|[”"]$/g,''),ref=plain(v.display_ref||v.reference)+' (DNB 1930)';showVerse(text,ref,true);}catch(e){}};
+  const old=()=>{if(got)return;const sc=document.createElement('script');sc.async=true;sc.src='https://www.biblegateway.com/votd/get/?format=json&version=DNB1930&callback=__votd';document.body.append(sc)};
+  /* DailyVerses.net sin egen boks for nettsider: den fyller #dailyVersesWrapper, og vi viser teksten i kortet */
+  const w=document.createElement('div');w.id='dailyVersesWrapper';w.hidden=true;document.body.append(w);
+  const read=()=>{const t=w.querySelector('.bibleText')||w.querySelector('.bibleVerse'),f=w.querySelector('.bibleRef')||w.querySelector('.bibleVerse a');if(got||!t)return;const text=plain(t.innerHTML);let ref=f?plain(f.innerHTML):'';if(text.length<8||!ref)return;got=true;ob.disconnect();ref+=' (Bibel 2024)';showVerse(text,ref,'dv');S.verse={date:today(),text,ref,no:2};save()};
+  const ob=new MutationObserver(read);ob.observe(w,{childList:true,subtree:true,characterData:true});
+  const dv=document.createElement('script');dv.async=true;dv.src='https://dailyverses.net/get/verse.js?language=b2024';dv.onerror=old;dv.onload=()=>setTimeout(()=>{read();old()},600);document.body.append(dv);setTimeout(old,5000)}
 
 /* ---- Dagens bilde ---- */
 const doy=doyOf(now);
-if(PHOTOS.length){const p=PHOTOS[doy%PHOTOS.length];$('#bilde').innerHTML=`<img src="${esc(p.f)}" alt="${esc(p.t||'Familiebilde')}">${p.t?`<figcaption>${esc(p.t)}</figcaption>`:''}`}
-else $('#bilde').innerHTML='<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="15" rx="1.5"/><circle cx="8.5" cy="11" r="2"/><circle cx="14.5" cy="10" r="2.4"/><path d="M5 19c.5-2.5 2-3.6 3.5-3.6S11.5 16.5 12 19M11 19c.6-3.2 2-4.6 3.5-4.6S18.4 15.8 19 19"/></svg>Her kommer dagens familiebilde</div>';
+const famAll=()=>[...PHOTOS.map(x=>({src:x.f,t:x.t})),...S.fam.map(x=>({src:imgGet('fam-'+x.id)})).filter(x=>x.src)];
+const renderPhoto=()=>{const a=famAll(),el=$('#bilde');if(a.length){const p=a[doy%a.length];el.innerHTML=`<button class="phb" id="famOpen" aria-label="Dagens familiebilde. Trykk for å se alle"><img src="${esc(p.src)}" alt="">${p.t?`<span class="cap">${esc(p.t)}</span>`:''}</button>`}
+  else el.innerHTML=`<button class="phb" id="famOpen"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="15" rx="1.5"/><circle cx="8.5" cy="11" r="2"/><circle cx="14.5" cy="10" r="2.4"/><path d="M5 19c.5-2.5 2-3.6 3.5-3.6S11.5 16.5 12 19M11 19c.6-3.2 2-4.6 3.5-4.6S18.4 15.8 19 19"/></svg>Legg til familiebilder</div></button>`;
+  $('#famOpen').onclick=famSheet};
+const famSheet=()=>{const a=S.fam.filter(x=>imgGet('fam-'+x.id));
+  $('#dlgIn').innerHTML=`<h2>Familiebilder</h2><p class="meta" style="margin:-8px 0 0">Forsiden viser et nytt bilde hver dag.</p>
+  ${a.length||PHOTOS.length?`<div class="famg" id="famg">${PHOTOS.map(x=>`<div><img src="${esc(x.f)}" alt="${esc(x.t||'')}"></div>`).join('')}${a.map(x=>`<div><img src="${imgGet('fam-'+x.id)}" alt=""><button data-fam="${x.id}" aria-label="Fjern bildet">${TRASH}</button></div>`).join('')}</div>`:''}
+  <label class="btn pick">Velg bilder<input type="file" id="famI" accept="image/*" multiple></label><p class="status" id="famM" role="status"></p>
+  <div class="acts"><span></span><button class="ghost" id="lukk">Lukk</button></div>`;
+  $('#lukk').onclick=()=>dlg.close();
+  $('#dlgIn').querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>removeItem('fam',b.dataset.fam,'Bildet er fjernet.',()=>{renderPhoto();if(dlg.open&&$('#famI'))famSheet()}));
+  $('#famI').onchange=async e=>{const fs=[...e.target.files];let ok=0;for(const [i,f] of fs.entries()){$('#famM').textContent='Legger til '+(i+1)+' av '+fs.length+' …';const im=await resize(f,1400);if(!im)continue;const id=uid();if(!await imgSet('fam-'+id,im))break;S.fam.push({id});ok++}
+    save();renderPhoto();if(dlg.open&&$('#famI'))famSheet();toast(ok===fs.length?(ok===1?'Bildet er lagt til.':ok+' bilder er lagt til.'):ok+' av '+fs.length+' bilder ble lagt til.')};
+  if(!dlg.open){dlg.showModal();document.activeElement&&document.activeElement.blur()}};
 
 /* ---- Vaner ---- */
 const doneOn=k=>(S.done[k]||[]).filter(id=>S.habits.some(x=>x.id===id));
@@ -707,7 +763,7 @@ const openSub=c=>{sub=c;$('#projHome').hidden=!!c;document.querySelectorAll('[da
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b){openSub(b.dataset.sub);}});
 document.addEventListener('click',e=>{const n=e.target.closest('[data-new]');if(n)edit(null,n.dataset.new);const c=e.target.closest('[data-it]');if(c)show(c.dataset.it)});
 
-const resize=file=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=900,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=r.result};r.readAsDataURL(file)});
+const resize=(file,m=900)=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=r.result};r.readAsDataURL(file)});
 
 const show=id=>{const it=S.hobby.find(x=>x.id===id);if(!it)return;const im=imgGet(id);
   $('#dlgIn').innerHTML=`${im?`<img class="big" src="${im}" alt="">`:''}<div><div class="status">${subOf(it)?esc(subOf(it))+' · ':''}${STAT[it.status||0]}</div><h2 style="margin-top:6px">${esc(it.title)}</h2></div>
@@ -784,6 +840,11 @@ const renderDiary=()=>{const e=S.diary[dbDay]||{};
   $('#dbDato').textContent=dbDay===today()?'I dag':dbLabel(dbDay);
   $('#dbIdag').hidden=dbDay===today();$('#dbNext').disabled=dbDay>=today();renderStrip();
   DBF.forEach(f=>$('#db_'+f).value=e[f]||'');$('#dbOld').hidden=!(e.text||'').trim();$('#dbLagret').innerHTML='&nbsp;';$('#dbToTodo').hidden=!steps().length;$('#dbToTodo').textContent='Legg tiltakene i To-do';
+  /* Samme dato i tidligere år, eller i forrige måned så lenge det ikke finnes noe fra i fjor */
+  const mem=(()=>{const t=parse(today()),at=(y,m)=>{const x=new Date(y,m,t.getDate());return x.getDate()===t.getDate()?key(x):''};
+    for(let n=1;n<=20;n++){const k=at(t.getFullYear()-n,t.getMonth());if(hasDb(S.diary[k]))return [k,n===1?'For ett år siden':'For '+n+' år siden']}
+    const k=at(t.getFullYear(),t.getMonth()-1);return hasDb(S.diary[k])?[k,'For en måned siden']:null})();
+  $('#minneS').hidden=!mem||dbDay!==today();if(mem){const x=S.diary[mem[0]];$('#minneT').textContent=mem[1];$('#minne').innerHTML=`<li><button class="dbrow mem" data-db="${mem[0]}"><b>${esc(dbLabel(mem[0]))}</b>${[['Takknemlig for',x.thanks],['Gjorde bra',x.well],['Notat',x.text]].filter(a=>(a[1]||'').trim()).map(a=>`<span><em>${a[0]}</em>${esc(a[1])}</span>`).join('')}</button></li>`}
   const ks=Object.keys(S.diary).filter(k=>k!==dbDay&&hasDb(S.diary[k])).sort().reverse();
   $('#dbListe').innerHTML=ks.length?ks.map(k=>{const x=S.diary[k],dd=parse(k);return `<li><button class="dbrow" data-db="${k}"><b>${esc(dbLabel(k))}</b><small>${esc([x.thanks&&'Takknemlig for '+x.thanks,x.well&&'Gjorde bra: '+x.well,x.text].filter(Boolean).join('. '))}</small></button></li>`}).join(''):'<li><p class="empty">Det du skriver, samles her.</p></li>'};
 const dbSave=quiet=>{const o={};DBF.forEach(f=>{const v=$('#db_'+f).value;if(v.trim())o[f]=v});if(Object.keys(o).length){o.at=Date.now();S.diary[dbDay]=o}else delete S.diary[dbDay];save();if(!quiet)$('#dbLagret').textContent='Lagret';const b=$('#dbStrip [data-db="'+dbDay+'"]');if(b)b.classList.toggle('has',!!S.diary[dbDay])};
@@ -817,7 +878,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
  dlg.addEventListener('touchend',()=>{if(y0===null)return;dlg.style.transition='transform .3s var(--spring)';if(dy>110){dlg.style.transform='translateY(100%)';setTimeout(()=>{dlg.close();dlg.style.transform='';dlg.style.transition=''},200)}else dlg.style.transform='';y0=null});}
 /* ---- Sikkerhetskopi ---- */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-const backupData=()=>{const o={app:'forME',v:1,at:new Date().toISOString(),data:S,img:{}};S.hobby.forEach(it=>{const im=imgGet(it.id);if(im)o.img[it.id]=im});return o};
+const backupData=()=>{const o={app:'forME',v:1,at:new Date().toISOString(),data:S,img:{}};S.hobby.forEach(it=>{const im=imgGet(it.id);if(im)o.img[it.id]=im});S.fam.forEach(x=>{const im=imgGet('fam-'+x.id);if(im)o.img['fam-'+x.id]=im});return o};
 $('#backup').onclick=()=>{$('#dlgIn').innerHTML=`<h2>Sikkerhetskopi</h2><p class="note" style="color:var(--mut)">Lagre en kopi av alt i appen: vaner, gjøremål, kalender, dagbok og fritid med bilder. Kopien kan hentes inn igjen på en ny telefon.</p>
   <div class="acts" style="justify-content:flex-start"><button class="btn" id="bkUt">Lagre kopi</button><label class="ghost" style="display:inline-grid;place-items:center;cursor:pointer;color:var(--ink);font-size:16px">Hent inn kopi<input type="file" id="bkInn" accept="application/json,.json" hidden></label></div>
   <p class="status" id="bkMsg"></p><div class="acts"><span></span><button class="ghost" id="lukk">Lukk</button></div>`;
@@ -851,8 +912,28 @@ document.addEventListener('keydown',e=>{if(dlg.open||/INPUT|TEXTAREA|SELECT/.tes
 addEventListener('resize',()=>pages.scrollTo({left:cur*pages.clientWidth}));
 
 imgLoad();renderHabits();renderHobby();renderTasks();renderDiary();renderG();markPress();if(gOk()){gLoad(view)}
+/* ---- Juleåpning: gave, hilsen og valg av vaner. Endre teksten her ---- */
+const GREET=['God jul, mamma!','Denne appen er laget til deg.\n\nHer kan du samle dagene dine, vanene dine og alt det fine du lager.','Klem fra Elias'];
+const VANER=[['h1','Les dagens vers'],['h2','Gå en tur'],['h3','Drikk seks glass vann'],['h4','Ring eller send en melding til noen du er glad i'],['h5','Tid for deg selv'],['h6','Strikk litt'],['h7','Les noen sider i en bok'],['h8','Skriv i dagboken'],['h9','Strekk ut i ti minutter'],['h10','Legg deg i god tid'],['h11','Vann plantene'],['h12','En stille stund']];
+const GIFT=`<svg viewBox="0 0 200 200" class="gsvg" aria-hidden="true"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f7a5c"/><stop offset="1" stop-color="#21463a"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c8c6b"/><stop offset="1" stop-color="#2f5a46"/></linearGradient><linearGradient id="go" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7cfd8"/><stop offset="1" stop-color="#d9849c"/></linearGradient></defs><ellipse cx="100" cy="186" rx="70" ry="7" fill="#17302a" opacity=".22"/><g class="gbox"><rect x="36" y="88" width="128" height="94" rx="10" fill="url(#gr)"/><rect x="90" y="88" width="20" height="94" fill="url(#go)"/><rect x="36" y="92" width="128" height="8" fill="#17302a" opacity=".2"/></g><g class="glid"><rect x="28" y="68" width="144" height="26" rx="9" fill="url(#gl)"/><rect x="90" y="68" width="20" height="26" fill="url(#go)"/><path d="M100 68C78 38 46 44 58 62 64 71 86 70 100 68z" fill="url(#go)"/><path d="M100 68C122 38 154 44 142 62 136 71 114 70 100 68z" fill="url(#go)"/><circle cx="100" cy="66" r="8" fill="#e9a5b6"/></g></svg>`;
+const greet=()=>{const g=document.createElement('div');g.id='gift';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label','En gave til deg');
+  const under=[...document.body.children].filter(x=>x.id!=='inst'&&!/SCRIPT|STYLE/.test(x.tagName));under.forEach(x=>x.inert=true);
+  g.innerHTML=`<div class="gst"><button class="gbtn" aria-label="Åpne gaven">${GIFT}<span class="spark"></span></button><p class="ghint">Trykk på gaven</p></div><div class="gcard" inert><h2></h2><p class="gt"></p><p class="sig"></p><button class="btn" id="gv">Videre</button></div>`;
+  g.querySelector('h2').textContent=GREET[0];g.querySelector('.gt').textContent=GREET[1];g.querySelector('.sig').textContent=GREET[2];document.body.append(g);
+  const card=g.querySelector('.gcard'),end=()=>{S.greeted=true;save();renderHabits();under.forEach(x=>x.inert=false);g.classList.add('out');setTimeout(()=>g.remove(),400)};
+  g.querySelector('.gbtn').onclick=()=>{if(g.classList.contains('open'))return;g.classList.add('open');const sp=g.querySelector('.spark');
+    for(let i=0;i<26;i++){const d=document.createElement('i'),a=Math.random()*Math.PI*2,r=90+Math.random()*120;d.style.setProperty('--x',Math.cos(a)*r+'px');d.style.setProperty('--y',Math.sin(a)*r-60+'px');d.style.background=['#f2d684','#eebfcb','#8b72a8','#f3b98f','#7fa9c6'][i%5];d.style.animationDelay=Math.random()*.15+'s';sp.append(d)}
+    setTimeout(()=>{g.classList.add('rise');card.inert=false},420)};
+  g.querySelector('#gv').onclick=()=>{if(Object.values(S.done).some(a=>a.length))return end();
+    const pick=new Set(),own=[];
+    const draw=()=>{const n=pick.size;card.innerHTML=`<h2 class="sm">Velg vanene dine</h2><p class="gt sm">Hva vil du gjøre litt av hver dag? Du kan endre dem når du vil.</p><div class="vch">${[...VANER,...own].map(([id,t])=>`<button type="button" data-v="${id}" aria-pressed="${pick.has(id)}">${esc(t)}</button>`).join('')}</div><form class="vown"><input type="text" id="vEgen" placeholder="Skriv din egen" aria-label="Skriv din egen vane"><button class="ghost">Legg til</button></form><button class="btn" id="vOk"${n?'':' disabled'}>${n?(n===1?'Start med 1 vane':'Start med '+n+' vaner'):'Velg minst én'}</button>`;
+      card.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v,y=card.scrollTop;pick.has(v)?pick.delete(v):pick.add(v);draw();card.scrollTop=y;card.querySelector(`[data-v="${v}"]`).focus({preventScroll:true})});
+      card.querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('#vEgen').value.trim();if(!t)return;const id=uid();own.push([id,t]);pick.add(id);draw()};
+      card.querySelector('#vOk').onclick=()=>{S.habits=[...VANER,...own].filter(v=>pick.has(v[0])).map(([id,name])=>({id,name}));end()}};
+    card.classList.add('swap');draw()}};
 const start=Math.max(0,PAGES.findIndex(p=>p.id===location.hash.slice(1)));
 setCur(start);setTimeout(()=>{placePill();$('#toc').classList.add('ready')},350);if(start)requestAnimationFrame(()=>pages.scrollTo({left:start*pages.clientWidth}));
+if(!S.greeted)greet();
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();location.reload()}},60000);
 }
 </script>
