@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://eliasfassotte.github.io/Julegaver/henny/">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="ikon-180.png">
-<script>window.HV='?v=3a9e15be';{let s='oslo';try{s=JSON.parse(localStorage.getItem('sprett2')||'{}').sted||s}catch(e){}for(const f of['figur.js','fig3d.js','sted/verden.js','sted/s-'+s+'.js']){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=f+HV;document.head.append(l)}}</script>
+<script>window.HV='?v=d95d318c';{let s='oslo';try{s=JSON.parse(localStorage.getItem('sprett2')||'{}').sted||s}catch(e){}for(const f of['figur.js','fig3d.js','sted/verden.js','sted/s-'+s+'.js']){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=f+HV;document.head.append(l)}}</script>
 <link rel="icon" type="image/png" href="ikon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700;800&display=swap">
@@ -51,7 +51,7 @@ nav button[aria-current=page]{color:var(--ink);font-weight:700}nav button[aria-c
 /* toppscene */
 .hero{position:relative;height:clamp(360px,60vh,620px);overflow:hidden;background:#cfe3ee}
 .hero.natt{background:#101b33;color:#fff}
-#hc,.hc{position:absolute;inset:0;width:100%;height:100%}#hc{background:var(--po) 50% 50%/cover}.natt #hc{background-color:#33415f;background-blend-mode:multiply}
+#hc,.hc{position:absolute;inset:0;width:100%;height:100%}#hc{background:var(--po) 50% 50%/cover}.natt #hc,.gull #hc,.graa #hc{background-blend-mode:multiply;background-color:#33415f}.gull #hc{background-color:#d9a98c}.graa #hc{background-color:#a9b4be}
 .hero::after{content:"";position:absolute;inset:0 0 58%;background:radial-gradient(90% 110% at 8% 22%,rgba(10,24,48,.5),rgba(10,24,48,0) 78%),linear-gradient(rgba(10,24,48,.58),rgba(10,24,48,.3) 55%,rgba(10,24,48,0));pointer-events:none}
 .kn{display:grid;gap:10px;pointer-events:auto}.drahint{position:absolute;z-index:2;left:20px;bottom:42px;color:#fff;font-weight:700;font-size:14px;background:rgba(10,24,48,.55);border-radius:10px;padding:6px 12px;pointer-events:none}
 .steder{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.steder button{border-radius:18px;overflow:hidden;position:relative;aspect-ratio:1.25;background:#8fa9bb;text-align:start}.steder img{width:100%;height:100%;object-fit:cover;display:block}.steder b{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;color:#fff;font-size:17px;background:linear-gradient(transparent,rgba(10,24,48,.8))}.steder [aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px #ff6a2b}.steder button:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:2.4}
@@ -197,6 +197,29 @@ textarea{min-height:92px;resize:vertical}.two{display:grid;grid-template-columns
 <div id="toast" role="status"></div>
 <script>
 {
+/* Årstid, vær og lys i 3D-verdenen. Regnes ut på mobilen fra dato og klokkeslett. Været er typisk for årstiden på stedet, ikke en værmelding. */
+/* br: breddegrad. mid: når sola står høyest i vintertid. st: sommertid [fra, til] som måned*100+dag. Per måned: sol, nedbør, tåke og dis i prosent, resten er skyer */
+const KLIMA={
+ oslo:{br:59.9,mid:12.28,st:[329,1025],sol:[34,38,44,46,50,50,46,46,44,34,24,28],ned:[28,24,20,20,20,24,26,26,26,32,34,30],taake:[4,4,2,0,0,0,0,0,4,8,8,6]},
+ stavanger:{br:59,mid:12.62,st:[329,1025],sol:[24,28,34,42,48,48,44,42,34,26,20,20],ned:[42,38,32,26,22,24,28,32,38,44,46,44],taake:[2,2,2,4,4,4,2,2,2,2,2,2]},
+ sf:{br:37.8,mid:12.16,st:[314,1107],sol:[42,42,48,58,56,50,42,44,60,62,50,42],ned:[32,32,26,12,4,0,0,0,2,8,20,30],taake:[8,6,4,4,14,32,44,42,22,12,8,8]},
+ india:{br:27.2,mid:12.3,sol:[46,66,72,62,54,40,20,22,48,76,70,52],ned:[6,6,4,4,6,26,56,54,30,4,2,4],taake:[36,14,2,0,0,0,0,0,0,4,14,32],dis:[0,2,10,26,34,20,0,0,2,8,6,2]},
+ egypt:{br:29.98,mid:11.92,st:[425,1030],sol:[66,64,58,56,64,84,88,88,84,76,72,68],ned:[6,5,3,1,0,0,0,0,0,1,3,5],taake:[6,4,2,0,0,0,0,0,0,2,4,6],dis:[4,8,20,28,20,6,4,4,6,8,6,4]}};
+const vaerTall=(s,n)=>{let h=2166136261;for(const c of s+n)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;return(h>>>0)/4294967296};
+/* sted, tidspunkt (klokka på mobilen gjelder på stedet), og eventuelt faste valg til prøving */
+function vaerNaa(sted,d,fast={}){const K=KLIMA[sted]||KLIMA.oslo,D=Math.PI/180,m=d.getMonth(),dag=d.getDate(),md=(m+1)*100+dag,nr=Math.round((Date.UTC(2001,m,dag)-Date.UTC(2001,0,1))/864e5)+1,kl=d.getHours()+d.getMinutes()/60,B=2*Math.PI*(nr-81)/364,tj=(9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B))/60;
+ const dek=-23.44*Math.cos(2*Math.PI*(nr+10)/365.25)*D,midt=K.mid-tj+(K.st&&md>=K.st[0]&&md<K.st[1]?1:0),hoyde=t=>Math.asin(Math.sin(K.br*D)*Math.sin(dek)+Math.cos(K.br*D)*Math.cos(dek)*Math.cos((t-midt)*15*D))/D;
+ const el=hoyde(kl),topp=90-K.br+dek/D,morgen=((kl-midt+36)%24)<12,gull=Math.min(7,topp*.5);
+ const lys=el<-6?'natt':el<-.9?'skumring':el<gull?'gull':'dag';
+ const norge=sted==='oslo'||sted==='stavanger',aarstid=md>=1201||md<316?'vinter':md<601?'vaar':md<901?'sommer':'host';
+ const n=vaerTall(sted,d.getFullYear()+'-'+md+(kl<13?'f':'e'))*100,a=K.ned[m],b=a+K.taake[m],c=b+(K.dis?K.dis[m]:0);let vaer=n<a?'regn':n<b?'taake':n<c?'dis':n<c+K.sol[m]?'sol':'skyer';
+ const p=vaerTall(sted,'dekke'+d.getFullYear()+'-'+md),kuldeOslo=md>=1201||md<326,hvit=sted==='oslo'?kuldeOslo||(md>=1115||md<410)&&p<.3:sted==='stavanger'&&(md>=1215||md<301)&&p<.35;
+ if(vaer==='regn'&&(hvit||sted==='oslo'&&kuldeOslo))vaer='sno';
+ /* løvet i Norge: bare greiner, blomstring, grønt og høstfarger. Ellers er trærne grønne hele året */
+ const lauv=!norge?'gronn':md>=1112||md<418?'bar':md<601?'vaar':md<912?'gronn':'host';
+ const v={sted,lys,morgen,el,vaer,aarstid,lauv,sno:hvit||vaer==='sno',kald:norge&&(md>=1101||md<416),...fast};if('sno'in fast===false&&fast.vaer==='sno')v.sno=true;
+ v.hoy=v.lys==='dag'?Math.max(10,Math.min(60,Math.round(v.el/10)*10)):0;v.id=[sted,v.lys,v.morgen?'m':'k',v.vaer,v.aarstid,v.lauv,v.sno?1:0,v.hoy].join('.');return v}
+
 /* Treningsplanen: 36 uker, mandag 11. januar til lørdag 18. september 2027.
    Bygget på råd fra Olympiatoppen (intensitetsskala, forhold mellom drag og pause), Løplabbet (nybegynner, nybegynner pluss, mosjonist),
    Oslo Maratons treningsprogram og forskning på løpeskader (langturen øker aldri mer enn 10 % fra de siste fire ukene). */
@@ -596,7 +619,9 @@ const dot=s=>`<span class="dot ${s.done?'done':''}" style="${tc(s)}">${svg(T(s).
 const sub=s=>s.t==='k'?hm(s.sec):'ca. '+hm(s.sec);
 const row=(s,o={})=>`<button class="row ${s.skip&&!s.done?'off':''}" data-s="${s.id}">${dot(s)}<span class="g"><b>${s.name}</b><small>${T(s).n} · ${s.done||s.skip?'':o.day===false?'kl. '+tidOf(s)+' · ':''}${o.day===false?sub(s):DAY[wd(s.date)]+' '+sd(s.date)+(s.done||s.skip?'':' kl. '+tidOf(s))}${s.done?' · gjort':s.skip?' · hoppet over':''}</small></span>${svg(IC.r)}</button>`;
 const wireS=r=>{r.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>detail(b.dataset.s));r.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const s=byId(b.dataset.play);harDrag(s)?intervall(s.id):play(s)})};
-const erNatt=()=>{const h=now().getHours(),m=now().getMonth(),[a,b]=m<1||m>9?[8,16]:m<3?[7,18]:m<4||m>8?[6,20]:[4,22];return h<a||h>=b};
+/* årstid, vær og lys i 3D-verdenen etter datoen og klokka */
+const vaerFor=st=>vaerNaa(st||S.sted,now()),lysKl=v=>v.lys==='natt'||v.lys==='skumring'?'natt':v.lys==='gull'?'gull':v.vaer==='sol'?'':'graa',hilsen=()=>{const h=now().getHours();return h<5?'God natt':h<10?'God morgen':h<18?'Hei':'God kveld'};
+function nyttLys(){const h=$('#p0 .hero');if(!h)return;const k=lysKl(vaerFor());for(const c of['natt','gull','graa'])h.classList.toggle(c,c===k);const e=h.querySelector('#hils');if(e)e.textContent=hilsen()+(S.name?', '+S.name:'')}
 /* hvilken uke er det tid for å se tilbake på? */
 function refUke(){if(today()<START)return 0;const w=curW(),har=x=>S.ref.some(r=>r.w===x),d=diff(today(),START)-(w-1)*7,ferdig=week(w).filter(s=>s.t!=='k').every(s=>s.done||s.skip);if((d===6||ferdig)&&!har(w)&&w<ALLW)return w;if(d<=3&&w>1&&!har(w-1))return w-1;return 0}
 const mndTid=()=>{if(today()<START||curW()>=34)return false;const sist=S.mnd.length?unkey(S.mnd[S.mnd.length-1].at):START;return diff(today(),sist)>=28};
@@ -606,10 +631,10 @@ function boost(c,e){if(V3!=='ja'||!VIS.ver?.tapp)return false;const b=c.getBound
 const HK={az:189,h:1.25,d:5.2,m:1.14,fov:36},draNaa=()=>{$('#dh')?.remove();if(!S.dratt){S.dratt=1;save()}};
 function stedArk(){sheet(`<h2>Hvor vil du løpe?</h2><div class="steder">${Object.entries(STED).map(([k,n])=>`<button type="button" class="tap" data-v="${k}" aria-pressed="${S.sted===k}"><img src="sted/t-${k}.webp" alt="" loading="lazy"><b>${n}</b></button>`).join('')}</div>`,r=>r.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.sted=b.dataset.v;save();render();close()}))}
 function rToday(){const w=curW(),p=phaseOf(w),pi=PHASES.indexOf(p),t=today(),A=all(),open=A.filter(s=>!s.done&&!s.skip),td=open.filter(s=>+s.date===+t),nx=open.find(s=>s.date>t),left=diff(RACE,t);
- const main=td[0]||nx,pre=t<START,L=logs()[0],away=!pre&&w>1&&left>0&&(!L||diff(t,unkey(L.at))>13),natt=erNatt(),ru=refUke(),mn=mndTid(),race=S.done['w'+ALLW+'-l'],[gj,tot]=planTall();
- const h=now().getHours(),hi=h<5?'God natt':h<10?'God morgen':h<18?'Hei':'God kveld';
+ const main=td[0]||nx,pre=t<START,L=logs()[0],away=!pre&&w>1&&left>0&&(!L||diff(t,unkey(L.at))>13),lk=lysKl(vaerFor()),ru=refUke(),mn=mndTid(),race=S.done['w'+ALLW+'-l'],[gj,tot]=planTall();
+ const hi=hilsen();
  const card=main?`<article class="scard" style="${tc(main)}"><div class="top"><span>${rel(main.date)} kl. ${tidOf(main)}</span><span>${T(main).n}</span></div><h2>${main.name}</h2><p>${main.tip}</p>${bars(main)}<div class="acts"><button class="btn" data-play="${main.id}">${svg(IC.play)}Start økta</button><button class="btn alt" data-s="${main.id}">Se mer</button></div></article>`:`<article class="scard" style="--c:#157a5a;--f:#fff"><h2>${left<0||race?'Du klarte det!':'Ingen flere økter'}</h2><p>${race?'Du har løpt et halvmaraton. Det er det ikke alle som kan si.':'Alt i planen er gjort eller lagt bort.'}</p></article>`;
- const p0=$('#p0');p0.innerHTML=`<div class="hero ${natt?'natt':''}"><div id="hc" style="--po:url(sted/p-${S.sted}.webp)"></div><div class="in txt"><div><p>${hi}${S.name?', '+esc(S.name):''}</p>${left>0?`<h1>${left}</h1><p>${left===1?'dag':'dager'} til Oslo halvmaraton</p><div class="hp"><i class="bar"><u style="width:${gj/tot*100}%"></u></i><span>${gj} av ${tot} økter gjort</span></div>`:`<h1 class="s">${left===0?'I dag løper du!':'Halvmaraton er løpt'}</h1>`}</div><div class="kn"><button class="rnd" id="set" aria-label="Innstillinger">${svg(IC.cog)}</button><button class="rnd" id="stb" aria-label="Bytt sted. Nå: ${STED[S.sted]}">${svg(IC.pin)}</button></div></div>${S.dratt?'':'<p class="drahint" id="dh">Dra for å snu</p>'}</div>
+ const p0=$('#p0');p0.innerHTML=`<div class="hero ${lk}"><div id="hc" style="--po:url(sted/p-${S.sted}.webp)"></div><div class="in txt"><div><p id="hils">${hi}${S.name?', '+esc(S.name):''}</p>${left>0?`<h1>${left}</h1><p>${left===1?'dag':'dager'} til Oslo halvmaraton</p><div class="hp"><i class="bar"><u style="width:${gj/tot*100}%"></u></i><span>${gj} av ${tot} økter gjort</span></div>`:`<h1 class="s">${left===0?'I dag løper du!':'Halvmaraton er løpt'}</h1>`}</div><div class="kn"><button class="rnd" id="set" aria-label="Innstillinger">${svg(IC.cog)}</button><button class="rnd" id="stb" aria-label="Bytt sted. Nå: ${STED[S.sted]}">${svg(IC.pin)}</button></div></div>${S.dratt?'':'<p class="drahint" id="dh">Dra for å snu</p>'}</div>
  <div class="in today">${S.run&&Date.now()-S.run.at<144e5?`<button class="btn red w" id="resume" style="margin-bottom:12px">Fortsett økta du holdt på med</button>`:''}${card}</div>
  <div class="in">${td.length>1?`<div style="margin-top:8px">${td.slice(1).map(s=>row(s,{day:false})).join('')}</div>`:''}
  ${glemtKort()}
@@ -620,7 +645,7 @@ function rToday(){const w=curW(),p=phaseOf(w),pi=PHASES.indexOf(p),t=today(),A=a
  ${away?`<div class="note"><div><p><b>Fint at du er her.</b> Har du hatt en pause, kan du ta denne uka i lettere versjon og så følge planen videre.</p><button class="lnk" id="easy">Gjør uka lettere</button></div></div>`:''}
  <section class="sec"><div class="sh"><h2>Uke ${w}</h2><span class="mut sm">${p.n}</span></div><div class="wk">${[0,1,2,3,4,5,6].map(i=>{const d=addD(START,(w-1)*7+i),x=A.filter(s=>+s.date===+d),r=x.find(s=>s.t!=='k')||x[0],c=+d===+t?'td':'';return r?`<button class="${c}" data-s="${r.id}" aria-label="${cap(DAY[i])}: ${T(r).n}">${DAY[i].slice(0,3)}${dot(r)}</button>`:`<span class="${c}">${DAY[i].slice(0,3)}<i class="dot no"></i></span>`}).join('')}</div></section>
  ${veiKort()}</div>`;
- if(!heroC){heroC=document.createElement('canvas');heroC.className='hc';heroC.setAttribute('role','img');heroC.setAttribute('aria-label','Figuren din løper. Dra for å snu.');heroC.onclick=e=>boost(heroC,e);$('#hc').append(heroC);meF=fig3(heroC,{mode:'run',scene:'ute',sted:S.sted,fase:pi,natt,fps:30,maks:2,dra:true,still:true,utkam:HK,paaDra:draNaa})}else{$('#hc').append(heroC);meF.opt({fase:pi,natt,sted:S.sted})}
+ if(!heroC){heroC=document.createElement('canvas');heroC.className='hc';heroC.setAttribute('role','img');heroC.setAttribute('aria-label','Figuren din løper. Dra for å snu.');heroC.onclick=e=>boost(heroC,e);$('#hc').append(heroC);meF=fig3(heroC,{mode:'run',scene:'ute',sted:S.sted,vaer:vaerFor,fps:30,maks:2,dra:true,still:true,utkam:HK,paaDra:draNaa})}else{$('#hc').append(heroC);meF.opt({sted:S.sted})}
  const hero=p0.querySelector('.hero');if(V3==='nei'){$('#dh')?.remove();$('#hc').innerHTML='<svg class="hc" viewBox="-60 -128 120 136"><g data-fig></g></svg>';mkFig($('#hc svg'),{mode:'run',speed:.9})}
  $('#stb').onclick=stedArk;veiFlytt();$('#vmer').onclick=()=>go(3);const np=$('#vnp');if(np)np.onclick=()=>{go(3);const m=$('#p3 .mil');$('#p3').scrollTop+=m.getBoundingClientRect().top-120};
  $('#set').onclick=settings;const q=(i,f)=>{const e=$(i);if(e)e.onclick=f};q('#askw',()=>refleksjon(ru));q('#askm',manedlig);
@@ -872,7 +897,7 @@ function lydvalg(s,videre){sheet(`<h2>Lyd på økta</h2><p>${s.t==='k'?'Du høre
 function play(s,re){if($('#play'))return;const ro=harDrag(s);if(!S.told&&!re){lydvalg(s,()=>play(s));return}
  const N=s.steps.length,start=[];let tot=0;for(const x of s.steps){start.push(tot);tot+=x.sec}const st={id:s.id,t:re?.t||0,brukt:re?.brukt||0,mode:s.t==='r'?'musikk':S.lyd,pa:false,at:Date.now()};if(re&&re.mode==='musikk'&&!re.pa)st.t=Math.min(tot+(s.open?9e3:-1),re.t+(Date.now()-re.at)/1000);
  const d=document.createElement('div');d.id='play';d.innerHTML=`${ro?'':`<div class="sc"${s.t==='k'?'':` style="background:url(sted/p-${S.sted}.webp) 50% 60%/cover"`}>${cv3('sc3')}</div>`}<div class="pt"><button class="rnd" id="qx" aria-label="Avslutt">${svg(IC.x)}</button><span id="ptot"></span><button class="rnd" id="snd" aria-label="Lyd av eller på"></button></div><div class="mid"><h2 id="pl"></h2><div class="clock" id="pc"></div><p class="nx" id="pn"></p></div><div class="pb">${s.steps.map(x=>`<i class="${x.k}" style="flex:${x.sec}"></i>`).join('')}</div><div class="ctl"><button id="pv" aria-label="Forrige">${svg(IC.prev)}</button><button class="pp" id="pp" aria-label="Pause"></button><button id="nx" aria-label="Neste">${svg(IC.next)}</button></div><p class="lk">${st.mode==='lukket'?'Lås mobilen når du vil. Lydene fortsetter, og du styrer økta fra låsskjermen.':s.t==='r'?'':'La skjermen være på.'}</p>`;
- document.body.append(d);meF?.pause(true);const q=x=>d.querySelector(x),k0=s.t==='k',f3=ro?{set(){},pause(){}}:fig3(q('.sc3'),k0?{mode:'idle',fps:30}:{mode:'run',scene:'ute',sted:S.sted,fase:PHASES.indexOf(phaseOf(s.w)),natt:erNatt(),fps:24,maks:1.5,dra:true,still:true,utkam:{az:196,h:1.2,d:4.5,m:1.0,fov:36}}),barsE=d.querySelectorAll('.pb i');d.classList.toggle('iv',ro);if(!k0&&!ro)q('.sc3').onclick=e=>boost(q('.sc3'),e);d.classList.toggle('k',k0);let shown=-1,half=false,iv,wl,dead=false,K,sistLagt=0;
+ document.body.append(d);meF?.pause(true);const q=x=>d.querySelector(x),k0=s.t==='k',f3=ro?{set(){},pause(){}}:fig3(q('.sc3'),k0?{mode:'idle',fps:30}:{mode:'run',scene:'ute',sted:S.sted,vaer:vaerFor,fps:24,maks:1.5,dra:true,still:true,utkam:{az:196,h:1.2,d:4.5,m:1.0,fov:36}}),barsE=d.querySelectorAll('.pb i');d.classList.toggle('iv',ro);if(!k0&&!ro)q('.sc3').onclick=e=>boost(q('.sc3'),e);d.classList.toggle('k',k0);let shown=-1,half=false,iv,wl,dead=false,K,sistLagt=0;
  const lab=x=>x.k==='ex'||x.k==='vis'?EX[x.x].n:x.l,keep=()=>{st.t=K?K.t():st.t;st.at=Date.now();S.run={...st};if(!DEMO)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sistLagt=Date.now()};
  const lock=async()=>{if(st.mode==='lukket')return;try{wl=await navigator.wakeLock?.request('screen')}catch(e){}};const vis=()=>{if(!document.hidden&&!dead){lock();tick()}};document.addEventListener('visibilitychange',vis);
  const idx=t=>{let i=0;while(i<N-1&&t>=start[i+1]-.02)i++;return i};
@@ -937,7 +962,7 @@ function sjekkKopi(o){const f=()=>{throw 0},hx=c=>/^#[0-9a-f]{6}$/i.test(c),dt=c
  for(const r of o.ref||[])if(!tl(r.w,1,ALLW)||!dt(r.at))f();for(const r of o.mnd||[])if(!dt(r.at))f();if(o.days&&!['i','s','l'].every(k=>tl(o.days[k],0,6)))f();if(o.lyd&&!['lukket','musikk'].includes(o.lyd))f()}
 function onboard(){const o=document.createElement('div');o.id='ob';document.body.append(o);let i=0,f=null;const draw=()=>{o.scrollTop=0;
   o.innerHTML=`<div class="top3 s${i+1}">${cv3('of')}</div><div class="in">${[`<h1>Lag løperen din</h1><p class="mut" style="margin-bottom:14px">Dra for å snu figuren. Du vinner mer utstyr når du når milepælene.</p>${lookForm()}<button class="btn w" id="ok">Dette er meg</button>`,`<h1>Når passer det å trene?</h1><p style="margin-bottom:16px">Planen starter 11. januar og ender med Oslo halvmaraton 18. september. Du løper tre dager i uka. Trykk på dagen og klokkeslettet som passer for hver økt.</p>${daySeg()}<p style="margin-top:18px">Etter hver uke skriver du noen ord om hvordan det gikk. Da tilpasses planen til deg.</p><button class="btn w" id="ok">Vis meg planen</button>`][i]}</div>`;
-  f=fig3(o.querySelector('.of'),i===0?{mode:'idle',dra:true,se:1,kam:fk==='ansikt'?KA:KH,look:lookF()}:{mode:'wave',scene:'ute',sted:S.sted,fase:2,natt:false,dra:true});if(i===0)wireLook(o,f);const u=i===1?wireDays(o):null;o.querySelector('#ok').onclick=()=>{if(i===0)VIS_bytt();if(u){S.days=u();S.tid=u.tid()}if(++i<2){save();draw()}else{S.on=1;save();render();o.remove();confetti();setTimeout(guide,RM?0:1900)}}};draw()}
+  f=fig3(o.querySelector('.of'),i===0?{mode:'idle',dra:true,se:1,kam:fk==='ansikt'?KA:KH,look:lookF()}:{mode:'wave',scene:'ute',sted:S.sted,vaer:vaerFor,dra:true});if(i===0)wireLook(o,f);const u=i===1?wireDays(o):null;o.querySelector('#ok').onclick=()=>{if(i===0)VIS_bytt();if(u){S.days=u();S.tid=u.tid()}if(++i<2){save();draw()}else{S.on=1;save();render();o.remove();confetti();setTimeout(guide,RM?0:1900)}}};draw()}
 /* ---- første åpning: gave og hilsen fra Elias, og en guide i selve appen ---- */
 const HILSEN=['God jul, Henriette!','Denne løpeappen er laget for deg.\n\nDen tar deg fra den aller første løpeturen til halvmaraton i Oslo, én økt av gangen. Heia deg!','Klem fra Elias'];
 const PAKKE=`<svg viewBox="0 0 200 200" class="gsvg" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a4a"/><stop offset="1" stop-color="#d8481a"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5e"/><stop offset="1" stop-color="#e9581f"/></linearGradient><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34477a"/><stop offset="1" stop-color="#14213a"/></linearGradient></defs>
@@ -992,12 +1017,12 @@ if(DEMO){S.on=1;S.told=1;all().filter(s=>s.date<today()&&!['w6-s','w11-kb','w13-
  nav();render();const min=new Promise(r=>setTimeout(r,RM?200:650)),f=Promise.race([document.fonts?.ready||0,new Promise(r=>setTimeout(r,1500))]);if(!DEMO&&!S.gave)gave();else if(!S.on)onboard();
  /* appen vises først, med et stillbilde på forsiden. Så startes 3D */
  Promise.all([min,f]).then(()=>{clearInterval(iv);setTrack(sp,1);setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();setTimeout(start3D,60)},380)},RM?0:260)});navigator.storage?.persist?.().catch(()=>{});stravaBoot()}
-let last=key(today());setInterval(()=>{const k=key(today());if(k!==last){last=k;MEM={};render()}},60000);
+let last=key(today());setInterval(()=>{const k=key(today());if(k!==last){last=k;MEM={};render()}nyttLys()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nyttLys()});
 
 }
 </script>
-<script defer src="figur.js?v=3a9e15be"></script>
-<script defer src="fig3d.js?v=3a9e15be"></script>
+<script defer src="figur.js?v=d95d318c"></script>
+<script defer src="fig3d.js?v=d95d318c"></script>
 <style>
 #inst{position:fixed;inset:0;z-index:100;background:#fff;color:#14213a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));overflow:auto}
 #inst img{width:116px;height:116px;border-radius:22.5%;box-shadow:0 14px 34px rgba(207,67,39,.28)}#inst img.l{width:72px;height:72px}
