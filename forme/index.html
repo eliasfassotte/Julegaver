@@ -269,7 +269,7 @@ textarea{width:100%;min-height:110px;resize:vertical}
 .dbrow b{font:400 19px var(--serif)}
 .dbrow small{color:var(--mut);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-.toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;background:#17302a;color:#fff;border-radius:22px;padding:12px 20px;min-height:48px;font-size:15px;box-shadow:0 10px 30px rgba(23,48,42,.35)}
+.toast{position:fixed;z-index:20;inset:auto;margin:0;border:0;overflow:visible;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;background:#17302a;color:#fff;border-radius:22px;padding:12px 20px;min-height:48px;font-size:15px;box-shadow:0 10px 30px rgba(23,48,42,.35)}
 .toast button{border:0;background:none;color:#c3d8b9;font-weight:700;min-height:44px;margin:-10px -8px -10px 0;padding:0 8px}
 .phb{width:100%;height:100%;border:0;padding:0;background:none;color:inherit;display:grid;place-items:center;border-radius:inherit;overflow:hidden}
 .phb .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:13px;font-weight:700;text-align:start}
@@ -349,6 +349,7 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
 .status{font-size:12px;font-weight:700;color:var(--lt)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:400px){nav.tabs button{font-size:12px;padding:0 4px}}
+@media(max-width:350px){nav.tabs button{font-size:10.5px;padding:0 2px}.tile:not(.big){padding:14px}.tile:not(.big) b{font-size:21px}}
 </style>
 </head>
 <body>
@@ -521,9 +522,9 @@ let S;
 try{S=Object.assign(structuredClone(def),JSON.parse(localStorage.getItem(LS)||'null')||{})}catch(e){S=structuredClone(def)}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S));return true}catch(e){toast('Fikk ikke lagret. Telefonen har lite plass til appen.');return false}};
 let toastT=0;
-const toast=(msg,undo)=>{document.querySelectorAll('.toast').forEach(x=>x.remove());clearTimeout(toastT);const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');const m=document.createElement('span');m.textContent=msg;t.append(m);
+const toast=(msg,undo)=>{document.querySelectorAll('.toast').forEach(x=>x.remove());clearTimeout(toastT);const t=document.createElement('div');t.className='toast';if('popover' in t)t.popover='manual';t.setAttribute('role','status');const m=document.createElement('span');m.textContent=msg;t.append(m);
   if(undo){const b=document.createElement('button');b.type='button';b.textContent='Angre';b.onclick=()=>{t.remove();undo()};t.append(b)}
-  const d=document.querySelector('#dlg');(d&&d.open?d:document.body).append(t);toastT=setTimeout(()=>t.remove(),6000)};
+  const d=document.querySelector('#dlg');(d&&d.open?d:document.body).append(t);if(t.popover)t.showPopover();toastT=setTimeout(()=>t.remove(),6000)};
 /* Sletter ett element og lar det settes tilbake på samme plass */
 const removeItem=(list,id,msg,after)=>{const i=S[list].findIndex(x=>x.id===id);if(i<0)return;const [it]=S[list].splice(i,1);save();after();toast(msg,()=>{S[list].splice(Math.min(i,S[list].length),0,it);save();after()})};
 /* ---- Flytt gamle data til de nye kategoriene (engelske navn og Hobby → Strikking/Sying) ---- */
@@ -548,14 +549,14 @@ const imgLoad=async()=>{const old=[];try{for(let i=0;i<localStorage.length;i++){
   old.forEach(([k,v])=>IMG.set(k,v));
   const db=await idb;if(db){await new Promise(res=>{const c=db.transaction('img').objectStore('img').openCursor();c.onsuccess=()=>{const r=c.result;if(r){if(!IMG.has(r.key))IMG.set(r.key,r.value);r.continue()}else res()};c.onerror=()=>res()});
     if(old.length&&await imgPut(old))old.forEach(([k])=>localStorage.removeItem('md-img-'+k))}
-  [...IMG.keys()].forEach(k=>{if(k.startsWith('fam-')&&!S.fam.some(x=>'fam-'+x.id===k))imgSet(k,null)});
+  if(S.fam.length)[...IMG.keys()].forEach(k=>{if(k.startsWith('fam-')&&!S.fam.some(x=>'fam-'+x.id===k))imgSet(k,null)});
   if(IMG.size)renderHobby();renderPhoto()};
 
 /* ---- Topp: dato, hilsen ---- */
 const now=new Date();
 $('#dato').textContent=cap(DAG[now.getDay()])+' '+now.getDate()+'. '+MND[now.getMonth()];
-const hr=now.getHours();
-$('#hilsen').textContent=(hr<5?'God natt':hr<10?'God morgen':hr<18?'God dag':'God kveld')+', mamma';
+const hello=()=>{const hr=new Date().getHours();$('#hilsen').textContent=(hr<5?'God natt':hr<10?'God morgen':hr<18?'God dag':'God kveld')+', mamma'};
+hello();
 
 const doyOf=d=>Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(d.getFullYear(),0,0))/864e5);
 /* ---- Dagens vers: BibleGateway (DNB 1930), med reserveliste etter kirkeåret ---- */
@@ -603,7 +604,7 @@ const famSheet=()=>{const a=S.fam.filter(x=>imgGet('fam-'+x.id));
   <div class="acts"><span></span><button class="ghost" id="lukk">Lukk</button></div>`;
   $('#lukk').onclick=()=>dlg.close();
   $('#dlgIn').querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>removeItem('fam',b.dataset.fam,'Bildet er fjernet.',()=>{renderPhoto();if(dlg.open&&$('#famI'))famSheet()}));
-  $('#famI').onchange=async e=>{const fs=[...e.target.files];let ok=0;for(const [i,f] of fs.entries()){$('#famM').textContent='Legger til '+(i+1)+' av '+fs.length+' …';const im=await resize(f,1400);if(!im)continue;const id=uid();if(!await imgSet('fam-'+id,im))break;S.fam.push({id});ok++}
+  $('#famI').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;let ok=0;for(const [i,f] of fs.entries()){$('#famM').textContent='Legger til '+(i+1)+' av '+fs.length+' …';const im=await resize(f,1400);if(!im)continue;const id=uid();if(!await imgSet('fam-'+id,im))break;S.fam.push({id});ok++}
     save();renderPhoto();if(dlg.open&&$('#famI'))famSheet();toast(ok===fs.length?(ok===1?'Bildet er lagt til.':ok+' bilder er lagt til.'):ok+' av '+fs.length+' bilder ble lagt til.')};
   if(!dlg.open){dlg.showModal();document.activeElement&&document.activeElement.blur()}};
 
@@ -625,7 +626,7 @@ $('#redVaner').onclick=()=>{
   const draw=()=>{$('#dlgIn').innerHTML=`<h2>Endre vaner</h2><p class="meta" style="margin:-8px 0 0">Trykk på en vane for å gi den nytt navn.</p><ul class="list">${S.habits.map(hb=>`<li class="row"><input type="text" class="hedit" data-hn="${esc(hb.id)}" value="${esc(hb.name)}" aria-label="Navn på vane"><button class="icon" data-del="${esc(hb.id)}" aria-label="Fjern ${esc(hb.name)}">${TRASH}</button></li>`).join('')||'<li><p class="empty">Ingen vaner.</p></li>'}</ul>
   <form class="add" id="nyVane"><input type="text" id="vNavn" placeholder="Ny vane" aria-label="Ny vane" required><button class="btn">Legg til</button></form>
   <div class="acts"><span></span><button class="btn" id="lukk">Ferdig</button></div>`;
-  $('#dlgIn').querySelectorAll('[data-hn]').forEach(i=>i.onchange=()=>{const h=S.habits.find(x=>x.id===i.dataset.hn),v=i.value.trim();if(h&&v){h.name=v;save();renderHabits()}else i.value=h?h.name:''});
+  $('#dlgIn').querySelectorAll('[data-hn]').forEach(i=>{const h=S.habits.find(x=>x.id===i.dataset.hn);i.oninput=()=>{const v=i.value.trim();if(h&&v){h.name=v;save();renderHabits()}};i.onblur=()=>{if(h&&!i.value.trim())i.value=h.name}});
   $('#dlgIn').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>removeItem('habits',b.dataset.del,'Vanen er fjernet.',()=>{if(dlg.open&&$('#nyVane'))draw();renderHabits()}));
   $('#nyVane').onsubmit=e=>{e.preventDefault();const n=$('#vNavn').value.trim();if(n){S.habits.push({id:uid(),name:n});save();draw();renderHabits();$('#vNavn').focus()}};
   $('#lukk').onclick=()=>dlg.close()};
@@ -660,7 +661,7 @@ const gSync=async()=>{if(!G.url)return;if(G.busy){G.again=true;return}G.busy=tru
     seen.forEach((v,id)=>G.fresh.delete(id));G.fresh.forEach((t,id)=>{if(Date.now()-t>12e4)G.fresh.delete(id)});
     /* Endret eller slettet i Google Kalender: gjør det samme med kopien i appen */
     S.events=S.events.filter(e=>{if(!e.gid||!known.has(e.gid)||G.fresh.has(e.gid))return true;const v=seen.get(e.gid);if(v){e.title=v.title;if(!repOf(e)){e.date=v.date;e.time=v.time}return true}
-      return repOf(e)?e.date>=key(ranges[0][1]):!inR(e.date)});
+      return repOf(e)?e.date>=key(ranges[0][1])||e.date.endsWith('02-29'):!inR(e.date)});
     G.have.clear();ranges.forEach(([a,b])=>{for(const d=new Date(a);d<b;d.setMonth(d.getMonth()+1))G.have.add(ymOf(d))});
     G.at=Date.now();G.msg=(j.added||[]).some(a=>a.err)?'Noen avtaler kom ikke inn i Google Kalender. Appen prøver igjen.':'';save();
     if(j.added&&j.added.length===30&&j.added.some(a=>a.gid)||G.q.some(q=>q.at<=Date.now()))G.again=true}
@@ -687,7 +688,10 @@ const ics=()=>{const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//forME//EN'],x
   S.events.forEach(ev=>{const d=ev.date.replace(/-/g,'');L.push('BEGIN:VEVENT','UID:'+ev.id+'@forme','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','SUMMARY:'+x(ev.title));
     if(ev.time){const t=ev.time.replace(':','')+'00',[h,mi]=ev.time.split(':').map(Number);L.push('DTSTART:'+d+'T'+t,'DTEND:'+d+'T'+pad(Math.min(23,h+1))+pad(mi)+'00')}else{const n=parse(ev.date);n.setDate(n.getDate()+1);L.push('DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+key(n).replace(/-/g,''))}
     {const FQ={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[repOf(ev)];if(FQ)L.push('RRULE:FREQ='+FQ)}L.push('END:VEVENT')});L.push('END:VCALENDAR');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download='forME-kalender.ics';document.body.append(a);a.click();a.remove()};
+  const blob=new Blob([L.join('\r\n')],{type:'text/calendar'}),name='forME-kalender.ics';
+  const down=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()};
+  try{const f=new File([blob],name,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')down()});return}}catch(e){}
+  down()};
 const GLOGO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3" fill="#fff"/><path d="M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2H3z" fill="#4285f4"/><text x="12" y="18.5" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="8.5" fill="#4285f4">31</text></svg>';
 const renderG=()=>{const el=$('#gcal');if(!el)return;const w=S.events.filter(e=>!e.gid).length;
   const h=G.url?`<div class="gh">${GLOGO}<div><b>Koblet til Google Kalender</b><p>${G.busy?'Oppdaterer …':G.at?'Oppdatert '+(key(new Date(G.at))===today()?'kl. ':fmt(key(new Date(G.at)))+' kl. ')+pad(new Date(G.at).getHours())+':'+pad(new Date(G.at).getMinutes()):'Venter på første oppdatering'}${w&&!G.busy?' · '+w+' venter på å bli sendt':''}</p></div></div><div class="ga"><button class="ghost" id="gNow"${G.busy?' disabled':''}>Oppdater nå</button><button class="ghost" id="gOut">Koble fra</button></div>`
@@ -725,7 +729,7 @@ const IDEAS=[['Bursdag','y','fam'],['Middag','','fam'],['Besøk','','venner'],['
 const PAL=['#2f8a5c','#6b5ba8','#c0504d','#d08a1e','#2f74a8','#a8486a','#5c7a2f','#8a5a3c'];
 const addEv=async(t,time,rep,cat)=>{const ev={id:uid(),date:sel,time,title:t,rep,cat};if(rep==='y')ev.yearly=true;S.events.push(ev);save();renderCal();renderIdx();gSync()};
 let dsCat='';
-const daySheet=()=>{const sd=parse(sel),l=evOn(sel);
+const daySheet=clear=>{const sd=parse(sel),l=evOn(sel),keep=!clear&&dlg.open&&$('#dsF')?[$('#dsT').value,$('#dsTid').value,$('#dsR').value]:null;if(!dlg.open)dsCat='';
   $('#dlgIn').innerHTML=`<div class="shd"><button class="icon" id="dsPrev" aria-label="Dagen før"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="mid"><div class="status">${sel===today()?'I dag':cap(DAG[sd.getDay()])}${sd.getFullYear()!==now.getFullYear()?' · '+sd.getFullYear():''}</div><h2 style="margin-top:4px">${sd.getDate()}. ${MND[sd.getMonth()]}</h2>${sel!==today()?'<button class="lnk" id="dsIdag" style="min-height:30px;font-size:13px">Gå til i dag</button>':''}</div><button class="icon" id="dsNext" aria-label="Dagen etter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
   ${l.length?`<ul class="list">${l.map(ev=>evRow(ev)).join('')}</ul>`:'<p class="empty" style="text-align:center;padding:0">Ingenting planlagt ennå.</p>'}
   <div><div class="meta" style="margin:0 2px 8px">Forslag</div><div class="chips" style="margin:0 -20px;padding:0 20px">${IDEAS.map(([t,r,c])=>`<button type="button" data-idea="${t}" data-r="${r}" data-c="${c}">${t}</button>`).join('')}</div></div>
@@ -739,13 +743,14 @@ const daySheet=()=>{const sd=parse(sel),l=evOn(sel);
     $('#dsCats').querySelectorAll('[data-ecat]').forEach(b=>b.onclick=()=>{dsCat=dsCat===b.dataset.ecat?'':b.dataset.ecat;drawCats()});
     $('#dsNyKat').onclick=()=>{const w=$('#dsCats').parentElement;const box=document.createElement('div');box.className='newcat';box.innerHTML='<input type="text" id="nkNavn" placeholder="Navn på kategori" aria-label="Navn på kategori"><button type="button" class="btn" id="nkOk">Lagre</button>';w.append(box);$('#dsNyKat').hidden=true;$('#nkNavn').focus();$('#nkNavn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#nkOk').click()}};
       $('#nkOk').onclick=()=>{const n=$('#nkNavn').value.trim();if(!n)return;const c={id:uid(),n,c:PAL[S.ecats.length%PAL.length]};S.ecats.push(c);save();dsCat=c.id;box.remove();drawCats()}}};
+  if(keep){$('#dsT').value=keep[0];$('#dsTid').value=keep[1];$('#dsR').value=keep[2]}
   drawCats();
   const shift=n=>{const d=parse(sel);d.setDate(d.getDate()+n);sel=key(d);if(d.getMonth()!==view.getMonth()||d.getFullYear()!==view.getFullYear()){view=new Date(d.getFullYear(),d.getMonth(),1);gLoad(view)}renderCal();daySheet()};
   $('#dsPrev').onclick=()=>shift(-1);$('#dsNext').onclick=()=>shift(1);
   if($('#dsIdag'))$('#dsIdag').onclick=()=>{const d=new Date();sel=today();view=new Date(d.getFullYear(),d.getMonth(),1);renderCal();daySheet()};
   $('#lukk').onclick=()=>dlg.close();
   $('#dlgIn').querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const v=$('#dsT');v.value=b.dataset.idea+(b.dataset.idea==='Bursdag'?' til ':'');$('#dsR').value=b.dataset.r;dsCat=b.dataset.c;drawCats();v.focus();v.setSelectionRange(v.value.length,v.value.length)});
-  $('#dsF').onsubmit=async e=>{e.preventDefault();const t=$('#dsT').value.trim();if(!t)return;await addEv(t,$('#dsTid').value,$('#dsR').value,dsCat);dsCat='';daySheet()};
+  $('#dsF').onsubmit=async e=>{e.preventDefault();const t=$('#dsT').value.trim();if(!t)return;await addEv(t,$('#dsTid').value,$('#dsR').value,dsCat);dsCat='';daySheet(true)};
   if(!dlg.open){dlg.showModal();document.activeElement&&document.activeElement.blur()}};
 $('#forrige').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal();gLoad(view)};
 $('#neste').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal();gLoad(view)};
@@ -781,11 +786,12 @@ const openSub=c=>{sub=c;$('#projHome').hidden=!!c;document.querySelectorAll('[da
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b){openSub(b.dataset.sub);}});
 document.addEventListener('click',e=>{const n=e.target.closest('[data-new]');if(n)edit(null,n.dataset.new);const c=e.target.closest('[data-it]');if(c)show(c.dataset.it)});
 
-const resize=(file,m=900)=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=r.result};r.readAsDataURL(file)});
+const resize=(file,m=900)=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)});
 
+const webUrl=u=>{u=String(u||'').trim();return !u||/^https?:\/\//i.test(u)?u:'https://'+u.replace(/^[a-z]+:\/*/i,'')};
 const show=id=>{const it=S.hobby.find(x=>x.id===id);if(!it)return;const im=imgGet(id);
   $('#dlgIn').innerHTML=`${im?`<img class="big" src="${im}" alt="">`:''}<div><div class="status">${subOf(it)?esc(subOf(it))+' · ':''}${STAT[it.status||0]}</div><h2 style="margin-top:6px">${esc(it.title)}</h2></div>
-  ${it.link?`<a href="${esc(it.link)}" target="_blank" rel="noopener" style="font-weight:600;overflow-wrap:anywhere">${it.cat==='mat'?'Åpne oppskriften':it.cat==='strikk'||it.cat==='sy'?'Åpne mønsteret':'Åpne lenken'}</a>`:''}
+  ${it.link?`<a href="${esc(webUrl(it.link))}" target="_blank" rel="noopener" style="font-weight:600;overflow-wrap:anywhere">${it.cat==='mat'?'Åpne oppskriften':it.cat==='strikk'||it.cat==='sy'?'Åpne mønsteret':'Åpne lenken'}</a>`:''}
   ${it.note?`<p class="note">${esc(it.note)}</p>`:''}
   ${isKnit(it)?`<div class="counter"><button id="rm" aria-label="En rad tilbake">−</button><div><b id="rows">${it.rows||0}</b><small>omganger</small></div><button id="rp" aria-label="En rad til">+</button></div>`:''}
   <div class="acts"><button class="ghost" id="endre">Endre</button><button class="btn" id="lukk">Lukk</button></div>`;
@@ -799,19 +805,19 @@ const edit=(id,c)=>{const it=id?S.hobby.find(x=>x.id===id):{cat:c,title:'',note:
   <label>Navn<input type="text" id="fT" value="${esc(it.title)}" required></label>
   <label>Bilde<input type="file" id="fI" accept="image/*"></label>
   <img class="big" id="fP" alt="" ${img?`src="${img}"`:'hidden'}>
-  <label>Kategori<select id="fK"><option value="">Ingen</option>${SUBS[it.cat].map(x=>`<option${(subOf(it)||(FIL[it.cat]!==ALL?FIL[it.cat]:''))===x?' selected':''}>${x}</option>`).join('')}</select></label>
+  <label>Kategori<select id="fK"><option value="">Ingen</option>${SUBS[it.cat].map(x=>`<option${subOf(it)===x?' selected':''}>${x}</option>`).join('')}</select></label>
   <label>Status<select id="fS">${STAT.map((s,i)=>`<option value="${i}"${(it.status||0)===i?' selected':''}>${s}</option>`).join('')}</select></label>
-  <label>${C.lk}<input type="url" id="fL" value="${esc(it.link||'')}" placeholder="https://"></label>
+  <label>${C.lk}<input type="text" inputmode="url" autocapitalize="off" autocorrect="off" id="fL" value="${esc(it.link||'')}" placeholder="https://"></label>
   <label>Notater<textarea id="fN" placeholder="${C.ph}">${esc(it.note)}</textarea></label>
   <p id="fErr" class="status" hidden>Bildet var for stort til å lagres. Prøv et annet.</p>
   <div class="acts">${id?'<button type="button" class="ghost" id="slett">Slett</button>':'<span></span>'}<span style="display:flex;gap:10px"><button type="button" class="ghost" id="avbryt">Avbryt</button><button class="btn">Lagre</button></span></div>
   </form>`;
-  $('#fI').onchange=async e=>{const f=e.target.files[0];if(!f)return;img=await resize(f);imgChanged=true;if(img){$('#fP').src=img;$('#fP').hidden=false}};
+  $('#fI').onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=await resize(f);if(!im){$('#fErr').textContent='Bildet kunne ikke leses. Prøv et annet.';$('#fErr').hidden=false;return}img=im;imgChanged=true;$('#fErr').hidden=true;$('#fP').src=img;$('#fP').hidden=false};
   $('#avbryt').onclick=()=>id?show(id):dlg.close();
   if(id)$('#slett').onclick=()=>{const b=$('#slett');if(b.dataset.ok){S.hobby=S.hobby.filter(x=>x.id!==id);imgSet(id,null);save();dlg.close();renderHobby()}else{b.dataset.ok=1;b.textContent='Trykk igjen for å slette'}};
-  $('#hf').onsubmit=async e=>{e.preventDefault();const o=id?it:{id:uid(),cat:it.cat,rows:0};
-    if(imgChanged&&!await imgSet(o.id,img)){$('#fErr').hidden=false;return}
-    o.title=$('#fT').value.trim();o.note=$('#fN').value;o.link=$('#fL').value.trim();o.status=+$('#fS').value;o.sub=$('#fK').value;
+  $('#hf').onsubmit=async e=>{e.preventDefault();const ti=$('#fT').value.trim();if(!ti){$('#fT').value='';$('#fT').reportValidity();return}const o=id?it:{id:uid(),cat:it.cat,rows:0};
+    if(imgChanged&&!await imgSet(o.id,img)){$('#fErr').textContent='Bildet var for stort til å lagres. Prøv et annet.';$('#fErr').hidden=false;return}
+    o.title=ti;o.note=$('#fN').value;o.link=webUrl($('#fL').value);o.status=+$('#fS').value;o.sub=$('#fK').value;
     if(!id)S.hobby.push(o);save();renderHobby();show(o.id)};
   if(!dlg.open)dlg.showModal()};
 
@@ -842,15 +848,15 @@ let addKind='task';
 $('#nyTask .seg').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;addKind=b.dataset.kind;$('#nyTask .seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const t=$('#tTekst');t.placeholder=addKind==='task'?'Nytt gjøremål …':'Ny daglig vane …';t.setAttribute('aria-label',addKind==='task'?'Nytt gjøremål':'Ny daglig vane');t.focus()};
 $('#nyTask').onsubmit=e=>{e.preventDefault();const v=$('#tTekst').value.trim();if(!v)return;if(addKind==='habit'){S.habits.push({id:uid(),name:v});save();renderHabits()}else{S.tasks.push({id:uid(),text:v,done:false});save();renderTasks()}$('#tTekst').value=''};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;removeItem('tasks',b.dataset.tdel,'Gjøremålet er slettet.',renderTasks)});
-$('#ryddTask').onclick=()=>{S.tasks=S.tasks.filter(x=>!x.done);save();renderTasks()};
+$('#ryddTask').onclick=()=>{const old=S.tasks,n=old.filter(x=>x.done).length;S.tasks=old.filter(x=>!x.done);save();renderTasks();toast(n===1?'Ett gjøremål er fjernet.':n+' gjøremål er fjernet.',()=>{S.tasks=[...old,...S.tasks.filter(x=>!old.includes(x))];save();renderTasks()})};
 
 /* ---- Dagbok ---- */
 const DBF=['thanks','well','better','plan','text'];
 let dbDay=today(),dbT=0;
 const hasDb=x=>x&&DBF.some(f=>(x[f]||'').trim());
-const steps=()=>$('#db_plan').value.split('\n').map(x=>x.replace(/^[-•*\d.)\s]+/,'').trim()).filter(Boolean);
+const steps=()=>$('#db_plan').value.split('\n').map(x=>x.replace(/^\s*(?:[-•*]+|\d+[.)](?=\s))\s*/,'').trim()).filter(Boolean);
 const dbLabel=k=>{const d=parse(k);return cap(DAG[d.getDay()])+' '+fmt(k)+(d.getFullYear()!==now.getFullYear()?' '+d.getFullYear():'')};
-const dbShift=n=>{clearTimeout(dbT);dbSave(true);const d=parse(dbDay);d.setDate(d.getDate()+n);const k=key(d);if(k>today())return;dbDay=k;renderDiary()};
+const dbShift=n=>{clearTimeout(dbT);dbT=0;dbSave(true);const d=parse(dbDay);d.setDate(d.getDate()+n);const k=key(d);if(k>today())return;dbDay=k;renderDiary()};
 const renderStrip=()=>{const el=$('#dbStrip'),ds=[];for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);ds.push(d)}
   el.innerHTML=ds.map(d=>{const k=key(d);return `<button class="dbd${hasDb(S.diary[k])?' has':''}" data-db="${k}" aria-pressed="${k===dbDay}" aria-label="${esc(dbLabel(k))}"><small>${k===today()?'I dag':cap(DAG[d.getDay()].slice(0,3))}</small><b>${d.getDate()}</b><i></i></button>`}).join('');
   const a=el.querySelector('[aria-pressed=true]');if(a)el.scrollLeft=a.offsetLeft-el.clientWidth+a.offsetWidth+30};
@@ -865,13 +871,13 @@ const renderDiary=()=>{const e=S.diary[dbDay]||{};
   $('#minneS').hidden=!mem||dbDay!==today();if(mem){const x=S.diary[mem[0]];$('#minneT').textContent=mem[1];$('#minne').innerHTML=`<li><button class="dbrow mem" data-db="${mem[0]}"><b>${esc(dbLabel(mem[0]))}</b>${[['Takknemlig for',x.thanks],['Gjorde bra',x.well],['Notat',x.text]].filter(a=>(a[1]||'').trim()).map(a=>`<span><em>${a[0]}</em>${esc(a[1])}</span>`).join('')}</button></li>`}
   const ks=Object.keys(S.diary).filter(k=>k!==dbDay&&hasDb(S.diary[k])).sort().reverse();
   $('#dbListe').innerHTML=ks.length?ks.map(k=>{const x=S.diary[k],dd=parse(k);return `<li><button class="dbrow" data-db="${k}"><b>${esc(dbLabel(k))}</b><small>${esc([x.thanks&&'Takknemlig for '+x.thanks,x.well&&'Gjorde bra: '+x.well,x.text].filter(Boolean).join('. '))}</small></button></li>`}).join(''):'<li><p class="empty">Det du skriver, samles her.</p></li>'};
-const dbSave=quiet=>{const o={};DBF.forEach(f=>{const v=$('#db_'+f).value;if(v.trim())o[f]=v});if(Object.keys(o).length){o.at=Date.now();S.diary[dbDay]=o}else delete S.diary[dbDay];save();if(!quiet)$('#dbLagret').textContent='Lagret';const b=$('#dbStrip [data-db="'+dbDay+'"]');if(b)b.classList.toggle('has',!!S.diary[dbDay])};
+const dbSave=quiet=>{const o={};DBF.forEach(f=>{const v=$('#db_'+f).value;if(v.trim())o[f]=v});if(Object.keys(o).length){o.at=Date.now();S.diary[dbDay]=o}else delete S.diary[dbDay];const ok=save();if(!quiet)$('#dbLagret').textContent=ok?'Lagret':'Ikke lagret';const b=$('#dbStrip [data-db="'+dbDay+'"]');if(b)b.classList.toggle('has',!!S.diary[dbDay])};
 DBF.forEach(f=>$('#db_'+f).addEventListener('input',()=>{clearTimeout(dbT);$('#dbLagret').textContent='Lagrer …';$('#dbToTodo').hidden=!steps().length;dbT=setTimeout(()=>{dbT=0;dbSave()},500)}));
 const dbFlush=()=>{if(dbT){clearTimeout(dbT);dbT=0;dbSave(true)}};
 addEventListener('pagehide',dbFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)dbFlush()});
 $('#dbToTodo').onclick=()=>{const st=steps();st.forEach(t=>{if(!S.tasks.some(x=>x.text===t&&!x.done))S.tasks.push({id:uid(),text:t,done:false})});save();renderTasks();$('#dbToTodo').textContent=st.length===1?'Lagt i To-do':st.length+' tiltak lagt i To-do'};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-db]');if(!b)return;clearTimeout(dbT);dbSave(true);dbDay=b.dataset.db;renderDiary();if(b.classList.contains('dbrow'))pg[PAGES.findIndex(p=>p.id==='dagbok')].scrollTo({top:0,behavior:smooth()})});
-$('#dbIdag').onclick=()=>{clearTimeout(dbT);dbSave(true);dbDay=today();renderDiary()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-db]');if(!b)return;clearTimeout(dbT);dbT=0;dbSave(true);dbDay=b.dataset.db;renderDiary();if(b.classList.contains('dbrow'))pg[PAGES.findIndex(p=>p.id==='dagbok')].scrollTo({top:0,behavior:smooth()})});
+$('#dbIdag').onclick=()=>{clearTimeout(dbT);dbT=0;dbSave(true);dbDay=today();renderDiary()};
 $('#dbPrev').onclick=()=>dbShift(-1);$('#dbNext').onclick=()=>dbShift(1);
 
 /* ---- Innholdsliste på forsiden ---- */
@@ -890,10 +896,17 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest('.press');
 
 /* ---- Blaing mellom sider ---- */
 const dlg=$('#dlg'),pages=$('#pages');
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{const t=dlg.querySelector('.toast');if(t){document.body.append(t);if(t.popover)t.showPopover()}});
+/* Et skjema med ulagrede endringer lukkes ikke ved et uhell */
+let dirty=null;
+dlg.addEventListener('input',e=>{const f=e.target.closest('#hf');if(f)dirty=f});
+const keepOpen=()=>{if(!dirty||!dirty.isConnected)return false;toast('Du har endringer som ikke er lagret. Trykk Lagre eller Avbryt.');return true};
+dlg.addEventListener('click',e=>{if(e.target===dlg&&!keepOpen())dlg.close()});
+dlg.addEventListener('cancel',e=>{if(keepOpen())e.preventDefault()});
 {let y0=null,dy=0;dlg.addEventListener('touchstart',e=>{if(dlg.scrollTop>0||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){y0=null;return}y0=e.touches[0].clientY;dy=0;dlg.style.transition='none'},{passive:true});
  dlg.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);dlg.style.transform=dy?'translateY('+dy+'px)':''},{passive:true});
- dlg.addEventListener('touchend',()=>{if(y0===null)return;dlg.style.transition='transform .3s var(--spring)';if(dy>110){dlg.style.transform='translateY(100%)';setTimeout(()=>{dlg.close();dlg.style.transform='';dlg.style.transition=''},200)}else dlg.style.transform='';y0=null});}
+ dlg.addEventListener('touchend',()=>{if(y0===null)return;dlg.style.transition='transform .3s var(--spring)';if(dy>110&&!keepOpen()){dlg.style.transform='translateY(100%)';setTimeout(()=>{dlg.close();dlg.style.transform='';dlg.style.transition=''},200)}else dlg.style.transform='';y0=null});
+ dlg.addEventListener('touchcancel',()=>{if(y0===null)return;dlg.style.transition='';dlg.style.transform='';y0=null});}
 /* ---- Sikkerhetskopi ---- */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const backupData=()=>{const o={app:'forME',v:1,at:new Date().toISOString(),data:S,img:{}};S.hobby.forEach(it=>{const im=imgGet(it.id);if(im)o.img[it.id]=im});S.fam.forEach(x=>{const im=imgGet('fam-'+x.id);if(im)o.img['fam-'+x.id]=im});return o};
@@ -952,7 +965,10 @@ const greet=()=>{const g=document.createElement('div');g.id='gift';g.setAttribut
 const start=Math.max(0,PAGES.findIndex(p=>p.id===location.hash.slice(1)));
 setCur(start);setTimeout(()=>{placePill();$('#toc').classList.add('ready')},350);if(start)requestAnimationFrame(()=>pages.scrollTo({left:start*pages.clientWidth}));
 if(!S.greeted)greet();
-let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();location.reload()}},60000);
+/* Ny dag: last appen på nytt med en gang den åpnes igjen, men aldri midt i noe som skrives */
+const day0=today();
+const newDay=()=>{hello();if(today()===day0||document.hidden||dlg.open||$('#gift')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$('#tTekst').value.trim()||$('#hTittel').value.trim())return;location.reload()};
+setInterval(newDay,20000);document.addEventListener('visibilitychange',newDay);
 }
 </script>
 <style>
