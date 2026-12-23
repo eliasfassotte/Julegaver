@@ -485,8 +485,6 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
 
 <script>
 {
-/* ---- Google Calendar: paste the OAuth Client ID here (see notes from Claude) ---- */
-const GOOGLE_CLIENT_ID='';
 /* ---- Familiebilder: legg filene i photos/ og skriv dem her ---- */
 const PHOTOS=[/* {f:'photos/julaften-2025.jpg',t:'Julaften 2025'} */];
 
@@ -635,59 +633,80 @@ $('#redVaner').onclick=()=>{
 
 /* ---- Kalender ---- */
 let view=new Date(now.getFullYear(),now.getMonth(),1),sel=today();
-/* ---- Google Calendar sync ---- */
-const G={ev:{},months:new Set(),tok:null,exp:0,client:null,msg:''};
-try{const t=JSON.parse(localStorage.getItem('md-gtok')||'null');if(t){G.tok=t.tok;G.exp=t.exp}}catch(e){}
-const gLinked=()=>{try{return localStorage.getItem('md-glinked')==='1'}catch(e){return false}};
-const gOk=()=>G.tok&&Date.now()<G.exp-60000;
-const TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
-const gApi=async(path,opt={})=>{const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/'+path,{...opt,headers:{Authorization:'Bearer '+G.tok,'Content-Type':'application/json'}});if(r.status===401){G.exp=0;renderG();throw new Error('auth')}if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()};
-const gMap=it=>{const st=it.start||{};let k,time='';if(st.date)k=st.date;else if(st.dateTime){const d=new Date(st.dateTime);k=key(d);time=pad(d.getHours())+':'+pad(d.getMinutes())}if(!k)return null;return {id:it.id,date:k,time,title:it.summary||'(Uten tittel)',g:true}};
-const gPut=e=>{if(!e)return;(G.ev[e.date]=G.ev[e.date]||[]).push(e)};
-const gLoad=async m=>{if(!gOk())return;const ym=m.getFullYear()+'-'+m.getMonth();if(G.months.has(ym))return;G.months.add(ym);
-  const a=new Date(m.getFullYear(),m.getMonth(),1),b=new Date(m.getFullYear(),m.getMonth()+3,1);
-  try{let pt='',n=0;do{const j=await gApi('events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(a.toISOString())+'&timeMax='+encodeURIComponent(b.toISOString())+(pt?'&pageToken='+pt:''));
-    (j.items||[]).forEach(it=>{if(it.status!=='cancelled'){const e=gMap(it);if(e&&!(G.ev[e.date]||[]).some(x=>x.id===e.id))gPut(e)}});pt=j.nextPageToken||'';}while(pt&&++n<5);
-    for(let i=1;i<3;i++)G.months.add(m.getFullYear()+'-'+(m.getMonth()+i));renderCal()}catch(e){G.months.delete(ym)}};
-const gAdd=async ev=>{const next=k=>{const d=parse(k);d.setDate(d.getDate()+1);return key(d)};
-  const body={summary:ev.title};
-  if(ev.time){const [h,mi]=ev.time.split(':').map(Number),end=new Date(parse(ev.date).setHours(h+1,mi));body.start={dateTime:ev.date+'T'+ev.time+':00',timeZone:TZ};body.end={dateTime:key(end)+'T'+pad(end.getHours())+':'+pad(end.getMinutes())+':00',timeZone:TZ}}
-  else{body.start={date:ev.date};body.end={date:next(ev.date)}}
-  const FQ={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[repOf(ev)];if(FQ)body.recurrence=['RRULE:FREQ='+FQ];
-  try{const it=await gApi('events',{method:'POST',body:JSON.stringify(body)});const e=gMap(it);gPut(e);if(repOf(ev))G.months.clear(),gLoad(view);return true}catch(e){G.msg='Fikk ikke kontakt med Google. Lagret bare i appen.';renderG();return false}};
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-gev]');if(!b||!gOk())return;const id=b.dataset.gev;
-  try{await gApi('events/'+encodeURIComponent(id),{method:'DELETE'});Object.keys(G.ev).forEach(k=>G.ev[k]=G.ev[k].filter(x=>x.id!==id));renderCal()}catch(err){}});
-const gSignIn=()=>{if(!window.google||!google.accounts){G.msg='Google laster fortsatt. Prøv igjen om litt.';renderG();return}
-  if(!G.client)G.client=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/calendar.events',callback:r=>{if(!r||!r.access_token){G.msg='Innloggingen hos Google ble avbrutt.';renderG();return}
-    G.tok=r.access_token;G.exp=Date.now()+(+r.expires_in||3600)*1000;G.msg='';try{localStorage.setItem('md-gtok',JSON.stringify({tok:G.tok,exp:G.exp}));localStorage.setItem('md-glinked','1')}catch(e){}G.months.clear();G.ev={};renderG();gLoad(view);const t=new Date();gLoad(new Date(t.getFullYear(),t.getMonth(),1))}});
-  G.client.requestAccessToken({prompt:gLinked()?'':'consent'})};
-const gOut=()=>{try{google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}G.tok=null;G.exp=0;G.ev={};G.months.clear();try{localStorage.removeItem('md-gtok');localStorage.removeItem('md-glinked')}catch(e){}renderG();renderCal()};
+/* ---- Toveis synk med Google Kalender ----
+   Går gjennom kalenderkobling.gs (Google Apps Script) i Google-kontoen til den som eier kalenderen.
+   Adressen limes inn i appen og ligger bare på telefonen. Avtaler uten gid er ikke sendt ennå. */
+const G={url:'',ev:{},have:new Set(),at:0,q:[],fresh:new Map(),busy:false,again:false,msg:''};
+const GRE=/^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+try{const c=JSON.parse(localStorage.getItem('md-gcal')||'null');if(c&&GRE.test(c.url)){G.url=c.url;G.ev=c.ev||{};G.have=new Set(c.have);G.at=c.at||0;G.q=c.q||[]}localStorage.removeItem('md-gtok');localStorage.removeItem('md-glinked')}catch(e){}
+const gStore=()=>{try{G.url?localStorage.setItem('md-gcal',JSON.stringify({url:G.url,ev:G.ev,have:[...G.have],at:G.at,q:G.q})):localStorage.removeItem('md-gcal')}catch(e){}};
+const ymOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const gHidden=e=>G.q.some(q=>q.id===e.id&&(q.all||q.date===e.date));
+const gOcc=e=>{const l=S.events.find(x=>x.gid===e.id);return l?{...e,cat:l.cat,rep:repOf(l)}:e};
+const gRanges=()=>{const n=new Date(),r=[[new Date(n.getFullYear(),n.getMonth()-1,1),new Date(n.getFullYear(),n.getMonth()+13,1)]];if(view<r[0][0]||view>=r[0][1])r.push([new Date(view),new Date(view.getFullYear(),view.getMonth()+1,1)]);return r};
+const gPost=async(url,body)=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);try{const r=await fetch(url,{method:'POST',body:JSON.stringify(body),signal:ac.signal}),j=await r.json();if(!j.ok)throw new Error(j.err||'svar');return j}finally{clearTimeout(t)}};
+const gSync=async()=>{if(!G.url)return;if(G.busy){G.again=true;return}G.busy=true;const url=G.url,ranges=gRanges(),adds=S.events.filter(e=>!e.gid).slice(0,30),dels=G.q.filter(q=>q.at<=Date.now()).slice(0,30),known=new Set(S.events.filter(e=>e.gid).map(e=>e.gid));renderG();
+  try{const j=await gPost(url,{ranges:ranges.map(r=>r.map(d=>d.getTime())),add:adds.map(e=>{const o={id:e.id,title:e.title,date:e.date,rep:repOf(e)};if(e.time){const [h,m]=e.time.split(':').map(Number);o.s=parse(e.date).setHours(h,m)}return o}),del:dels});
+    if(G.url!==url)return;
+    if(S.gcal&&S.gcal!==j.cal){S.events.forEach(e=>delete e.gid);known.clear();G.again=true}S.gcal=j.cal;
+    (j.added||[]).forEach(a=>{if(!a.gid)return;const e=S.events.find(x=>x.id===a.id);G.fresh.set(a.gid,Date.now());if(e)e.gid=a.gid;else G.q.push({key:uid(),id:a.gid,all:1,at:0})});
+    G.q=G.q.filter(q=>!(j.deleted||[]).includes(q.key));const gone=new Set(dels.filter(d=>d.all&&(j.deleted||[]).includes(d.key)).map(d=>d.id));
+    const inR=k=>{const d=parse(k);return ranges.some(r=>d>=r[0]&&d<r[1])},seen=new Map();
+    Object.keys(G.ev).forEach(k=>{if(inR(k))delete G.ev[k]});
+    const put=(k,o)=>{if(inR(k)&&!(G.ev[k]||[]).some(x=>x.id===o.id&&x.time===o.time))(G.ev[k]=G.ev[k]||[]).push({...o,date:k,g:true})};
+    j.ev.forEach(x=>{if(gone.has(x.i))return;const o={id:x.i,title:x.t||'(Uten tittel)',time:''};if(x.r)o.r=1;
+      if(x.a){o.a=x.a;const d=parse(x.a);let n=0;do{put(key(d),o);d.setDate(d.getDate()+1)}while(key(d)<x.b&&++n<60);if(!seen.has(x.i))seen.set(x.i,{date:x.a,time:'',title:o.title})}
+      else{const d=new Date(x.s);o.s=x.s;o.time=pad(d.getHours())+':'+pad(d.getMinutes());put(key(d),o);if(!seen.has(x.i))seen.set(x.i,{date:key(d),time:o.time,title:o.title})}});
+    seen.forEach((v,id)=>G.fresh.delete(id));G.fresh.forEach((t,id)=>{if(Date.now()-t>12e4)G.fresh.delete(id)});
+    /* Endret eller slettet i Google Kalender: gjør det samme med kopien i appen */
+    S.events=S.events.filter(e=>{if(!e.gid||!known.has(e.gid)||G.fresh.has(e.gid))return true;const v=seen.get(e.gid);if(v){e.title=v.title;if(!repOf(e)){e.date=v.date;e.time=v.time}return true}
+      return repOf(e)?e.date>=key(ranges[0][1]):!inR(e.date)});
+    G.have.clear();ranges.forEach(([a,b])=>{for(const d=new Date(a);d<b;d.setMonth(d.getMonth()+1))G.have.add(ymOf(d))});
+    G.at=Date.now();G.msg=(j.added||[]).some(a=>a.err)?'Noen avtaler kom ikke inn i Google Kalender. Appen prøver igjen.':'';save();
+    if(j.added&&j.added.length===30&&j.added.some(a=>a.gid)||G.q.some(q=>q.at<=Date.now()))G.again=true}
+  catch(e){G.again=false;G.msg=navigator.onLine===false?'Uten nett. Nye avtaler blir sendt når nettet er tilbake.':'Fikk ikke kontakt med Google Kalender. Appen prøver igjen.'}
+  finally{G.busy=false;gStore();renderCal();renderIdx();renderG();if(G.again){G.again=false;setTimeout(gSync,300)}}};
+const gLoad=m=>{if(G.url&&!G.have.has(ymOf(m)))gSync()};
+/* Sletting venter til «Angre» er borte før den sendes til Google */
+const delEv=(local,occ)=>{const gid=occ?occ.id:local.gid;if(occ&&!local)local=S.events.find(x=>x.gid===gid);const i=local?S.events.indexOf(local):-1,rep=local?repOf(local):'';
+  const after=()=>{save();gStore();renderCal();renderIdx();if(dlg.open&&$('#dsF'))daySheet()};let q=null;
+  if(gid&&G.url){q={key:uid(),id:gid,at:Date.now()+7000};if(local||!occ.r)q.all=1;else{q.date=occ.date;q.s=occ.s;q.a=occ.a}G.q.push(q);setTimeout(gSync,7300)}
+  if(i>=0)S.events.splice(i,1);after();
+  toast(rep?'Alle gjentakelsene er slettet.':'Avtalen er slettet.',()=>{if(q)G.q=G.q.filter(x=>x!==q&&x.key!==q.key);if(i>=0)S.events.splice(Math.min(i,S.events.length),0,local);after()})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gev]');if(!b)return;const o=(G.ev[b.dataset.gd]||[]).find(x=>x.id===b.dataset.gev);if(o)delEv(null,o)});
+const gOut=()=>{G.url='';G.ev={};G.have.clear();G.q=[];G.fresh.clear();G.msg='';G.at=0;S.events.forEach(e=>delete e.gid);delete S.gcal;save();gStore();renderG();renderCal();renderIdx()};
+const gLink=()=>{$('#dlgIn').innerHTML=`<h2>Koble til Google Kalender</h2><p class="note" style="color:var(--mut)">Lim inn kalenderadressen. Den starter med https://script.google.com og slutter på /exec.</p>
+  <form id="gF" style="display:grid;gap:12px"><input type="url" id="gU" placeholder="https://script.google.com/…/exec" aria-label="Kalenderadresse" autocomplete="off" required><p class="status" id="gM" role="status"></p><button class="btn" id="gB">Koble til</button></form>
+  <div class="acts"><span></span><button class="ghost" id="lukk">Lukk</button></div>`;
+  $('#lukk').onclick=()=>dlg.close();
+  $('#gF').onsubmit=async e=>{e.preventDefault();const u=$('#gU').value.trim(),m=$('#gM'),b=$('#gB');if(!GRE.test(u)){m.textContent='Adressen ser ikke riktig ut. Den skal slutte på /exec.';return}
+    b.disabled=true;m.textContent='Kobler til …';try{const j=await gPost(u,{});if(!j.cal)throw 0;G.url=u;G.msg='';gStore();if(dlg.open&&$('#gF'))dlg.close();toast('Koblet til Google Kalender.');gSync()}
+    catch(err){if(m.isConnected){m.textContent='Fikk ikke svar. Sjekk at du har nett, og at tilgangen i Google står på «Alle».';b.disabled=false}}};
+  if(!dlg.open)dlg.showModal()};
 const ics=()=>{const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//forME//EN'],x=s=>String(s).replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
   S.events.forEach(ev=>{const d=ev.date.replace(/-/g,'');L.push('BEGIN:VEVENT','UID:'+ev.id+'@forme','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','SUMMARY:'+x(ev.title));
     if(ev.time){const t=ev.time.replace(':','')+'00',[h,mi]=ev.time.split(':').map(Number);L.push('DTSTART:'+d+'T'+t,'DTEND:'+d+'T'+pad(Math.min(23,h+1))+pad(mi)+'00')}else{const n=parse(ev.date);n.setDate(n.getDate()+1);L.push('DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+key(n).replace(/-/g,''))}
     {const FQ={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[repOf(ev)];if(FQ)L.push('RRULE:FREQ='+FQ)}L.push('END:VEVENT')});L.push('END:VCALENDAR');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download='forME-kalender.ics';document.body.append(a);a.click();a.remove()};
 const GLOGO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3" fill="#fff"/><path d="M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2H3z" fill="#4285f4"/><text x="12" y="18.5" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="700" font-size="8.5" fill="#4285f4">31</text></svg>';
-const APPLE_HINT='<p>Bruker du Kalender-appen på iPhone? Legg til den samme Google-kontoen under Innstillinger › Apper › Kalender › Kalenderkontoer, så dukker alt opp der også.</p>';
-const renderG=()=>{const el=$('#gcal');if(!el)return;let h='';
-  if(!GOOGLE_CLIENT_ID)h=`<div class="gh">${GLOGO}<div><b>Ta med avtalene</b><p>Legg avtalene herfra inn i kalenderen på telefonen.</p></div></div><div class="ga"><button class="ghost" id="gIcs">Eksporter til Apple Kalender</button></div>`;
-  else if(gOk())h=`<div class="gh">${GLOGO}<div><b>Koblet til Google Kalender</b><p>Nye avtaler legges også inn i Google Kalender.</p></div></div><div class="ga"><button class="ghost" id="gOut">Koble fra</button></div>${APPLE_HINT}`;
-  else if(gLinked())h=`<div class="gh">${GLOGO}<div><b>Google Kalender</b><p>Trykk for å synkronisere igjen.</p></div></div><div class="ga"><button class="btn" id="gIn">Synkroniser nå</button></div>`;
-  else h=`<div class="gh">${GLOGO}<div><b>Koble til kalenderen din</b><p>Se Google Kalender her, og legg nye avtaler rett inn i den.</p></div></div><div class="ga"><button class="btn" id="gIn">Koble til Google Kalender</button><button class="ghost" id="gIcs">Eksporter til Apple Kalender</button></div>${APPLE_HINT}`;
-  if(G.msg)h+=`<p class="status">${esc(G.msg)}</p>`;el.innerHTML=h;
-  const b1=$('#gIn'),b2=$('#gOut'),b3=$('#gIcs');if(b1)b1.onclick=gSignIn;if(b2)b2.onclick=gOut;if(b3)b3.onclick=ics};
-if(GOOGLE_CLIENT_ID){const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;document.head.append(sc)}
+const renderG=()=>{const el=$('#gcal');if(!el)return;const w=S.events.filter(e=>!e.gid).length;
+  const h=G.url?`<div class="gh">${GLOGO}<div><b>Koblet til Google Kalender</b><p>${G.busy?'Oppdaterer …':G.at?'Oppdatert '+(key(new Date(G.at))===today()?'kl. ':fmt(key(new Date(G.at)))+' kl. ')+pad(new Date(G.at).getHours())+':'+pad(new Date(G.at).getMinutes()):'Venter på første oppdatering'}${w&&!G.busy?' · '+w+' venter på å bli sendt':''}</p></div></div><div class="ga"><button class="ghost" id="gNow"${G.busy?' disabled':''}>Oppdater nå</button><button class="ghost" id="gOut">Koble fra</button></div>`
+    :`<div class="gh">${GLOGO}<div><b>Koble til kalenderen din</b><p>Avtaler du legger inn her, kommer i Google Kalender, og omvendt.</p></div></div><div class="ga"><button class="btn" id="gIn">Koble til Google Kalender</button><button class="ghost" id="gIcs">Kopier til Apple Kalender</button></div>`;
+  el.innerHTML=h+(G.msg?`<p class="status" role="status">${esc(G.msg)}</p>`:'');
+  const on=(q,f)=>{const b=$(q);if(b)b.onclick=f};on('#gIn',gLink);on('#gNow',gSync);on('#gIcs',ics);
+  on('#gOut',()=>{const b=$('#gOut');if(b.dataset.ok)gOut();else{b.dataset.ok=1;b.textContent='Trykk igjen for å koble fra'}})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)gSync()});addEventListener('online',()=>gSync());setInterval(()=>{if(!document.hidden)gSync()},12e4);
 
 const repOf=ev=>ev.rep||(ev.yearly?'y':'');
 const REP={'':'Gjentas ikke',d:'Hver dag',w:'Hver uke',m:'Hver måned',y:'Hvert år'};
 const occurs=(ev,k)=>{if(ev.date===k)return true;const r=repOf(ev);if(!r||ev.date>k)return false;const a=parse(ev.date),b=parse(k);
   return r==='d'||(r==='w'&&a.getDay()===b.getDay())||(r==='m'&&a.getDate()===b.getDate())||(r==='y'&&ev.date.slice(5)===k.slice(5))};
 const catOf=ev=>S.ecats.find(c=>c.id===ev.cat);
-const evOn=k=>S.events.filter(ev=>occurs(ev,k)).concat(G.ev[k]||[]).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+const evOn=k=>{const g=G.url&&G.have.has(k.slice(0,7));return S.events.filter(ev=>occurs(ev,k)&&(!g||!ev.gid||G.fresh.has(ev.gid))).concat(g?(G.ev[k]||[]).filter(e=>!gHidden(e)&&!G.fresh.has(e.id)).map(gOcc):[]).sort((a,b)=>(a.time||'').localeCompare(b.time||''))};
 const upcoming=n=>{const out=[],seen=new Set();const d=new Date();for(let i=1;i<=366&&out.length<n;i++){d.setDate(d.getDate()+1);const k=key(d);evOn(k).forEach(ev=>{if(seen.has(ev.id))return;seen.add(ev.id);out.push({ev,k})})}return out.slice(0,n)};
 const fmt=k=>{const d=parse(k);return d.getDate()+'. '+MND[d.getMonth()]};
 const rel=k=>{const n=Math.round((parse(k)-parse(today()))/864e5);return n===1?'i morgen':n<7?'om '+n+' dager':fmt(k)};
-const evRow=(ev,k)=>`<li class="row">${catOf(ev)?`<i class="ec" style="background:${catOf(ev).c}" title="${esc(catOf(ev).n)}"></i>`:''}<span class="t">${esc(ev.time||'')}</span><span class="x">${esc(ev.title)}${repOf(ev)&&!k?` <span class="rp">· ${REP[repOf(ev)].toLowerCase()}</span>`:''}</span>${k?`<span class="d">${rel(k)}</span>`:`${ev.g?'<span class="g">Google</span>':''}<button class="icon" ${ev.g?'data-gev':'data-ev'}="${esc(ev.id)}" aria-label="Slett ${esc(ev.title)}">${TRASH}</button>`}</li>`;
+const evRow=(ev,k)=>`<li class="row">${catOf(ev)?`<i class="ec" style="background:${catOf(ev).c}" title="${esc(catOf(ev).n)}"></i>`:''}<span class="t">${esc(ev.time||'')}</span><span class="x">${esc(ev.title)}${repOf(ev)&&!k?` <span class="rp">· ${REP[repOf(ev)].toLowerCase()}</span>`:''}</span>${k?`<span class="d">${rel(k)}</span>`:`<button class="icon" ${ev.g?`data-gd="${ev.date}" data-gev`:'data-ev'}="${esc(ev.id)}" aria-label="Slett ${esc(ev.title)}">${TRASH}</button>`}</li>`;
 const renderCal=()=>{
   $('#mnd').textContent=MND[view.getMonth()]+' '+view.getFullYear();
   const first=(view.getDay()+6)%7,t=S.habits.length;
@@ -704,7 +723,7 @@ const renderCal=()=>{
 $('#grid').onclick=e=>{const b=e.target.closest('[data-d]');if(b){sel=b.dataset.d;renderCal();daySheet()}};
 const IDEAS=[['Bursdag','y','fam'],['Middag','','fam'],['Besøk','','venner'],['Gudstjeneste','w','kirke'],['Lege','','helse'],['Tur','','fritid'],['Ring noen','','venner'],['Strikkeklubb','m','fritid']];
 const PAL=['#2f8a5c','#6b5ba8','#c0504d','#d08a1e','#2f74a8','#a8486a','#5c7a2f','#8a5a3c'];
-const addEv=async(t,time,rep,cat)=>{const ev={id:uid(),date:sel,time,title:t,rep,cat};if(rep==='y')ev.yearly=true;if(!(gOk()&&await gAdd(ev))){S.events.push(ev);save()}renderCal();renderIdx()};
+const addEv=async(t,time,rep,cat)=>{const ev={id:uid(),date:sel,time,title:t,rep,cat};if(rep==='y')ev.yearly=true;S.events.push(ev);save();renderCal();renderIdx();gSync()};
 let dsCat='';
 const daySheet=()=>{const sd=parse(sel),l=evOn(sel);
   $('#dlgIn').innerHTML=`<div class="shd"><button class="icon" id="dsPrev" aria-label="Dagen før"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="mid"><div class="status">${sel===today()?'I dag':cap(DAG[sd.getDay()])}${sd.getFullYear()!==now.getFullYear()?' · '+sd.getFullYear():''}</div><h2 style="margin-top:4px">${sd.getDate()}. ${MND[sd.getMonth()]}</h2>${sel!==today()?'<button class="lnk" id="dsIdag" style="min-height:30px;font-size:13px">Gå til i dag</button>':''}</div><button class="icon" id="dsNext" aria-label="Dagen etter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -728,10 +747,9 @@ const daySheet=()=>{const sd=parse(sel),l=evOn(sel);
   $('#dlgIn').querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const v=$('#dsT');v.value=b.dataset.idea+(b.dataset.idea==='Bursdag'?' til ':'');$('#dsR').value=b.dataset.r;dsCat=b.dataset.c;drawCats();v.focus();v.setSelectionRange(v.value.length,v.value.length)});
   $('#dsF').onsubmit=async e=>{e.preventDefault();const t=$('#dsT').value.trim();if(!t)return;await addEv(t,$('#dsTid').value,$('#dsR').value,dsCat);dsCat='';daySheet()};
   if(!dlg.open){dlg.showModal();document.activeElement&&document.activeElement.blur()}};
-document.addEventListener('click',e=>{if(dlg.open&&e.target.closest('#dlgIn [data-gev]'))setTimeout(()=>dlg.open&&daySheet(),50)});
 $('#forrige').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal();gLoad(view)};
 $('#neste').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal();gLoad(view)};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const ev=S.events.find(x=>x.id===b.dataset.ev);removeItem('events',b.dataset.ev,ev&&repOf(ev)?'Alle gjentakelsene er slettet.':'Avtalen er slettet.',()=>{renderCal();renderIdx();if(dlg.open&&$('#dsF'))daySheet()})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const ev=S.events.find(x=>x.id===b.dataset.ev);if(ev)delEv(ev)});
 $('#nyHend').onsubmit=async e=>{e.preventDefault();const t=$('#hTittel').value.trim();if(!t)return;
   const time=$('#hTid').value,r=$('#hRep').value;$('#hTittel').value='';$('#hTid').value='';$('#hRep').value='';await addEv(t,time,r,'')};
 
@@ -911,7 +929,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 document.addEventListener('keydown',e=>{if(dlg.open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(Math.min(PAGES.length-1,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1))});
 addEventListener('resize',()=>pages.scrollTo({left:cur*pages.clientWidth}));
 
-imgLoad();renderHabits();renderHobby();renderTasks();renderDiary();renderG();markPress();if(gOk()){gLoad(view)}
+imgLoad();renderHabits();renderHobby();renderTasks();renderDiary();renderG();markPress();gSync();
 /* ---- Juleåpning: gave, hilsen og valg av vaner. Endre teksten her ---- */
 const GREET=['God jul, mamma!','Denne appen er laget til deg.\n\nHer kan du samle dagene dine, vanene dine og alt det fine du lager.','Klem fra Elias'];
 const VANER=[['h1','Les dagens vers'],['h2','Gå en tur'],['h3','Drikk seks glass vann'],['h4','Ring eller send en melding til noen du er glad i'],['h5','Tid for deg selv'],['h6','Strikk litt'],['h7','Les noen sider i en bok'],['h8','Skriv i dagboken'],['h9','Strekk ut i ti minutter'],['h10','Legg deg i god tid'],['h11','Vann plantene'],['h12','En stille stund']];
