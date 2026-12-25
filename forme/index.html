@@ -295,6 +295,11 @@ textarea{width:100%;min-height:110px;resize:vertical}
 .toast button{border:0;background:none;color:#c3d8b9;font-weight:700;min-height:44px;margin:-10px -8px -10px 0;padding:0 8px}
 .phb{width:100%;height:100%;border:0;padding:0;background:none;color:inherit;display:grid;place-items:center;border-radius:inherit;overflow:hidden}
 .phb .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:13px;font-weight:700;text-align:start}
+.phb{position:relative}.phb .bak{position:absolute;inset:-12%;width:124%;height:124%;filter:blur(16px) saturate(1.1);opacity:.75}
+.phb img.hel{position:relative;object-fit:contain;object-position:50% 50%!important}
+.famv{display:grid;place-items:center;border-radius:20px;overflow:hidden;background:var(--tint)}.famv img{display:block;max-width:100%;max-height:62dvh}
+.fnav{display:flex;align-items:center;justify-content:space-between}
+.famg .fo{position:static;width:100%;height:100%;display:block;padding:0}
 .famg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .famg div{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--tint)}
 .famg img{width:100%;height:100%;object-fit:cover;display:block}
@@ -592,7 +597,9 @@ const imgLoad=async()=>{const old=[];try{for(let i=0;i<localStorage.length;i++){
   const db=await idb;if(db){await new Promise(res=>{const c=db.transaction('img').objectStore('img').openCursor();c.onsuccess=()=>{const r=c.result;if(r){if(!IMG.has(r.key))IMG.set(r.key,r.value);r.continue()}else res()};c.onerror=()=>res()});
     if(old.length&&await imgPut(old))old.forEach(([k])=>localStorage.removeItem('md-img-'+k))}
   if(S.fam.length)[...IMG.keys()].forEach(k=>{if(k.startsWith('fam-')&&!S.fam.some(x=>'fam-'+x.id===k))imgSet(k,null)});
-  if(IMG.size)renderHobby();renderPhoto()};
+  if(IMG.size)renderHobby();renderPhoto();
+  /* Nye bilder i pakken hentes av seg selv når koden er brukt før */
+  if(S.famCode&&S.famPack<FAMV)famUnlock(S.famCode).then(n=>n&&renderPhoto()).catch(()=>{})};
 
 /* ---- Topp: dato, hilsen ---- */
 const now=new Date();
@@ -635,17 +642,40 @@ else{let got=false;window.__votd=r=>{try{if(got)return;const v=r&&r.votd;if(!v||
 
 /* ---- Dagens bilde ---- */
 const doy=doyOf(now);
-const famAll=()=>[...PHOTOS.map(x=>({src:x.f,t:x.t})),...S.fam.map(x=>({src:imgGet('fam-'+x.id)})).filter(x=>x.src)];
-const renderPhoto=()=>{const a=famAll(),el=$('#bilde');if(a.length){const p=a[doy%a.length];el.innerHTML=`<button class="phb" id="famOpen" aria-label="Dagens familiebilde. Trykk for å se alle"><img src="${esc(p.src)}" alt="">${p.t?`<span class="cap">${esc(p.t)}</span>`:''}</button>`}
+const famAll=()=>[...PHOTOS.map(x=>({src:x.f,t:x.t,y:x.y})),...S.fam.map(x=>({src:imgGet('fam-'+x.id),y:x.y})).filter(x=>x.src)];
+const renderPhoto=()=>{const a=famAll(),el=$('#bilde');if(a.length){const p=a[doy%a.length];el.innerHTML=`<button class="phb" id="famOpen" aria-label="Dagens familiebilde. Trykk for å se alle"><img src="${esc(p.src)}" alt="" style="object-position:50% ${+p.y||35}%">${p.t?`<span class="cap">${esc(p.t)}</span>`:''}</button>`}
   else el.innerHTML=`<button class="phb" id="famOpen"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="15" rx="1.5"/><circle cx="8.5" cy="11" r="2"/><circle cx="14.5" cy="10" r="2.4"/><path d="M5 19c.5-2.5 2-3.6 3.5-3.6S11.5 16.5 12 19M11 19c.6-3.2 2-4.6 3.5-4.6S18.4 15.8 19 19"/></svg>Legg til familiebilder</div></button>`;
-  $('#famOpen').onclick=famSheet};
+  /* Brede bilder vises hele, med et uskarpt bilde bak, så ingen kuttes i kanten */
+  const im=el.querySelector('.phb img');if(im){const fit=()=>{if(im.naturalWidth>im.naturalHeight*1.05&&!im.classList.contains('hel')){const bk=im.cloneNode();bk.className='bak';im.before(bk);im.classList.add('hel')}};im.complete&&im.naturalWidth?fit():im.onload=fit}
+  $('#famOpen').onclick=()=>a.length?famView(doy%a.length):famSheet()};
+const famView=i=>{const a=famAll();if(!a.length)return famSheet();i=(i+a.length)%a.length;
+  $('#dlgIn').innerHTML=`<div class="famv"><img src="${esc(a[i].src)}" alt="Familiebilde ${i+1} av ${a.length}"></div>
+  <div class="fnav"><button class="icon" id="fvP" aria-label="Forrige bilde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="meta">${i+1} av ${a.length}</span><button class="icon" id="fvN" aria-label="Neste bilde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="acts"><button class="ghost" id="fvA">Alle bilder</button><button class="btn" id="lukk">Lukk</button></div>`;
+  $('#fvP').onclick=()=>famView(i-1);$('#fvN').onclick=()=>famView(i+1);$('#fvA').onclick=famSheet;$('#lukk').onclick=()=>dlg.close();
+  if(!dlg.open){dlg.showModal();document.activeElement&&document.activeElement.blur()}};
+/* Bilder fra familien ligger låst i bilder.bin. Koden åpner dem, og da lagres de bare på denne telefonen (se familiebilder/pakk.py) */
+const FAMV=1;
+const famUnlock=async code=>{const r=await fetch('bilder.bin',{cache:'no-cache'});if(!r.ok)throw new Error('nett');const b=await r.arrayBuffer(),en=new TextEncoder();
+  const k=await crypto.subtle.importKey('raw',en.encode(code.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
+  let d;try{d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28))}catch(e){throw new Error('kode')}
+  const n=new DataView(d).getUint32(0),list=JSON.parse(new TextDecoder().decode(d.slice(4,4+n))),seen=new Set(S.famSeen),put=[],add=[];let o=4+n;
+  const url=(a,z)=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(new Blob([d.slice(a,z)],{type:'image/jpeg'}))});
+  for(const x of list){const a=o,m=a+x.n;o=m+x.m;if(seen.has(x.id))continue;put.push(['fam-'+x.id,await url(a,m)],['mini-'+x.id,await url(m,o)]);add.push(x)}
+  if(put.length&&!await imgPut(put))throw new Error('plass');
+  put.forEach(([k,v])=>IMG.set(k,v));add.forEach(x=>S.fam.push({id:x.id,y:x.y}));S.famSeen=[...seen,...add.map(x=>x.id)];S.famPack=FAMV;S.famCode=code;save();return add.length};
 const famSheet=()=>{const a=S.fam.filter(x=>imgGet('fam-'+x.id));
   $('#dlgIn').innerHTML=`<h2>Familiebilder</h2><p class="meta" style="margin:-8px 0 0">Forsiden viser et nytt bilde hver dag.</p>
-  ${a.length||PHOTOS.length?`<div class="famg" id="famg">${PHOTOS.map(x=>`<div><img src="${esc(x.f)}" alt="${esc(x.t||'')}"></div>`).join('')}${a.map(x=>`<div><img src="${imgGet('fam-'+x.id)}" alt=""><button data-fam="${x.id}" aria-label="Fjern bildet">${TRASH}</button></div>`).join('')}</div>`:''}
-  <label class="btn pick">Velg bilder<input type="file" id="famI" accept="image/*" multiple></label><p class="status" id="famM" role="status"></p>
+  ${a.length||PHOTOS.length?`<div class="famg" id="famg">${PHOTOS.map((x,i)=>`<div><button class="fo" data-fv="${i}" aria-label="Vis bildet"><img src="${esc(x.f)}" alt="${esc(x.t||'')}"></button></div>`).join('')}${a.map((x,i)=>`<div><button class="fo" data-fv="${PHOTOS.length+i}" aria-label="Vis bildet"><img src="${imgGet('mini-'+x.id)||imgGet('fam-'+x.id)}" alt="" style="object-position:50% ${+x.y||35}%"></button><button data-fam="${x.id}" aria-label="Fjern bildet">${TRASH}</button></div>`).join('')}</div>`:''}
+  <label class="btn pick">Velg bilder<input type="file" id="famI" accept="image/*" multiple></label>${S.famPack?'':`<form id="famK" style="display:grid;gap:10px"><label>Har du fått en bildekode?<input type="text" id="famC" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx" required></label><button class="ghost" id="famB">Hent bildene</button></form>`}<p class="status" id="famM" role="status"></p>
   <div class="acts"><span></span><button class="ghost" id="lukk">Lukk</button></div>`;
   $('#lukk').onclick=()=>dlg.close();
   $('#dlgIn').querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>removeItem('fam',b.dataset.fam,'Bildet er fjernet.',()=>{renderPhoto();if(dlg.open&&$('#famI'))famSheet()}));
+  $('#dlgIn').querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>famView(+b.dataset.fv));
+  if($('#famK'))$('#famK').onsubmit=async e=>{e.preventDefault();const m=$('#famM'),b=$('#famB');b.disabled=true;m.textContent='Henter bildene …';
+    try{const n=await famUnlock($('#famC').value);renderPhoto();if(dlg.open&&$('#famI'))famSheet();toast(n+' bilder er lagt til.')}
+    catch(x){if(!m.isConnected)return;b.disabled=false;m.textContent=x.message==='kode'?'Koden stemmer ikke. Sjekk at alle tegnene er med.':x.message==='plass'?'Telefonen har ikke plass til bildene.':'Fikk ikke hentet bildene. Sjekk at du har nett, og prøv igjen.'}};
   $('#famI').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;let ok=0;for(const [i,f] of fs.entries()){$('#famM').textContent='Legger til '+(i+1)+' av '+fs.length+' …';const im=await resize(f,1400);if(!im)continue;const id=uid();if(!await imgSet('fam-'+id,im))break;S.fam.push({id});ok++}
     save();renderPhoto();if(dlg.open&&$('#famI'))famSheet();toast(ok===fs.length?(ok===1?'Bildet er lagt til.':ok+' bilder er lagt til.'):ok+' av '+fs.length+' bilder ble lagt til.')};
   if(!dlg.open){dlg.showModal();document.activeElement&&document.activeElement.blur()}};
@@ -1007,7 +1037,7 @@ const greet=()=>{const g=document.createElement('div');g.id='gift';g.setAttribut
 /* ---- Omvisning: starter etter gaven, og kan åpnes igjen nederst på forsiden. [side, det som lyses opp, tittel, tekst] ---- */
 const TOUR=[
  ['forside','.vcard','Dagens vers','Hver dag får du et nytt vers her.'],
- ['forside','#bilde','Familiebilder','Trykk her for å legge inn bilder av familien. Forsiden viser et nytt bilde hver dag.'],
+ ['forside','#bilde','Familiebilder','Forsiden viser et nytt bilde hver dag. Trykk her for å se bildene og legge inn flere.'],
  ['forside','#vanerHjem','Vanene dine','Trykk på en vane når du har gjort den. Neste morgen begynner listen på nytt.'],
  ['forside','#toc','Fem sider','Trykk på et navn i menyen, eller sveip til siden for å bla.'],
  ['kalender','.cal','Kalender','Trykk på en dag for å legge inn noe som skjer. Pilene bytter måned.'],
