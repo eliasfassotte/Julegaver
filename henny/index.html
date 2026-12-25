@@ -16,7 +16,7 @@
 <meta property="og:url" content="https://eliasfassotte.github.io/Julegaver/henny/">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="ikon-180.png">
-<script>window.HV='?v=1f04f2e1';{let s='oslo';try{s=JSON.parse(localStorage.getItem('sprett2')||'{}').sted||s}catch(e){}for(const f of['figur.js','fig3d.js','sted/verden.js','sted/s-'+s+'.js']){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=f+HV;document.head.append(l)}}</script>
+<script>window.HV='?v=b0f06e9a';{let s='oslo';try{s=JSON.parse(localStorage.getItem('sprett2')||'{}').sted||s}catch(e){}for(const f of['figur.js','fig3d.js','sted/verden.js','sted/s-'+s+'.js']){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=f+HV;document.head.append(l)}}</script>
 <link rel="icon" type="image/png" href="ikon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700;800&display=swap">
@@ -168,7 +168,7 @@ textarea{min-height:92px;resize:vertical}.two{display:grid;grid-template-columns
 @media(max-height:620px){#play .sc{height:36%}#play .mid{margin-top:calc(36vh - 60px)}.hero{height:320px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.spr{background-position:100% 0}}
 /* gave og hilsen */
-#gave{position:fixed;inset:0;z-index:34;display:grid;place-items:center;padding:20px;background:rgba(10,20,42,.58);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:#fff;overflow:hidden}#gave.ut,#guide.ut{opacity:0;transition:opacity .35s;pointer-events:none}
+#gave{position:fixed;inset:0;z-index:34;display:grid;place-items:center;padding:20px;background:rgba(12,22,46,.9);color:#fff;overflow:hidden}#gave.ut,#guide.ut{opacity:0;transition:opacity .35s;pointer-events:none}
 .gst{display:grid;justify-items:center;transition:transform .9s cubic-bezier(.5,0,.2,1),opacity .9s}.gbtn{position:relative}.gsvg{width:min(64vw,260px);display:block;overflow:visible;transform-origin:50% 90%;animation:riste 2.4s ease-in-out infinite}
 @keyframes riste{0%,55%,100%{transform:rotate(0)}60%{transform:rotate(-7deg)}65%{transform:rotate(6deg)}70%{transform:rotate(-5deg)}75%{transform:rotate(4deg)}80%{transform:rotate(-2deg)}85%{transform:rotate(0)}}
 .glid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}.gbox{transform-box:fill-box;transform-origin:50% 100%}.ghint{margin-top:26px;font-weight:700;font-size:18px;transition:opacity .3s}
@@ -178,7 +178,7 @@ textarea{min-height:92px;resize:vertical}.two{display:grid;grid-template-columns
 .gkort{position:absolute;left:50%;top:50%;width:min(88vw,400px);max-height:88vh;overflow:auto;padding:34px 26px 24px;border-radius:24px;text-align:center;background:#fffaf0;color:var(--ink);transform:translate(-50%,-50%) translateY(16vh) scale(.22);opacity:0;pointer-events:none;transition:transform 1.1s cubic-bezier(.2,.9,.25,1.05),opacity .5s}
 #gave.opp .gkort{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}.gkort h2{font-size:clamp(33px,9.500vw,42px);color:#cf4327;margin-bottom:16px}.gkort p{white-space:pre-line;font-size:18px;line-height:1.5}.gkort .sig{font-weight:800;font-size:22px;letter-spacing:-.02em;color:#cf4327;margin:20px 0 22px}
 /* guiden */
-#guide{position:fixed;inset:0;z-index:33}.hull{position:fixed;box-shadow:0 0 0 200vmax rgba(10,20,42,.66),0 0 0 3px #ff7a3c;transition:left .4s var(--ut),top .4s var(--ut),width .4s var(--ut),height .4s var(--ut);pointer-events:none}
+#guide{position:fixed;inset:0;z-index:33}.gdim{position:absolute;inset:0;background:rgba(10,20,42,.66)}.hull{position:fixed;box-shadow:0 0 0 3px #ff7a3c;transition:opacity .2s;pointer-events:none}.flytter .hull{opacity:0}
 .gbob{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;padding:14px 18px 12px;border-radius:22px;background:#fff;transition:opacity .2s}.flytter .gbob{opacity:0}.gbob::before{content:"";position:absolute;left:var(--ax,50%);top:-8px;width:18px;height:18px;margin-left:-9px;background:#fff;transform:rotate(45deg);border-radius:4px}.gbob.opp::before{top:auto;bottom:-8px}
 .gt{display:flex;align-items:center;gap:8px}.gt .spr{margin:-4px 0 -4px -14px;flex:none}.gt small{font-weight:600;color:var(--mut);font-size:14px}.gt h3{font-size:21px;letter-spacing:-.02em}.gbob>p{margin-top:4px}.ga{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
 @media(max-height:520px){.gsvg{width:150px}.gt .spr{display:none}}
@@ -505,7 +505,7 @@ $('#veil').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('
 {const s=$('#sheet');let y=null,dy=0;s.addEventListener('pointerdown',e=>{if(e.target.closest('.grab')){y=e.clientY;dy=0;s.style.transition='none';e.target.setPointerCapture(e.pointerId)}});s.addEventListener('pointermove',e=>{if(y!==null){dy=Math.max(0,e.clientY-y);s.style.transform=`translateY(${dy}px)`}});const up=()=>{if(y===null)return;y=null;s.style.transition='';s.style.transform='';if(dy>90)close()};s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up)}
 const seg=(name,opts,val)=>`<div class="seg" data-seg="${name}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(val)}">${l}</button>`).join('')}</div>`;
 const pick=(root,sel,cb)=>root.querySelectorAll(sel+' button').forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)});
-function confetti(){if(RM)return;const c=document.createElement('canvas');c.id='conf';document.body.append(c);const x=c.getContext('2d'),q=Math.min(2,devicePixelRatio||1),W=c.width=innerWidth*q,H=c.height=innerHeight*q,p=Array.from({length:110},(_,i)=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*W*.0016,vy:-H*(.0009+Math.random()*.0012),r:(5+Math.random()*7)*q,a:Math.random()*6,c:PALETTE[i%12],k:i%3}));let t0=0,l=0;const f=t=>{t0=t0||t;const d=Math.min(40,t-(l||t));l=t;x.clearRect(0,0,W,H);for(const o of p){o.vy+=H*.0000016*d;o.vx*=.995;o.x+=o.vx*d;o.y+=o.vy*d;o.a+=d*.006;x.save();x.translate(o.x,o.y);x.rotate(o.a);x.fillStyle=o.c;if(o.k===0){x.beginPath();x.arc(0,0,o.r*.6,0,7);x.fill()}else if(o.k===1)x.fillRect(-o.r,-o.r*.4,o.r*2,o.r*.8);else{x.beginPath();x.moveTo(0,-o.r);x.lineTo(o.r,o.r);x.lineTo(-o.r,o.r);x.fill()}x.restore()}if(t-t0<3400)requestAnimationFrame(f);else c.remove()};requestAnimationFrame(f)}
+function confetti(){if(RM)return;const c=document.createElement('canvas');c.id='conf';document.body.append(c);const x=c.getContext('2d'),q=Math.min(1.5,devicePixelRatio||1),W=c.width=innerWidth*q,H=c.height=innerHeight*q,p=Array.from({length:110},(_,i)=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*W*.0016,vy:-H*(.0009+Math.random()*.0012),r:(5+Math.random()*7)*q,a:Math.random()*6,c:PALETTE[i%12],k:i%3}));let t0=0,l=0;const f=t=>{t0=t0||t;const d=Math.min(40,t-(l||t));l=t;x.clearRect(0,0,W,H);for(const o of p){o.vy+=H*.0000016*d;o.vx*=.995;o.x+=o.vx*d;o.y+=o.vy*d;o.a+=d*.006;x.save();x.translate(o.x,o.y);x.rotate(o.a);x.fillStyle=o.c;if(o.k===0){x.beginPath();x.arc(0,0,o.r*.6,0,7);x.fill()}else if(o.k===1)x.fillRect(-o.r,-o.r*.4,o.r*2,o.r*.8);else{x.beginPath();x.moveTo(0,-o.r);x.lineTo(o.r,o.r);x.lineTo(-o.r,o.r);x.fill()}x.restore()}if(t-t0<3400)requestAnimationFrame(f);else c.remove()};requestAnimationFrame(f)}
 
 /* Lyd på øktene. Med lukket mobil spilles hele økta som ett sammenhengende lydspor (stillhet + signaler), for da holder telefonen den i gang
    når skjermen er av. Sporet settes sammen av ferdige MP3-rammer på 24 ms (96 byte), så det trengs ingen nett eller koding på telefonen. */
@@ -610,9 +610,12 @@ const cv3=(cls,x='')=>`<canvas class="${cls}" ${x} aria-hidden="true"></canvas>`
 function wire3(r){r.querySelectorAll('canvas[data-ex]').forEach(c=>{if(!c._k){c._k=1;fig3(c,{mode:c.dataset.ex,fps:20,maks:1.75,stille:'st'in c.dataset,t:.6})}})}
 let STRIP='';const setStrip=u=>{STRIP=u;document.documentElement.style.setProperty('--strip',`url("${u}")`)};
 {let u='';try{u=!DEMO&&localStorage.getItem('henny-stripe4')||''}catch(e){}setStrip(u||STRIPE)}
-function nyStripe(){if(V3!=='ja')return;setTimeout(()=>{try{const u=VIS.stripe(104,16);if(u.length>4000){setStrip(u);if(!DEMO)localStorage.setItem('henny-stripe4',u)}}catch(e){}},60)}
+function nyStripe(){if(V3!=='ja')return;setTimeout(async()=>{try{const u=await VIS.stripe(104,16);if(u.length>4000){setStrip(u);if(!DEMO)localStorage.setItem('henny-stripe4',u)}}catch(e){}},60)}
 async function start3D(){let n=0;while(!window.VIS||!window.HFIG){if(n++>150){V3='nei';break}await new Promise(r=>setTimeout(r,100))}
- if(V3!=='nei'){const ok=VIS.ok&&await VIS.start(lookF());V3=ok?'ja':'nei'}const k=V3kø;V3kø=[];k.forEach(f=>{try{f()}catch(e){}});if(V3==='ja'){VIS.halsband=S.band;let har='';try{har=localStorage.getItem('henny-stripe4')}catch(e){}if(!har)nyStripe()}}
+ if(V3!=='nei'){const ok=VIS.ok&&await VIS.start(lookF());V3=ok?'ja':'nei'}const k=V3kø;V3kø=[];k.forEach(f=>{try{f()}catch(e){}});if(V3==='ja'){VIS.halsband=S.band;let har='';try{har=localStorage.getItem('henny-stripe4')}catch(e){}
+  /* det som trengs først, gjøres først: figuren til oppstarten, så løypa. Resten venter til alt er rolig */
+  if(!S.on)VIS.varmRom();const vent=async()=>{for(let i=0;i<120&&!VIS.ver?.klar;i++)await new Promise(r=>setTimeout(r,250));await new Promise(r=>setTimeout(r,3500));await VIS.varmRom();if(!har)nyStripe();dispatchEvent(new Event('henny-rolig'))};vent()}}
+const dekk=()=>{if(window.VIS)VIS.dekk=$('#gave:not(.ut)')||$('#ob')||null};new MutationObserver(dekk).observe(document.body,{childList:true});addEventListener('load',dekk);
 const track=t=>`<div class="track"><i class="spr"></i><div class="bar"><i></i></div><b>${t}</b></div>`;
 const setTrack=(root,p)=>{const f=root.querySelector('.track>.spr'),w=root.querySelector('.track').clientWidth;f.style.transform=`translateX(${p*(w-70)}px)`;root.querySelector('.bar i').style.width=p*100+'%'};
 /* ---- I dag ---- */
@@ -637,7 +640,7 @@ function rToday(){const w=curW(),p=phaseOf(w),pi=PHASES.indexOf(p),t=today(),A=a
  const main=td[0]||nx,pre=t<START,L=logs()[0],away=!pre&&w>1&&left>0&&(!L||diff(t,unkey(L.at))>13),lk=lysKl(vaerFor()),ru=refUke(),mn=mndTid(),race=S.done['w'+ALLW+'-l'],[gj,tot]=planTall();
  const hi=hilsen();
  const card=main?`<article class="scard" style="${tc(main)}"><div class="top"><span>${rel(main.date)} kl. ${tidOf(main)}</span><span>${T(main).n}</span></div><h2>${main.name}</h2><p>${main.tip}</p>${bars(main)}<div class="acts"><button class="btn" data-play="${main.id}">${svg(IC.play)}Start økta</button><button class="btn alt" data-s="${main.id}">Se mer</button></div></article>`:`<article class="scard" style="--c:#157a5a;--f:#fff"><h2>${left<0||race?'Du klarte det!':'Ingen flere økter'}</h2><p>${race?'Du har løpt et halvmaraton. Det er det ikke alle som kan si.':'Alt i planen er gjort eller lagt bort.'}</p></article>`;
- const p0=$('#p0');p0.innerHTML=`<div class="hero ${lk}"><div id="hc" style="--po:url(sted/p-${S.sted}.webp)"></div><div class="in txt"><div><p id="hils">${hi}${S.name?', '+esc(S.name):''}</p>${left>0?`<h1>${left}</h1><p>${left===1?'dag':'dager'} til Oslo halvmaraton</p><div class="hp"><i class="bar"><u style="width:${gj/tot*100}%"></u></i><span>${gj} av ${tot} økter gjort</span></div>`:`<h1 class="s">${left===0?'I dag løper du!':'Halvmaraton er løpt'}</h1>`}</div><div class="kn"><button class="rnd" id="set" aria-label="Innstillinger">${svg(IC.cog)}</button><button class="rnd" id="stb" aria-label="Bytt sted. Nå: ${STED[S.sted]}">${svg(IC.pin)}</button></div></div>${S.dratt?'':'<p class="drahint" id="dh">Dra for å snu</p>'}</div>
+ const p0=$('#p0');p0.innerHTML=`<div class="hero ${lk}"><div id="hc" style="--po:url(sted/p-${S.sted}.webp)"></div><div class="in txt"><div><p id="hils">${hi}${S.name?', '+esc(S.name):''}</p>${left>0?`<h1>${left}</h1><p>${left===1?'dag':'dager'} til Oslo halvmaraton</p><div class="hp"><i class="bar"><u style="width:${gj/tot*100}%"></u></i><span>${gj} av ${tot} økter gjort</span></div>`:`<h1 class="s">${left===0?'I dag løper du!':'Halvmaraton er løpt'}</h1>`}</div><div class="kn"><button class="rnd" id="set" aria-label="Innstillinger">${svg(IC.cog)}</button><button class="rnd" id="stb" aria-label="Bytt sted. Nå: ${STED[S.sted]}">${svg(IC.pin)}</button></div></div>${S.dratt?'':'<p class="drahint" id="dh">Dra for å se rundt</p>'}</div>
  <div class="in today">${S.run&&Date.now()-S.run.at<144e5?`<button class="btn red w" id="resume" style="margin-bottom:12px">Fortsett økta du holdt på med</button>`:''}${card}</div>
  <div class="in">${td.length>1?`<div style="margin-top:8px">${td.slice(1).map(s=>row(s,{day:false})).join('')}</div>`:''}
  ${glemtKort()}
@@ -648,7 +651,7 @@ function rToday(){const w=curW(),p=phaseOf(w),pi=PHASES.indexOf(p),t=today(),A=a
  ${away?`<div class="note"><div><p><b>Fint at du er her.</b> Har du hatt en pause, kan du ta denne uka i lettere versjon og så følge planen videre.</p><button class="lnk" id="easy">Gjør uka lettere</button></div></div>`:''}
  <section class="sec"><div class="sh"><h2>Uke ${w}</h2><span class="mut sm">${p.n}</span></div><div class="wk">${[0,1,2,3,4,5,6].map(i=>{const d=addD(START,(w-1)*7+i),x=A.filter(s=>+s.date===+d),r=x.find(s=>s.t!=='k')||x[0],c=+d===+t?'td':'';return r?`<button class="${c}" data-s="${r.id}" aria-label="${cap(DAY[i])}: ${T(r).n}">${DAY[i].slice(0,3)}${dot(r)}</button>`:`<span class="${c}">${DAY[i].slice(0,3)}<i class="dot no"></i></span>`}).join('')}</div></section>
  ${veiKort()}</div>`;
- if(!heroC){heroC=document.createElement('canvas');heroC.className='hc';heroC.setAttribute('role','img');heroC.setAttribute('aria-label','Figuren din løper. Dra for å snu.');heroC.onclick=e=>boost(heroC,e);$('#hc').append(heroC);meF=fig3(heroC,{mode:'run',scene:'ute',sted:S.sted,vaer:vaerFor,fps:30,maks:2,dra:true,still:true,utkam:HK,paaDra:draNaa})}else{$('#hc').append(heroC);meF.opt({sted:S.sted})}
+ if(!heroC){heroC=document.createElement('canvas');heroC.className='hc';heroC.setAttribute('role','img');heroC.setAttribute('aria-label','Figuren din løper. Dra for å se deg rundt.');heroC.onclick=e=>boost(heroC,e);$('#hc').append(heroC);meF=fig3(heroC,{mode:'run',scene:'ute',sted:S.sted,vaer:vaerFor,fps:30,maks:2,dra:true,still:true,utkam:HK,paaDra:draNaa})}else{$('#hc').append(heroC);meF.opt({sted:S.sted})}
  const hero=p0.querySelector('.hero');if(V3==='nei'){$('#dh')?.remove();$('#hc').innerHTML='<svg class="hc" viewBox="-60 -128 120 136"><g data-fig></g></svg>';mkFig($('#hc svg'),{mode:'run',speed:.9})}
  $('#stb').onclick=stedArk;veiFlytt();$('#vmer').onclick=()=>go(3);const np=$('#vnp');if(np)np.onclick=()=>{go(3);const m=$('#p3 .mil');$('#p3').scrollTop+=m.getBoundingClientRect().top-120};
  $('#set').onclick=settings;const q=(i,f)=>{const e=$(i);if(e)e.onclick=f};q('#askw',()=>refleksjon(ru));q('#askm',manedlig);
@@ -976,9 +979,9 @@ function gave(){if($('#gave'))return;const g=document.createElement('div');g.id=
  g.querySelector('.gbtn').onclick=()=>{if(g.classList.contains('aapen'))return;g.classList.add('aapen');try{navigator.vibrate?.([20,40,20])}catch(e){}
   const sp=g.querySelector('.spark');if(!RM)for(let i=0;i<30;i++){const d=document.createElement('i'),a=Math.random()*Math.PI*2,r=90+Math.random()*130;d.style.cssText=`--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-60}px;background:${['#ff7a3c','#ffd166','#fff','#4d8fd1','#e88aa8'][i%5]};animation-delay:${Math.random()*.15}s`;sp.append(d)}
   setTimeout(()=>{g.classList.add('opp');const k=g.querySelector('.gkort');k.inert=false;setTimeout(()=>k.querySelector('#gv').focus({preventScroll:true}),RM?0:900)},RM?0:420)};
- g.querySelector('#gv').onclick=()=>{S.gave=1;save();g.classList.add('ut');if(!S.on)onboard();setTimeout(()=>{g.remove();if(S.on)guide()},RM?0:400)}}
+ g.querySelector('#gv').onclick=()=>{S.gave=1;save();g.classList.add('ut');if(!S.on)onboard();dekk();setTimeout(()=>{g.remove();if(S.on)guide()},RM?0:400)}}
 const GUIDE=[
- [0,'.hero','Dette er deg','Dra på skjermen for å se deg selv fra alle sider mens du løper.'],
+ [0,'.hero','Dette er deg','Dra til siden, opp eller ned for å se deg selv fra alle vinkler mens du løper.'],
  [0,'.hero','Tap for boost','Noen i publikum holder et skilt med en sopp. Trykk på skiltet, så får du ekstra fart.'],
  [0,'#stb','Velg hvor du løper','Her bytter du mellom Oslo, San Francisco, India, Egypt og Stavanger.'],
  [0,'.scard','Neste økt','Trykk på «Start økta» når du er klar. Én lys tone betyr at du skal løpe, og én dyp tone betyr pause, også når mobilen er låst.'],
@@ -991,10 +994,10 @@ const GUIDE=[
  [3,'#skriv','Si hva du synes','Etter hver uke skriver du noen ord om hvordan det gikk. Da blir neste uke tilpasset deg.'],
  [3,'#imp','Turer fra klokka','Har du løpt med klokke, henter du turen inn her.'],
  [0,'#set','Innstillinger','Her endrer du figuren, dager og klokkeslett, og lyden. Du finner guiden igjen her også.']];
-function guide(){if($('#guide'))return;const c=document.createElement('div');c.id='guide';c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.innerHTML=`<div class="hull"></div><div class="gbob"><div class="gt"><i class="spr"></i><div><small></small><h3></h3></div></div><p aria-live="polite"></p><div class="ga"><button class="lnk" id="gs">Hopp over</button><button class="btn" id="gn">Skjønner</button></div></div>`;document.body.append(c);
- const hull=c.querySelector('.hull'),b=c.querySelector('.gbob'),q=x=>c.querySelector(x);let k=0,m=null;
+function guide(){if($('#guide'))return;const c=document.createElement('div');c.id='guide';c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.innerHTML=`<div class="gdim"></div><div class="hull"></div><div class="gbob"><div class="gt"><i class="spr"></i><div><small></small><h3></h3></div></div><p aria-live="polite"></p><div class="ga"><button class="lnk" id="gs">Hopp over</button><button class="btn" id="gn">Skjønner</button></div></div>`;document.body.append(c);
+ const hull=c.querySelector('.hull'),dim=c.querySelector('.gdim'),b=c.querySelector('.gbob'),q=x=>c.querySelector(x);let k=0,m=null;
  const legg=()=>{if(!m?.isConnected)m=$('#p'+GUIDE[k][0]+' '+GUIDE[k][1]);if(!m)return;const r=m.getBoundingClientRect(),W=innerWidth,H=innerHeight,rund=getComputedStyle(m).borderRadius.includes('%'),p=rund?6:8,l=Math.max(4,r.left-p),t=Math.max(4,r.top-p),w=Math.min(W-4,r.right+p)-l,h=Math.min(H-4,t+H-b.offsetHeight-t-30,r.bottom+p)-t;
-  hull.style.cssText=`left:${l}px;top:${t}px;width:${w}px;height:${h}px;border-radius:${rund?Math.min(w,h)/2:22}px`;
+  hull.style.cssText=`left:${l}px;top:${t}px;width:${w}px;height:${h}px;border-radius:${rund?Math.min(w,h)/2:22}px`;{const R=Math.min(rund?1e3:22,w/2,h/2),a=`a${R} ${R} 0 0 1 `;dim.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0ZM${l+R} ${t}h${w-2*R}${a}${R} ${R}v${h-2*R}${a}${-R} ${R}h${2*R-w}${a}${-R} ${-R}v${2*R-h}${a}${R} ${-R}Z")`}
   const bh=b.offsetHeight,under=H-t-h>=bh+22||H-r.bottom>=r.top;b.style.top=(under?Math.min(t+h+16,H-bh-10):Math.max(10,t-bh-16))+'px';b.classList.toggle('opp',!under);const bl=(W-b.offsetWidth)/2;b.style.setProperty('--ax',Math.max(28,Math.min(b.offsetWidth-28,r.left+r.width/2-bl))+'px')};
  const slutt=()=>{removeEventListener('resize',legg);document.removeEventListener('keydown',esk);S.guide=1;save();c.classList.add('ut');setTimeout(()=>c.remove(),300);$('#p0').scrollTop=0;pg.scrollTo({left:0,behavior:'instant'})};
  const steg=()=>{if(k>=GUIDE.length)return slutt();const[i,sel,h,t]=GUIDE[k],P=$('#p'+i);c.classList.add('flytter');const samme=Math.round(pg.scrollLeft/pg.clientWidth)===i;pg.scrollTo({left:i*pg.clientWidth,behavior:'instant'});
@@ -1024,8 +1027,8 @@ let last=key(today());setInterval(()=>{const k=key(today());if(k!==last){last=k;
 
 }
 </script>
-<script defer src="figur.js?v=1f04f2e1"></script>
-<script defer src="fig3d.js?v=1f04f2e1"></script>
+<script defer src="figur.js?v=b0f06e9a"></script>
+<script defer src="fig3d.js?v=b0f06e9a"></script>
 <style>
 #inst{position:fixed;inset:0;z-index:100;background:#fff;color:#14213a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));overflow:auto}
 #inst img{width:116px;height:116px;border-radius:22.5%;box-shadow:0 14px 34px rgba(207,67,39,.28)}#inst img.l{width:72px;height:72px}
@@ -1040,7 +1043,7 @@ let last=key(today());setInterval(()=>{const k=key(today());if(k!==last){last=k;
 <script>
 {
 const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-if('serviceWorker' in navigator)addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),2500));
+if('serviceWorker' in navigator){/* lageret til bruk uten nett fylles når 3D er ferdig startet, så det ikke forstyrrer starten */let g=0;const r=()=>{if(!g){g=1;navigator.serviceWorker.register('sw.js').catch(()=>{})}};addEventListener('henny-rolig',()=>setTimeout(r,2500));addEventListener('load',()=>setTimeout(r,25000))}
 let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let hopp=false;try{hopp=sessionStorage.getItem('henny-hopp')==='1'}catch(e){}
