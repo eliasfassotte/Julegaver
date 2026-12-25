@@ -2,6 +2,8 @@
 <html lang="nb" data-look="a">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9o9olKo0GZ2izM+s8C+EcCI3Nj+r+e1cM0zWft8n8hU='; connect-src https://iyewfbashmquuerbcods.supabase.co blob:; img-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hytteboka · Sjømannskirken i San Francisco</title>
 <meta name="claude:search" content="En digital hyttebok for Sjømannskirken i San Francisco. Besøkende skriver hilsener med bilder og klistremerker, og blar i boka etter år, måned og dag eller søker etter navn og steder. Tegnet scene med kirken, Golden Gate-brua, cable car og surfer.">
@@ -2260,6 +2262,7 @@ const EN_RX = [
   [/^Åpne bilde (\d+)$/, (m,a)=>"Open photo "+a],
   [/^Bilde fra (.+)$/, (m,a)=>"Photo from "+a],
   [/^Hilsenen ble ikke lagret \(/, ()=>"Your greeting wasn't saved ("],
+  [/^Det kommer mange hilsener akkurat nå\. Prøv igjen om litt\.$/, ()=>"Lots of greetings are coming in right now. Please try again in a little while."],
   [/^Bildet kunne ikke lastes opp \(/, ()=>"The photo couldn't be uploaded ("],
   [/^Kunne ikke hente hytteboka \(/, ()=>"Couldn't load the guestbook ("],
   [/^Det gikk ikke å angre \(/, ()=>"Couldn't undo ("]
@@ -2643,6 +2646,7 @@ const SV_RX = [
   [/^Åpne bilde (\d+)$/, (m,a)=>"Öppna bild "+a],
   [/^Bilde fra (.+)$/, (m,a)=>"Bild från "+a],
   [/^Hilsenen ble ikke lagret \(/, ()=>"Hälsningen sparades inte ("],
+  [/^Det kommer mange hilsener akkurat nå\. Prøv igjen om litt\.$/, ()=>"Det kommer många hälsningar just nu. Försök igen om en stund."],
   [/^Bildet kunne ikke lastes opp \(/, ()=>"Bilden kunde inte laddas upp ("],
   [/^Kunne ikke hente hytteboka \(/, ()=>"Kunde inte hämta gästboken ("],
   [/^Det gikk ikke å angre \(/, ()=>"Det gick inte att ångra ("]
@@ -2659,6 +2663,7 @@ const DA_RX = [
   [/^Åpne bilde (\d+)$/, (m,a)=>"Åbn billede "+a],
   [/^Bilde fra (.+)$/, (m,a)=>"Billede fra "+a],
   [/^Hilsenen ble ikke lagret \(/, ()=>"Hilsenen blev ikke gemt ("],
+  [/^Det kommer mange hilsener akkurat nå\. Prøv igjen om litt\.$/, ()=>"Der kommer mange hilsener lige nu. Prøv igen om lidt."],
   [/^Bildet kunne ikke lastes opp \(/, ()=>"Billedet kunne ikke uploades ("],
   [/^Kunne ikke hente hytteboka \(/, ()=>"Kunne ikke hente gæstebogen ("],
   [/^Det gikk ikke å angre \(/, ()=>"Det lykkedes ikke at fortryde ("]
@@ -2779,8 +2784,8 @@ const stk = (k) => STICKERS[k] ? '<svg viewBox="0 0 48 48" aria-hidden="true">'+
 const Remote = {
   on: !!(CONFIG.supabaseUrl && CONFIG.supabaseKey),
   h(extra){ const b={apikey:CONFIG.supabaseKey}; if(!CONFIG.supabaseKey.startsWith("sb_")) b.Authorization="Bearer "+CONFIG.supabaseKey; return Object.assign(b, extra||{}); },
-  mod:false,   // true når kirken må godkjenne nye hilsener (supabase-oppgradering.sql er kjørt)
-  async probe(){ try{ const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/entries?select=approved&limit=1",{headers:this.h()}); this.mod=r.ok; }catch(_){ this.mod=false; } },
+  mod:false,   // true når kirken må godkjenne nye hilsener (slås av og på i databasen, se supabase-sikkerhet.sql)
+  async probe(){ try{ const r=await fetch(CONFIG.supabaseUrl+"/rest/v1/rpc/krever_godkjenning",{method:"POST",headers:this.h({"Content-Type":"application/json"}),body:"{}"}); this.mod=r.ok&&(await r.json())===true; }catch(_){ this.mod=false; } },
   async list(){
     const out=[]; let from=0;
     while(true){
@@ -2789,7 +2794,7 @@ const Remote = {
       const rows = await r.json(); out.push(...rows);
       if(rows.length<1000) break; from+=1000;
     }
-    return out.map(e=>({id:e.id,day:e.day,name:e.name,origin:e.origin||"",text:e.text||"",stickers:e.stickers||[],photos:(e.photos||[]).map(safeUrl).filter(Boolean),created:e.created_at,kind:e.kind||""}));
+    return out.map(e=>({id:e.id,day:e.day,name:e.name,origin:e.origin||"",text:e.text||"",stickers:e.stickers||[],photos:(e.photos||[]).filter(u=>String(u).startsWith(CONFIG.supabaseUrl+"/storage/v1/object/public/"+CONFIG.bucket+"/")),created:e.created_at,kind:e.kind||""}));
   },
   async upload(blob, day){
     const path = day.slice(0,4)+"/"+day+"/"+uid()+".jpg";
@@ -2807,6 +2812,7 @@ const Remote = {
     let r = await post(body), hasToken=true;
     if(!r.ok && (r.status===400||r.status===401||r.status===403)){ // eldre oppsett uten edit_token-kolonnen
       const t=await r.text(); if(/edit_token|PGRST204|column/i.test(t)){ delete body.edit_token; hasToken=false; r=await post(body); } }
+    if(r.status===429) throw new Error("Det kommer mange hilsener akkurat nå. Prøv igjen om litt.");
     if(!r.ok) throw new Error("Hilsenen ble ikke lagret ("+r.status+")");
     // vises den allerede for alle, eller venter den på godkjenning?
     let pending=this.mod;
@@ -4131,7 +4137,7 @@ $("#cover").addEventListener("click",()=>{});
     w.addEventListener("click",go); w.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" ") go(e); });
   });
   $("#gclose").onclick=close;
-  addEventListener("message",e=>{ if(e.data&&e.data.hbGame==="close") close(); });
+  addEventListener("message",e=>{ if(e.source===fr.contentWindow&&e.data&&e.data.hbGame==="close") close(); });
   addEventListener("keydown",e=>{ if(e.key==="Escape" && !box.hidden){ e.stopImmediatePropagation(); close(); } },true);
   window.openGame=open;
   const gm=$("#gameMenu"), gt=$("#gameToggle");
