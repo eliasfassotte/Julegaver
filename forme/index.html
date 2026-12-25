@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>forME</title>
 <meta name="claude:search" content="En personlig livsstilsapp på norsk i grønt, der hver side har sin egen beroligende farge med frostede glasskort, avrundede widgets og en pilleformet fanemeny øverst, som en iPhone-app. Forsiden viser dagens vers etter kirkeåret, dagens familiebilde, en fremdriftsring for vanene og dagens planer. Sider for kalender, to-do med vaner, gjøremål og graf, fritid med mat, strikking, sying, planter og andre prosjekter, og dagbok.">
-<meta name="theme-color" content="#d5e3cd">
+<meta name="theme-color" content="#8eb892">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="forME">
@@ -83,7 +83,7 @@ nav.tabs button[aria-current=page]{color:#fff}
 @keyframes hV{from{stroke-dashoffset:1;opacity:0}to{stroke-dashoffset:0;opacity:1}}
 @keyframes hB{0%,100%{transform:none}25%{transform:scale(1.16)}45%{transform:scale(.97)}65%{transform:scale(1.08)}}
 .heart.beat svg{animation:hB .8s ease-in-out .85s 2}
-#splash{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#d5e3cd;pointer-events:none;animation:spl .35s 1.15s ease-in forwards}
+#splash{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#8eb892 linear-gradient(180deg,#8eb892 env(safe-area-inset-top),#d5e3cd 520px);pointer-events:none;animation:spl .35s 1.15s ease-in forwards}
 #splash .heart{--hs:132px}
 @keyframes spl{to{opacity:0;visibility:hidden}}
 #ringH{display:none}.ringc.all #ringH{display:block}.ringc.all #ringTxt{display:none}
@@ -344,12 +344,18 @@ textarea{width:100%;min-height:110px;resize:vertical}
 dialog .grab{width:40px;height:5px;border-radius:9px;background:rgba(23,48,42,.2);margin:10px auto -14px}
 @media(min-width:700px){dialog .grab{display:none}}
 /* fargeterapi: hver side har sin farge (grønn = ro og balanse, blå = ro i tankene, gul = klarhet og pågangsmot, oransje = glede og varme, rosa = vennlighet mot seg selv) */
-.page{background:linear-gradient(180deg,var(--wash,transparent) 0,transparent 520px)}
-[data-pg=forside]{--wash:rgba(98,158,112,.6)}
-[data-pg=kalender]{--acc:#36668a;--lt:#3d6f93;--tint:rgba(54,102,138,.1);--trk:rgba(54,102,138,.14);--wash:rgba(150,192,220,.55)}
-[data-pg=todo]{--acc:#8a6a0e;--lt:#86660c;--tint:rgba(170,130,20,.1);--trk:rgba(170,130,20,.15);--wash:rgba(240,206,110,.5)}
-[data-pg=fritid]{--acc:#b3561f;--lt:#ad5420;--tint:rgba(190,100,40,.1);--trk:rgba(190,100,40,.14);--wash:rgba(242,172,122,.5)}
-[data-pg=dagbok]{--acc:#a8486a;--lt:#a1445f;--tint:rgba(170,70,100,.09);--trk:rgba(170,70,100,.14);--wash:rgba(236,172,192,.5)}
+/* --top er fargen helt øverst. iPhone farger feltet bak klokka med bakgrunnen til body, så de to må være like */
+.page{background:linear-gradient(180deg,var(--top) 0,var(--top) env(safe-area-inset-top),transparent 520px)}
+body{background:var(--top)}
+body:has(#gift){background:#b2cead!important}
+body:has(dialog[open]){background:color-mix(in srgb,var(--top) 65%,rgb(20,35,28))!important}
+body:has(#tour.on){background:color-mix(in srgb,var(--top) 42%,rgb(18,34,28))!important}
+body:has(#inst){background:#d5e3cd!important}
+[data-pg=forside]{--top:#8eb892}
+[data-pg=kalender]{--acc:#36668a;--lt:#3d6f93;--tint:rgba(54,102,138,.1);--trk:rgba(54,102,138,.14);--top:#b0ced2}
+[data-pg=todo]{--acc:#8a6a0e;--lt:#86660c;--tint:rgba(170,130,20,.1);--trk:rgba(170,130,20,.15);--top:#e0d79a}
+[data-pg=fritid]{--acc:#b3561f;--lt:#ad5420;--tint:rgba(190,100,40,.1);--trk:rgba(190,100,40,.14);--top:#e1c6a0}
+[data-pg=dagbok]{--acc:#a8486a;--lt:#a1445f;--tint:rgba(170,70,100,.09);--trk:rgba(170,70,100,.14);--top:#dec6c3}
 body[data-pg=kalender] dialog{--acc:#36668a;--lt:#3d6f93;--tint:rgba(54,102,138,.1)}
 body[data-pg=todo] dialog{--acc:#8a6a0e;--lt:#86660c;--tint:rgba(170,130,20,.1)}
 body[data-pg=fritid] dialog{--acc:#b3561f;--lt:#ad5420;--tint:rgba(190,100,40,.1)}
@@ -391,7 +397,7 @@ dialog::backdrop{background:rgba(20,35,28,.35)}
 @media(max-width:350px){nav.tabs button{font-size:10.5px;padding:0 2px}.tile:not(.big){padding:14px}.tile:not(.big) b{font-size:21px}}
 </style>
 </head>
-<body>
+<body data-pg="forside">
 <div id="splash" aria-hidden="true"><span class="heart beat" data-heart></span></div>
 <div class="bgfx" aria-hidden="true"></div>
 
@@ -559,7 +565,11 @@ const CAT={
 const CATS=['mat','strikk','sy','plante','prosjekt'];
 const STAT=['Idé','Holder på','Ferdig'];
 const PICO={forside:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>',kalender:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',todo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>',fritid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg>',dagbok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg>'};
-const PAGES=[{id:'forside',t:'Forside',c:'#2f5a46'},{id:'kalender',t:'Kalender',c:'#36668a'},{id:'todo',t:'To-do',c:'#8a6a0e'},{id:'fritid',t:'Fritid',c:'#b3561f'},{id:'dagbok',t:'Dagbok',c:'#a8486a'}];
+const PAGES=[{id:'forside',t:'Forside',c:'#2f5a46',top:[142,184,146]},{id:'kalender',t:'Kalender',c:'#36668a',top:[176,206,210]},{id:'todo',t:'To-do',c:'#8a6a0e',top:[224,215,154]},{id:'fritid',t:'Fritid',c:'#b3561f',top:[225,198,160]},{id:'dagbok',t:'Dagbok',c:'#a8486a',top:[222,198,195]}];
+/* Fargen bak klokka: glir fra side til side når man sveiper. x = 1.5 er midt mellom side 1 og 2 */
+const themeM=document.querySelector('meta[name=theme-color]');let barC='';
+const bar=x=>{const i=Math.max(0,Math.min(PAGES.length-1,Math.floor(x))),t=Math.max(0,Math.min(1,x-i)),a=PAGES[i].top,b=PAGES[Math.min(PAGES.length-1,i+1)].top,c='rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*t)).join(',')+')';
+  if(c!==barC){barC=c;document.body.style.backgroundColor=c;if(themeM)themeM.content=c}};
 const tint=i=>{const p=PAGES[i];if(!p)return;document.body.dataset.pg=p.id;const pl=document.querySelector('#toc .pill');if(pl)pl.style.backgroundColor=p.c};
 
 /* ---- Lagring (samme nøkkel som før) ---- */
@@ -1001,11 +1011,11 @@ addEventListener('resize',()=>placePill());document.fonts&&document.fonts.ready.
 const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const go=i=>pages.scrollTo({left:i*pages.clientWidth,behavior:smooth()});
 let cur=-1;
-const setCur=i=>{if(i===cur||!PAGES[i])return;cur=i;tint(i);
+const setCur=i=>{if(i===cur||!PAGES[i])return;cur=i;tint(i);bar(i);
   tocB.forEach((b,j)=>j===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));placePill();
   try{history.replaceState(null,'','#'+PAGES[i].id)}catch(e){}};
 let pf=0;
-const followPill=()=>{pf=0;const x=pages.scrollLeft/pages.clientWidth,i=Math.max(0,Math.min(tocB.length-1,Math.floor(x))),j=Math.min(tocB.length-1,i+1),t=x-i,a=tocB[i],b=tocB[j];
+const followPill=()=>{pf=0;const x=pages.scrollLeft/pages.clientWidth;bar(x);const i=Math.max(0,Math.min(tocB.length-1,Math.floor(x))),j=Math.min(tocB.length-1,i+1),t=x-i,a=tocB[i],b=tocB[j];
   pill.style.transition='none';pill.style.width=(a.offsetWidth+(b.offsetWidth-a.offsetWidth)*t)+'px';pill.style.transform='translateX('+(a.offsetLeft+(b.offsetLeft-a.offsetLeft)*t)+'px)';
   const n=Math.round(x);if(n!==cur){cur=n;tint(n);tocB.forEach((bb,k)=>k===n?bb.setAttribute('aria-current','page'):bb.removeAttribute('aria-current'));try{history.replaceState(null,'','#'+PAGES[n].id)}catch(e){}}};
 pages.addEventListener('scroll',()=>{if(!pf)pf=requestAnimationFrame(followPill)},{passive:true});
