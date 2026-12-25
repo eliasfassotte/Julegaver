@@ -16,14 +16,18 @@
 <meta property="og:url" content="https://eliasfassotte.github.io/Julegaver/henny/">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="ikon-180.png">
-<script>window.HV='?v=b0f06e9a';{let s='oslo';try{s=JSON.parse(localStorage.getItem('sprett2')||'{}').sted||s}catch(e){}for(const f of['figur.js','fig3d.js','sted/verden.js','sted/s-'+s+'.js']){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=f+HV;document.head.append(l)}}</script>
+<script>window.HV='?v=82f052d2';{let s='oslo';try{s=JSON.parse(localStorage.getItem('sprett2')||'{}').sted||s}catch(e){}for(const f of['figur.js','fig3d.js','sted/verden.js','sted/s-'+s+'.js']){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=f+HV;document.head.append(l)}}</script>
 <link rel="icon" type="image/png" href="ikon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700;800&display=swap">
 <style>:root{color-scheme:light;--ink:#14213a;--mut:#566274;--line:#dfe5eb;--soft:#eff3f6;--c:#2568a8;--f:#fff;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--ut:cubic-bezier(.2,.9,.3,1);--ff:"Schibsted Grotesk",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%}html{background:#fff}
+/* toppen: iPhone gir feltet bak klokka samme farge som denne stripa, og bildet under løses opp i fargen (--tf settes av topp() i app.js) */
+#topp{position:fixed;z-index:62;left:0;right:0;top:0;height:12px;background-color:var(--tf,#fff)}#topp::after{content:"";position:absolute;left:0;right:0;top:100%;height:40px;background:linear-gradient(var(--tf,#fff),transparent);opacity:var(--tv,0);pointer-events:none}
+.hero::before,#ob .top3.s2::after,#play:not(.k) .sc::after{content:"";position:absolute;z-index:1;left:0;right:0;top:0;height:150px;background:linear-gradient(var(--tf) 12px,color-mix(in srgb,var(--tf) 62%,transparent) 42px,color-mix(in srgb,var(--tf) 22%,transparent) 92px,transparent);pointer-events:none}
+#p0::before,#ob::before{content:"";position:absolute;left:0;right:0;top:-600px;height:600px;background:var(--tf)}
 body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.5 var(--ff);overflow:hidden;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-weight:800;line-height:1.08;margin:0;letter-spacing:-.025em;text-wrap:balance}h3{font-size:17px;letter-spacing:-.01em}
 p{margin:0}a{color:inherit;text-underline-offset:3px}button,input,textarea{font:inherit;color:inherit;font-size:16px}button{cursor:pointer;border:0;background:none;padding:0}
@@ -40,7 +44,7 @@ canvas{display:block}
 .spr{display:block;width:70px;height:70px;background:var(--strip) 0 0/1700% 100% no-repeat;animation:spr .735s steps(16) infinite}.spr.st{animation:none;background-position:100% 0}@keyframes spr{to{background-position:100% 0}}
 #pages{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 #pages::-webkit-scrollbar,.page::-webkit-scrollbar{display:none}
-.page{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding-bottom:calc(116px + var(--sb));scrollbar-width:none;overscroll-behavior-y:contain;contain:paint}
+.page{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding-bottom:calc(116px + var(--sb));scrollbar-width:none;overscroll-behavior-y:none;contain:paint;position:relative;background:#fff}
 /* meny */
 nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:var(--sb)}
 nav div{position:relative;max-width:620px;margin:auto;display:flex}
@@ -49,13 +53,13 @@ nav button svg{width:23px;height:23px;transition:opacity .2s}
 nav button[aria-current=page]{color:var(--ink);font-weight:700}nav button[aria-current=page] svg{opacity:0}
 #navrun{position:absolute;left:0;bottom:29px;width:48px;height:48px;pointer-events:none}
 /* toppscene */
-.hero{position:relative;height:clamp(360px,60vh,620px);overflow:hidden;background:#cfe3ee}
+.hero{position:relative;height:clamp(372px,61vh,632px);overflow:hidden;background:#cfe3ee}
 .hero.natt{background:#101b33;color:#fff}
 #hc,.hc{position:absolute;inset:0;width:100%;height:100%}#hc{background:var(--po) 50% 50%/cover}.natt #hc,.gull #hc,.graa #hc{background-blend-mode:multiply;background-color:#33415f}.gull #hc{background-color:#d9a98c}.graa #hc{background-color:#a9b4be}
 .hero::after{content:"";position:absolute;inset:0 0 58%;background:radial-gradient(90% 110% at 8% 22%,rgba(10,24,48,.5),rgba(10,24,48,0) 78%),linear-gradient(rgba(10,24,48,.58),rgba(10,24,48,.3) 55%,rgba(10,24,48,0));pointer-events:none}
 .kn{display:grid;gap:10px;pointer-events:auto}.drahint{position:absolute;z-index:2;left:20px;bottom:42px;color:#fff;font-weight:700;font-size:14px;background:rgba(10,24,48,.55);border-radius:10px;padding:6px 12px;pointer-events:none}
 .steder{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.steder button{border-radius:18px;overflow:hidden;position:relative;aspect-ratio:1.25;background:#8fa9bb;text-align:start}.steder img{width:100%;height:100%;object-fit:cover;display:block}.steder b{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;color:#fff;font-size:17px;background:linear-gradient(transparent,rgba(10,24,48,.8))}.steder [aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px #ff6a2b}.steder button:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:2.4}
-.hero .txt{pointer-events:none;color:#fff;position:relative;z-index:2;padding-top:calc(16px + var(--st));display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hero .txt{pointer-events:none;color:#fff;position:relative;z-index:2;padding-top:calc(28px + var(--st));display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .hero h1{font-size:clamp(60px,18vw,84px);line-height:.92;letter-spacing:-.05em;margin:4px 0 2px;font-variant-numeric:tabular-nums}.hero h1.s{font-size:38px;letter-spacing:-.03em;line-height:1.05}
 .hero .txt p{font-weight:600}
 .rnd{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;flex:none}.rnd svg{width:21px;height:21px}
@@ -162,7 +166,7 @@ textarea{min-height:92px;resize:vertical}.two{display:grid;grid-template-columns
 .track b{font-weight:700;font-size:18px;display:block;text-align:center;margin-top:16px}
 #party{position:fixed;inset:0;z-index:40;background:var(--c);color:var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:auto}#party .pc{width:min(90vw,420px);height:min(46vh,430px);flex:none}#party h2{font-size:clamp(40px,12vw,60px)}#party p{font-weight:600;max-width:32ch;margin:10px auto 0}#party .btn{margin-top:14px;min-width:250px;background:#fff;color:var(--ink)}#party .btn.alt{background:rgba(255,255,255,.2);color:var(--f)}#party.pr{background:#14213a;color:#fff}#party .pm svg{width:92px;height:92px;display:block;margin:-30px auto 8px;position:relative;filter:none}#party .ny{display:flex;align-items:center;gap:10px}#party .ny i{width:24px;height:24px;border-radius:8px;background:var(--c);box-shadow:0 0 0 2px #fff}
 #conf{position:fixed;inset:0;z-index:70;pointer-events:none;width:100%;height:100%}
-#ob{position:fixed;inset:0;z-index:33;background:#fff;overflow:auto}#ob .top3{height:46vh;min-height:270px;background:#cfe3ee;position:sticky;top:0;z-index:1}#ob .top3.s1{background:linear-gradient(#d9e6ee,#eff3f6);height:40vh}#ob .top3:not(.s1){height:52vh}#ob .of{width:100%;height:100%}#ob .in{padding:24px 20px calc(28px + var(--sb))}#ob h1{font-size:clamp(33px,9.200vw,46px)}#ob p{margin-top:10px;max-width:44ch}#ob .btn{margin-top:22px}
+#ob{position:fixed;inset:0;z-index:33;background:#fff;overflow:auto;overscroll-behavior-y:none}#ob .top3.s2{background:var(--po) 50% 50%/cover}#ob .top3.s2.natt,#ob .top3.s2.gull,#ob .top3.s2.graa{background-blend-mode:multiply;background-color:#33415f}#ob .top3.s2.gull{background-color:#d9a98c}#ob .top3.s2.graa{background-color:#a9b4be}#ob .top3{height:46vh;min-height:270px;position:sticky;top:0;z-index:1}#ob .top3.s1{background:linear-gradient(#d9e6ee,#eff3f6);height:40vh}#ob .top3:not(.s1){height:52vh}#ob .of{width:100%;height:100%}#ob .in{padding:24px 20px calc(28px + var(--sb))}#ob h1{font-size:clamp(33px,9.200vw,46px)}#ob p{margin-top:10px;max-width:44ch}#ob .btn{margin-top:22px}
 #toast{position:fixed;z-index:65;left:50%;top:calc(14px + var(--st));transform:translate(-50%,-300%);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;transition:transform .35s var(--ut);width:max-content;max-width:88vw;box-shadow:0 0 0 1.500px rgba(255,255,255,.25)}#toast.on{transform:translate(-50%,0)}
 @media(min-width:700px){.exg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-height:620px){#play .sc{height:36%}#play .mid{margin-top:calc(36vh - 60px)}.hero{height:320px}}
@@ -190,6 +194,7 @@ textarea{min-height:92px;resize:vertical}.two{display:grid;grid-template-columns
 </style>
 </head>
 <body>
+<div id="topp" aria-hidden="true"></div>
 <div id="splash"><div class="track"><i class="spr"></i><div class="bar"><i></i></div><b>Henny´s løpeapp</b></div></div>
 <main id="pages"><section class="page" id="p0" aria-label="I dag"></section><section class="page" id="p1" aria-label="Planen"></section><section class="page" id="p2" aria-label="Styrke"></section><section class="page" id="p3" aria-label="Fremgang"></section></main>
 <nav aria-label="Sider"><div id="nav"></div></nav>
@@ -615,7 +620,14 @@ async function start3D(){let n=0;while(!window.VIS||!window.HFIG){if(n++>150){V3
  if(V3!=='nei'){const ok=VIS.ok&&await VIS.start(lookF());V3=ok?'ja':'nei'}const k=V3kø;V3kø=[];k.forEach(f=>{try{f()}catch(e){}});if(V3==='ja'){VIS.halsband=S.band;let har='';try{har=localStorage.getItem('henny-stripe4')}catch(e){}
   /* det som trengs først, gjøres først: figuren til oppstarten, så løypa. Resten venter til alt er rolig */
   if(!S.on)VIS.varmRom();const vent=async()=>{for(let i=0;i<120&&!VIS.ver?.klar;i++)await new Promise(r=>setTimeout(r,250));await new Promise(r=>setTimeout(r,3500));await VIS.varmRom();if(!har)nyStripe();dispatchEvent(new Event('henny-rolig'))};vent()}}
-const dekk=()=>{if(window.VIS)VIS.dekk=$('#gave:not(.ut)')||$('#ob')||null};new MutationObserver(dekk).observe(document.body,{childList:true});addEventListener('load',dekk);
+/* fargen bak klokka følger det som ligger øverst. Tonene er midt på skalaen, så klokka kan leses både i svart og hvitt */
+const TOPP={natt:[113,127,151],gull:[178,150,143],graa:[142,152,163],dag:[146,173,200]},bl=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*Math.max(0,Math.min(1,t))),HV=[255,255,255],farge=e=>(getComputedStyle(e).backgroundColor.match(/[\d.]+/g)||HV).slice(0,3).map(Number);let topC='',topI=0;
+function topp(){const sc=TOPP[lysKl(vaerFor())||'dag'],p=$('#play'),ob=$('#ob'),pa=$('#party');let c,v=0;clearTimeout(topI);
+ if($('#inst')||$('#splash'))c=HV;else if(pa)c=farge(pa);else if($('#gave:not(.ut)')){c=TOPP.natt;v=1}else if(ob){c=ob.querySelector('.s2')?sc:[217,230,238]}else if(p){const s=p.querySelector('.sc');c=p.classList.contains('k')&&s?farge(s):s?sc:farge(p);topI=setTimeout(topp,400)}else if($('#ivs'))c=HV;
+ else{const x=pg.scrollLeft/(pg.clientWidth||1),i=Math.floor(x),side=i=>{const e=$('#p'+Math.max(0,Math.min(3,i))),y=e.scrollTop,h=i===0?e.querySelector('.hero')?.offsetHeight||0:0;return[h?bl(sc,HV,(y-h+70)/58):HV,Math.min(1,Math.max(0,y)/30)]},a=side(i),b=side(i+1);c=bl(a[0],b[0],x-i);v=$('#guide:not(.ut)')||$('#veil').classList.contains('on')?1:a[1]+(b[1]-a[1])*(x-i)}
+ const t=`rgb(${c.map(Math.round).join(',')})`,k=t+v.toFixed(2);if(k===topC)return;topC=k;const r=document.documentElement.style;r.setProperty('--tf',t);r.setProperty('--tv',v.toFixed(2));document.body.style.backgroundColor=t;$('meta[name=theme-color]').content=t}
+{let q=0;const f=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;topp()})};document.addEventListener('scroll',f,{passive:true,capture:true});const m=new MutationObserver(f);m.observe(document.body,{childList:true});m.observe($('#veil'),{attributes:true,attributeFilter:['class']});m.observe($('#p0'),{childList:true})}
+const dekk=()=>{topp();if(window.VIS)VIS.dekk=$('#gave:not(.ut)')||$('#ob')||null};new MutationObserver(dekk).observe(document.body,{childList:true});addEventListener('load',dekk);
 const track=t=>`<div class="track"><i class="spr"></i><div class="bar"><i></i></div><b>${t}</b></div>`;
 const setTrack=(root,p)=>{const f=root.querySelector('.track>.spr'),w=root.querySelector('.track').clientWidth;f.style.transform=`translateX(${p*(w-70)}px)`;root.querySelector('.bar i').style.width=p*100+'%'};
 /* ---- I dag ---- */
@@ -632,7 +644,7 @@ function refUke(){if(today()<START)return 0;const w=curW(),har=x=>S.ref.some(r=>
 const mndTid=()=>{if(today()<START||curW()>=34)return false;const sist=S.mnd.length?unkey(S.mnd[S.mnd.length-1].at):START;return diff(today(),sist)>=28};
 let heroC=null,meF=null;
 /* «Tap for boost»: trykk på skiltet i publikum, så får hun soppen og litt ekstra fart */
-function boost(c,e){if(V3!=='ja'||!VIS.ver?.tapp)return false;const b=c.getBoundingClientRect(),k=!e.clientX&&!e.clientY;if(!VIS.ver.tapp(k?.5:(e.clientX-b.left)/b.width,k?.5:(e.clientY-b.top)/b.height,k))return false;try{navigator.vibrate?.([15,40,30])}catch(_){}const h=c.parentNode.closest('.hero,.sc');h.querySelector('.say')?.remove();const x=document.createElement('div');x.className='say';x.textContent='Boost!';h.append(x);setTimeout(()=>x.remove(),2200);return true}
+function boost(c,e){if(V3!=='ja'||!VIS.ver?.tapp)return false;const b=c.getBoundingClientRect(),k=!e.clientX&&!e.clientY;if(!VIS.ver.tapp(k?.5:(e.clientX-b.left)/b.width,k?.5:(e.clientY-b.top)/b.height,k))return false;try{navigator.vibrate?.([15,40,30])}catch(_){}const h=c.parentNode.closest('.hero,.sc,.top3');h.querySelector('.say')?.remove();const x=document.createElement('div');x.className='say';x.textContent='Boost!';h.append(x);setTimeout(()=>x.remove(),2200);return true}
 /* kameraet: rett bak og litt oppe, som bak en bil. Hit går det også tilbake når stedet byttes */
 const HK={az:184,h:2.5,d:5.3,m:1.02,fov:38},draNaa=()=>{$('#dh')?.remove();if(!S.dratt){S.dratt=1;save()}};
 function stedArk(){sheet(`<h2>Hvor vil du løpe?</h2><div class="steder">${Object.entries(STED).map(([k,n])=>`<button type="button" class="tap" data-v="${k}" aria-pressed="${S.sted===k}"><img src="sted/t-${k}.webp" alt="" loading="lazy"><b>${n}</b></button>`).join('')}</div>`,r=>r.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.sted=b.dataset.v;save();{const v=heroC?._v;if(v){v.rot=v.vipp=v.spinn=0;v.ny=true}}render();close()}))}
@@ -967,8 +979,8 @@ function sjekkKopi(o){const f=()=>{throw 0},hx=c=>/^#[0-9a-f]{6}$/i.test(c),dt=c
  for(const a of o.adj||[])if(!tl(a.w,1,ALLW)||!tl(a.to,1,ALLW)||a.f!=null&&!tl(a.f,.5,1.2)||a.runs!=null&&!tl(a.runs,0,3)||a.str!=null&&!tl(a.str,0,2)||a.int&&!['kort','rolig'].includes(a.int)||a.vk&&!VO[a.vk]||a.fra&&!dt(a.fra))f();
  for(const r of o.ref||[])if(!tl(r.w,1,ALLW)||!dt(r.at))f();for(const r of o.mnd||[])if(!dt(r.at))f();if(o.days&&!['i','s','l'].every(k=>tl(o.days[k],0,6)))f();if(o.lyd&&!['lukket','musikk'].includes(o.lyd))f()}
 function onboard(){const o=document.createElement('div');o.id='ob';document.body.append(o);let i=0,f=null;const draw=()=>{o.scrollTop=0;
-  o.innerHTML=`<div class="top3 s${i+1}">${cv3('of')}</div><div class="in">${[`<h1>Lag løperen din</h1><p class="mut" style="margin-bottom:14px">Dra for å snu figuren. Du vinner mer utstyr når du når milepælene.</p>${lookForm()}<button class="btn w" id="ok">Dette er meg</button>`,`<h1>Når passer det å trene?</h1><p style="margin-bottom:16px">Planen starter 11. januar og ender med Oslo halvmaraton 18. september. Du løper tre dager i uka. Trykk på dagen og klokkeslettet som passer for hver økt.</p>${daySeg()}<p style="margin-top:18px">Etter hver uke skriver du noen ord om hvordan det gikk. Da tilpasses planen til deg.</p><button class="btn w" id="ok">Vis meg planen</button>`][i]}</div>`;
-  f=fig3(o.querySelector('.of'),i===0?{mode:'idle',dra:true,se:1,kam:fk==='ansikt'?KA:KH,look:lookF()}:{mode:'wave',scene:'ute',sted:S.sted,vaer:vaerFor,dra:true});if(i===0)wireLook(o,f);const u=i===1?wireDays(o):null;o.querySelector('#ok').onclick=()=>{if(i===0)VIS_bytt();if(u){S.days=u();S.tid=u.tid()}if(++i<2){save();draw()}else{S.on=1;save();render();o.remove();confetti();setTimeout(guide,RM?0:1900)}}};draw()}
+  o.innerHTML=`<div class="top3 s${i+1} ${i?lysKl(vaerFor()):''}" style="--po:url(sted/p-${S.sted}.webp)">${cv3('of')}</div><div class="in">${[`<h1>Lag løperen din</h1><p class="mut" style="margin-bottom:14px">Dra for å snu figuren. Du vinner mer utstyr når du når milepælene.</p>${lookForm()}<button class="btn w" id="ok">Dette er meg</button>`,`<h1>Når passer det å trene?</h1><p style="margin-bottom:16px">Planen starter 11. januar og ender med Oslo halvmaraton 18. september. Du løper tre dager i uka. Trykk på dagen og klokkeslettet som passer for hver økt.</p>${daySeg()}<p style="margin-top:18px">Etter hver uke skriver du noen ord om hvordan det gikk. Da tilpasses planen til deg.</p><button class="btn w" id="ok">Vis meg planen</button>`][i]}</div>`;
+  f=fig3(o.querySelector('.of'),i===0?{mode:'idle',dra:true,se:1,kam:fk==='ansikt'?KA:KH,look:lookF()}:{mode:'run',scene:'ute',sted:S.sted,vaer:vaerFor,fps:30,maks:2,dra:true,still:true,utkam:HK});if(i===0)wireLook(o,f);else{const c=o.querySelector('.of');c.onclick=e=>boost(c,e)}topp();const u=i===1?wireDays(o):null;o.querySelector('#ok').onclick=()=>{if(i===0)VIS_bytt();if(u){S.days=u();S.tid=u.tid()}if(++i<2){save();draw()}else{S.on=1;save();render();o.remove();confetti();setTimeout(guide,RM?0:1900)}}};draw()}
 /* ---- første åpning: gave og hilsen fra Elias, og en guide i selve appen ---- */
 const HILSEN=['God jul, Henriette!','Denne løpeappen er laget for deg.\n\nDen tar deg fra den aller første løpeturen til halvmaraton i Oslo, én økt av gangen. Heia deg!','Klem fra Elias'];
 const PAKKE=`<svg viewBox="0 0 200 200" class="gsvg" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a4a"/><stop offset="1" stop-color="#d8481a"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5e"/><stop offset="1" stop-color="#e9581f"/></linearGradient><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34477a"/><stop offset="1" stop-color="#14213a"/></linearGradient></defs>
@@ -1023,12 +1035,12 @@ if(DEMO){S.on=1;S.told=1;all().filter(s=>s.date<today()&&!['w6-s','w11-kb','w13-
  nav();render();const min=new Promise(r=>setTimeout(r,RM?200:650)),f=Promise.race([document.fonts?.ready||0,new Promise(r=>setTimeout(r,1500))]);if(!DEMO&&!S.gave)gave();else if(!S.on)onboard();
  /* appen vises først, med et stillbilde på forsiden. Så startes 3D */
  Promise.all([min,f]).then(()=>{clearInterval(iv);setTrack(sp,1);setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();setTimeout(start3D,60)},380)},RM?0:260)});navigator.storage?.persist?.().catch(()=>{});stravaBoot()}
-let last=key(today());setInterval(()=>{const k=key(today());if(k!==last){last=k;MEM={};render()}nyttLys()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nyttLys()});
+let last=key(today());setInterval(()=>{const k=key(today());if(k!==last){last=k;MEM={};render()}nyttLys();topp()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nyttLys()});
 
 }
 </script>
-<script defer src="figur.js?v=b0f06e9a"></script>
-<script defer src="fig3d.js?v=b0f06e9a"></script>
+<script defer src="figur.js?v=82f052d2"></script>
+<script defer src="fig3d.js?v=82f052d2"></script>
 <style>
 #inst{position:fixed;inset:0;z-index:100;background:#fff;color:#14213a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));overflow:auto}
 #inst img{width:116px;height:116px;border-radius:22.5%;box-shadow:0 14px 34px rgba(207,67,39,.28)}#inst img.l{width:72px;height:72px}
