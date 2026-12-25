@@ -296,15 +296,15 @@ textarea{width:100%;min-height:110px;resize:vertical}
 .phb{width:100%;height:100%;border:0;padding:0;background:none;color:inherit;display:grid;place-items:center;border-radius:inherit;overflow:hidden}
 .phb .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:13px;font-weight:700;text-align:start}
 .phb{position:relative}.phb .bak{position:absolute;inset:-12%;width:124%;height:124%;filter:blur(16px) saturate(1.1);opacity:.75}
-.phb img.hel{position:relative;object-fit:contain;object-position:50% 50%!important}
+.phb>img:not(.bak){position:absolute;inset:0}
+.phb img.hel{object-fit:contain;object-position:50% 50%!important}
 .famv{display:grid;place-items:center;border-radius:20px;overflow:hidden;background:var(--tint)}.famv img{display:block;max-width:100%;max-height:62dvh}
 .fnav{display:flex;align-items:center;justify-content:space-between}
 .famg .fo{position:static;width:100%;height:100%;display:block;padding:0}
-.famg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.famg div{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--tint)}
+.famg{display:flex;flex-wrap:wrap;gap:8px}.famg::after{content:'';flex:10 1 0}
+.famg div{height:146px;flex:.75 1 104px;border-radius:16px;overflow:hidden;background:var(--tint)}
 .famg img{width:100%;height:100%;object-fit:cover;display:block}
-.famg button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:#fff}
-.famg button svg{width:30px;height:30px;padding:7px;border-radius:50%;background:rgba(23,48,42,.72)}
+.famv+.fnav .icon svg{width:24px;height:24px}
 .dl label.pick{display:grid;place-items:center;color:var(--onacc);font-size:16px;cursor:pointer;position:relative;overflow:hidden}
 .pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .dbrow.mem{gap:8px}.dbrow.mem span{white-space:pre-wrap;overflow-wrap:anywhere}.dbrow.mem em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--lt)}
@@ -642,7 +642,7 @@ else{let got=false;window.__votd=r=>{try{if(got)return;const v=r&&r.votd;if(!v||
 
 /* ---- Dagens bilde ---- */
 const doy=doyOf(now);
-const famAll=()=>[...PHOTOS.map(x=>({src:x.f,t:x.t,y:x.y})),...S.fam.map(x=>({src:imgGet('fam-'+x.id),y:x.y})).filter(x=>x.src)];
+const famAll=()=>[...PHOTOS.map(x=>({src:x.f,t:x.t,y:x.y})),...S.fam.map(x=>({src:imgGet('fam-'+x.id),y:x.y,id:x.id})).filter(x=>x.src)];
 const renderPhoto=()=>{const a=famAll(),el=$('#bilde');if(a.length){const p=a[doy%a.length];el.innerHTML=`<button class="phb" id="famOpen" aria-label="Dagens familiebilde. Trykk for å se alle"><img src="${esc(p.src)}" alt="" style="object-position:50% ${+p.y||35}%">${p.t?`<span class="cap">${esc(p.t)}</span>`:''}</button>`}
   else el.innerHTML=`<button class="phb" id="famOpen"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="15" rx="1.5"/><circle cx="8.5" cy="11" r="2"/><circle cx="14.5" cy="10" r="2.4"/><path d="M5 19c.5-2.5 2-3.6 3.5-3.6S11.5 16.5 12 19M11 19c.6-3.2 2-4.6 3.5-4.6S18.4 15.8 19 19"/></svg>Legg til familiebilder</div></button>`;
   /* Brede bilder vises hele, med et uskarpt bilde bak, så ingen kuttes i kanten */
@@ -651,27 +651,28 @@ const renderPhoto=()=>{const a=famAll(),el=$('#bilde');if(a.length){const p=a[do
 const famView=i=>{const a=famAll();if(!a.length)return famSheet();i=(i+a.length)%a.length;
   $('#dlgIn').innerHTML=`<div class="famv"><img src="${esc(a[i].src)}" alt="Familiebilde ${i+1} av ${a.length}"></div>
   <div class="fnav"><button class="icon" id="fvP" aria-label="Forrige bilde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="meta">${i+1} av ${a.length}</span><button class="icon" id="fvN" aria-label="Neste bilde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  <div class="acts"><button class="ghost" id="fvA">Alle bilder</button><button class="btn" id="lukk">Lukk</button></div>`;
-  $('#fvP').onclick=()=>famView(i-1);$('#fvN').onclick=()=>famView(i+1);$('#fvA').onclick=famSheet;$('#lukk').onclick=()=>dlg.close();
+  <div class="acts"><span style="display:flex;gap:6px"><button class="ghost" id="fvA">Alle bilder</button>${a[i].id?`<button class="icon" data-fam="${esc(a[i].id)}" aria-label="Fjern bildet">${TRASH}</button>`:''}</span><button class="btn" id="lukk">Lukk</button></div>`;
+  $('#fvP').onclick=()=>famView(i-1);$('#fvN').onclick=()=>famView(i+1);$('#fvA').onclick=famSheet;{const b=$('#dlgIn [data-fam]');if(b)b.onclick=()=>removeItem('fam',b.dataset.fam,'Bildet er fjernet.',()=>{renderPhoto();if(dlg.open&&$('#fvA'))famView(Math.min(i,famAll().length-1))})}$('#lukk').onclick=()=>dlg.close();
   if(!dlg.open){dlg.showModal();document.activeElement&&document.activeElement.blur()}};
 /* Bilder fra familien ligger låst i bilder.bin. Koden åpner dem, og da lagres de bare på denne telefonen (se familiebilder/pakk.py) */
-const FAMV=2;
+const FAMV=3;
 const famUnlock=async code=>{const r=await fetch('bilder.bin',{cache:'no-cache'});if(!r.ok)throw new Error('nett');const b=await r.arrayBuffer(),en=new TextEncoder();
   const k=await crypto.subtle.importKey('raw',en.encode(code.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
   let d;try{d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28))}catch(e){throw new Error('kode')}
   const n=new DataView(d).getUint32(0),list=JSON.parse(new TextDecoder().decode(d.slice(4,4+n))),seen=new Set(S.famSeen),put=[],add=[];let o=4+n;
   const url=(a,z)=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(new Blob([d.slice(a,z)],{type:'image/jpeg'}))});
-  for(const x of list){const a=o,m=a+x.n;o=m+x.m;if(seen.has(x.id))continue;put.push(['fam-'+x.id,await url(a,m)],['mini-'+x.id,await url(m,o)]);add.push(x)}
+  for(const x of list){const a=o,m=a+x.n;o=m+x.m;if(seen.has(x.id)){const f=S.fam.find(y=>y.id===x.id);if(f)f.y=x.y;continue}put.push(['fam-'+x.id,await url(a,m)],['mini-'+x.id,await url(m,o)]);add.push(x)}
   if(put.length&&!await imgPut(put))throw new Error('plass');
   put.forEach(([k,v])=>IMG.set(k,v));add.forEach(x=>S.fam.push({id:x.id,y:x.y}));S.famSeen=[...seen,...add.map(x=>x.id)];S.famPack=FAMV;S.famCode=code;save();return add.length};
 const famSheet=()=>{const a=S.fam.filter(x=>imgGet('fam-'+x.id));
   $('#dlgIn').innerHTML=`<h2>Familiebilder</h2><p class="meta" style="margin:-8px 0 0">Forsiden viser et nytt bilde hver dag.</p>
-  ${a.length||PHOTOS.length?`<div class="famg" id="famg">${PHOTOS.map((x,i)=>`<div><button class="fo" data-fv="${i}" aria-label="Vis bildet"><img src="${esc(x.f)}" alt="${esc(x.t||'')}"></button></div>`).join('')}${a.map((x,i)=>`<div><button class="fo" data-fv="${PHOTOS.length+i}" aria-label="Vis bildet"><img src="${imgGet('mini-'+x.id)||imgGet('fam-'+x.id)}" alt="" style="object-position:50% ${+x.y||35}%"></button><button data-fam="${x.id}" aria-label="Fjern bildet">${TRASH}</button></div>`).join('')}</div>`:''}
+  ${a.length||PHOTOS.length?`<div class="famg" id="famg">${PHOTOS.map((x,i)=>`<div><button class="fo" data-fv="${i}" aria-label="Vis bildet"><img src="${esc(x.f)}" alt="${esc(x.t||'')}"></button></div>`).join('')}${a.map((x,i)=>`<div><button class="fo" data-fv="${PHOTOS.length+i}" aria-label="Vis bildet"><img src="${imgGet('mini-'+x.id)||imgGet('fam-'+x.id)}" alt="" style="object-position:50% ${+x.y||35}%"></button></div>`).join('')}</div>`:''}
   <label class="btn pick">Velg bilder<input type="file" id="famI" accept="image/*" multiple></label>${S.famPack?'':`<form id="famK" style="display:grid;gap:10px"><label>Har du fått en bildekode?<input type="text" id="famC" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx" required></label><button class="ghost" id="famB">Hent bildene</button></form>`}<p class="status" id="famM" role="status"></p>
   <div class="acts"><span></span><button class="ghost" id="lukk">Lukk</button></div>`;
   $('#lukk').onclick=()=>dlg.close();
-  $('#dlgIn').querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>removeItem('fam',b.dataset.fam,'Bildet er fjernet.',()=>{renderPhoto();if(dlg.open&&$('#famI'))famSheet()}));
+  /* Hver rute får samme form som bildet, så ingen i kanten blir kuttet */
+  $('#dlgIn').querySelectorAll('.famg img').forEach(im=>{const f=()=>{const r=im.naturalWidth/im.naturalHeight;if(r)im.closest('div').style.flex=r+' 1 '+Math.round(r*138)+'px'};im.complete?f():im.onload=f});
   $('#dlgIn').querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>famView(+b.dataset.fv));
   if($('#famK'))$('#famK').onsubmit=async e=>{e.preventDefault();const m=$('#famM'),b=$('#famB');b.disabled=true;m.textContent='Henter bildene …';
     try{const n=await famUnlock($('#famC').value);renderPhoto();if(dlg.open&&$('#famI'))famSheet();toast(n+' bilder er lagt til.')}
