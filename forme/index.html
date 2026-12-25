@@ -654,7 +654,7 @@ else{let got=false;window.__votd=r=>{try{if(got)return;const v=r&&r.votd;if(!v||
 const doy=doyOf(now);
 const famAll=()=>[...PHOTOS.map(x=>({src:x.f,t:x.t,y:x.y})),...S.fam.map(x=>({src:imgGet('fam-'+x.id),y:x.y,id:x.id})).filter(x=>x.src)];
 const renderPhoto=()=>{const a=famAll(),el=$('#bilde');if(a.length){const p=a[doy%a.length];el.innerHTML=`<button class="phb" id="famOpen" aria-label="Dagens familiebilde. Trykk for å se alle"><img src="${esc(p.src)}" alt="" style="object-position:50% ${+p.y||35}%">${p.t?`<span class="cap">${esc(p.t)}</span>`:''}</button>`}
-  else el.innerHTML=`<button class="phb" id="famOpen"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="15" rx="1.5"/><circle cx="8.5" cy="11" r="2"/><circle cx="14.5" cy="10" r="2.4"/><path d="M5 19c.5-2.5 2-3.6 3.5-3.6S11.5 16.5 12 19M11 19c.6-3.2 2-4.6 3.5-4.6S18.4 15.8 19 19"/></svg>Legg til familiebilder</div></button>`;
+  else el.innerHTML=`<button class="phb" id="famOpen"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="15" rx="1.5"/><circle cx="8.5" cy="11" r="2"/><circle cx="14.5" cy="10" r="2.4"/><path d="M5 19c.5-2.5 2-3.6 3.5-3.6S11.5 16.5 12 19M11 19c.6-3.2 2-4.6 3.5-4.6S18.4 15.8 19 19"/></svg>Åpne familiebildene</div></button>`;
   /* Brede bilder vises hele, med et uskarpt bilde bak, så ingen kuttes i kanten */
   const im=el.querySelector('.phb img');if(im){const fit=()=>{if(im.naturalWidth>im.naturalHeight*1.05&&!im.classList.contains('hel')){const bk=im.cloneNode();bk.className='bak';im.before(bk);im.classList.add('hel')}};im.complete&&im.naturalWidth?fit():im.onload=fit}
   $('#famOpen').onclick=()=>a.length?famView(doy%a.length):famSheet()};
@@ -678,17 +678,15 @@ const famUnlock=async code=>{const r=await fetch('bilder.bin',{cache:'no-cache'}
 const famSheet=()=>{const a=S.fam.filter(x=>imgGet('fam-'+x.id));
   $('#dlgIn').innerHTML=`<h2>Familiebilder</h2><p class="meta" style="margin:-8px 0 0">Forsiden viser et nytt bilde hver dag.</p>
   ${a.length||PHOTOS.length?`<div class="famg" id="famg">${PHOTOS.map((x,i)=>`<div><button class="fo" data-fv="${i}" aria-label="Vis bildet"><img src="${esc(x.f)}" alt="${esc(x.t||'')}"></button></div>`).join('')}${a.map((x,i)=>`<div><button class="fo" data-fv="${PHOTOS.length+i}" aria-label="Vis bildet"><img src="${imgGet('mini-'+x.id)||imgGet('fam-'+x.id)}" alt="" style="object-position:50% ${+x.y||35}%"></button></div>`).join('')}</div>`:''}
-  <label class="btn pick">Velg bilder<input type="file" id="famI" accept="image/*" multiple></label>${S.famPack?'':`<form id="famK" style="display:grid;gap:10px"><label>Har du fått en bildekode?<input type="text" id="famC" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx" required></label><button class="ghost" id="famB">Hent bildene</button></form>`}<p class="status" id="famM" role="status"></p>
+  ${S.famPack&&a.length?'':`<form id="famK" style="display:grid;gap:14px"><label>Skriv inn koden fra kortet ditt<input type="text" id="famC" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="xxxx-xxxx-xxxx" required></label><button class="btn" id="famB">Hent bildene</button></form>`}<p class="status" id="famM" role="status"></p>
   <div class="acts"><span></span><button class="ghost" id="lukk">Lukk</button></div>`;
   $('#lukk').onclick=()=>dlg.close();
   /* Hver rute får samme form som bildet, så ingen i kanten blir kuttet */
   $('#dlgIn').querySelectorAll('.famg img').forEach(im=>{const f=()=>{const r=im.naturalWidth/im.naturalHeight;if(r)im.closest('div').style.flex=r+' 1 '+Math.round(r*138)+'px'};im.complete?f():im.onload=f});
   $('#dlgIn').querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>famView(+b.dataset.fv));
   if($('#famK'))$('#famK').onsubmit=async e=>{e.preventDefault();const m=$('#famM'),b=$('#famB');b.disabled=true;m.textContent='Henter bildene …';
-    try{const n=await famUnlock($('#famC').value);renderPhoto();if(dlg.open&&$('#famI'))famSheet();toast(n+' bilder er lagt til.')}
+    try{if(!a.length)S.famSeen=[];const n=await famUnlock($('#famC').value);renderPhoto();if(dlg.open&&$('#famM'))famSheet();toast(n+' bilder er lagt til.')}
     catch(x){if(!m.isConnected)return;b.disabled=false;m.textContent=x.message==='kode'?'Koden stemmer ikke. Sjekk at alle tegnene er med.':x.message==='plass'?'Telefonen har ikke plass til bildene.':'Fikk ikke hentet bildene. Sjekk at du har nett, og prøv igjen.'}};
-  $('#famI').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;let ok=0;for(const [i,f] of fs.entries()){$('#famM').textContent='Legger til '+(i+1)+' av '+fs.length+' …';const im=await resize(f,1400);if(!im)continue;const id=uid();if(!await imgSet('fam-'+id,im))break;S.fam.push({id});ok++}
-    save();renderPhoto();if(dlg.open&&$('#famI'))famSheet();toast(ok===fs.length?(ok===1?'Bildet er lagt til.':ok+' bilder er lagt til.'):ok+' av '+fs.length+' bilder ble lagt til.')};
   if(!dlg.open){dlg.showModal();document.activeElement&&document.activeElement.blur()}};
 
 /* ---- Vaner ---- */
@@ -1048,7 +1046,7 @@ const greet=()=>{const g=document.createElement('div');g.id='gift';g.setAttribut
 /* ---- Omvisning: starter etter gaven, og kan åpnes igjen nederst på forsiden. [side, det som lyses opp, tittel, tekst] ---- */
 const TOUR=[
  ['forside','.vcard','Dagens vers','Hver dag får du et nytt vers her.'],
- ['forside','#bilde','Familiebilder','Forsiden viser et nytt bilde hver dag. Trykk her for å se bildene og legge inn flere.'],
+ ['forside','#bilde','Familiebilder','Forsiden viser et nytt bilde hver dag. Trykk her og skriv inn koden fra kortet ditt, så kommer bildene.'],
  ['forside','#vanerHjem','Vanene dine','Trykk på en vane når du har gjort den. Neste morgen begynner listen på nytt.'],
  ['forside','#toc','Fem sider','Trykk på et navn i menyen, eller sveip til siden for å bla.'],
  ['kalender','.cal','Kalender','Trykk på en dag for å legge inn noe som skjer. Pilene bytter måned.'],
